@@ -533,7 +533,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
       {!pending && !finished && !failed && !growing && !index && <p className="deck-run-meta">
         {run.gatePromise?.opening && preparedHand?.length > 0 && <b>첫 손패 · {CARD_DEFS[preparedHand[0]].name}　</b>}
         {ego ? <>
-          {fighter === 'liv' ? '리브가 망설이면 “몰아쳐”.' : '검사가 방심하면 “굳혀”. 거절할 수도 있어요.'}
+          {fighter === 'liv' ? '다 막을 수 있으면 “몰아쳐”, 맞을 것 같으면 “버텨”.' : '뻔한 공격은 맡기고, 한 대쯤이면 “몰아쳐”, 크게 맞을 땐 “버텨”.'}
           {' '}지시는 이번 전투에서 바꿀 때까지 유지돼요.
         </> : <>돌파를 예약하세요. 한 대도 맞지 않고 패링하면 전진해요.</>}
       </p>}

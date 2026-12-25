@@ -13,7 +13,7 @@ import './first-clash.css';
 // A flash-forward. No run, cards or permanent choices are made in this scene.
 const script = {
   hero: {
-    name: '검은 검사', zone: 2, order: 'guard', reason: 'scorn',
+    name: '검은 검사', zone: 2, order: 'hold', reason: 'scorn',
     breath: '멎었던 심장이 다시 뛰었다.', ask: '……이번엔 어디지?',
     thought: '어깨를 노린다. 내가 손을 들자, 저 검도 따라 움직였다.', call: '어깨를 노린다. 막을까, 돌려줄까?',
     refuse: '…내가 다칠까 봐, 그랬나?', free: '좋은 눈이군. 다음엔 네가 짚어.',

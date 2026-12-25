@@ -1,5 +1,7 @@
-// 신뢰를 전투 사이에 이어 갈 때 원정이 얼마나 쉬워지는지 본다. 화면은 띄우지 않는다.
-// node scripts/melee-trust-sim.mjs [첫 시드] [끝 시드] [규칙,규칙] [시작 신뢰]
+// 공격을 읽는 신뢰 규칙(docs/melee/TRUST-READING.ko.md)으로 원정을 치른다. 화면은 띄우지 않는다.
+// node scripts/melee-trust-sim.mjs [첫 시드] [끝 시드] [이어 가기 규칙] [시작 신뢰] [인물]
+// reader 매 턴 맞는 지시 / late 한 턴 늦게 / some 셋 중 둘만 맞힘 / wrong 늘 틀림 / free, hold, press 늘 그 지시
+// TRUST='{"follow":0.1}'로 수치를 바꿔 잴 수 있다
 import { createServer } from 'vite';
 
 const first = Number(process.argv[2] ?? 1), last = Number(process.argv[3] ?? 40);
@@ -17,8 +19,8 @@ const RULES = {
 try {
   const api = await load('campaign/deck-run');
   const { createBattle, commitTurn } = await load('engine/index');
-  const { egoDecide, readerOrder } = await load('engine/ego');
-  const { egoAfterTurn } = await load('ui/ego-mode');
+  const { egoDecide, rightOrder, readVolley, nextSync, syncDelta, TRUST } = await load('engine/ego');
+  Object.assign(TRUST, JSON.parse(process.env.TRUST ?? '{}'));
   const { loadEncounter } = await load('art/encounter-assets');
   const { doctrinesFor } = await load('campaign/deck-doctrines');
   const { pickRegions, expeditionBattles } = await load('campaign/expedition');
@@ -27,7 +29,7 @@ try {
   async function play(seed, fighter, doctrine, rule, policy, base) {
     let run = { ...api.createRun(fighter, seed, null, doctrine), regions: pickRegions(seed) };
     let route = expeditionBattles(seed, run), trust = base;
-    const row = { fights: 0, turns: 0, refusals: 0, unions: 0, boss: 0, won: 0, trust: [] };
+    const row = { fights: 0, turns: 0, refusals: 0, unions: 0, boss: 0, won: 0, trust: [], kinds: { safe: 0, graze: 0, heavy: 0 }, up: 0, down: 0 };
     for (let index = 0; index < route.length; index++) {
       const stop = route[index];
       const encounter = stop.enemy ? cache[stop.enemy] ??= (await loadEncounter(stop.enemy, stop.region.backdrop)).encounter : undefined;
@@ -35,12 +37,14 @@ try {
       let sync = trust, united = false, lagged = 'free';
       row.trust.push(trust);
       while (state.phase === 'plan' && state.turn <= 40) {
-        const order = policy === 'reader' ? readerOrder(state, fighter) : policy === 'lag' ? lagged : 'free';
-        lagged = readerOrder(state, fighter);
+        const right = rightOrder(state, fighter);
+        row.kinds[readVolley(state).kind]++;
+        const order = { reader: () => right, late: () => lagged, free: () => 'free', hold: () => 'hold', press: () => 'press', wrong: () => ['hold', 'press', 'free'].find(o => o !== right), some: () => (state.turn * 7 + index * 5 + seed) % 3 ? right : 'free' }[policy]();
+        lagged = right;
         const decision = egoDecide(state, { fighter, order, trust: sync, united });
         const next = commitTurn(state, decision.plan).state;
-        const heard = egoAfterTurn(sync, state, next, decision);
-        sync = heard.sync; united ||= heard.united; row.turns++; row.refusals += Number(!!decision.refused); state = next;
+        const delta = united ? 0 : syncDelta(state, next, decision);
+        sync = nextSync(sync, delta); united ||= sync >= 1; row.up += Number(delta > 0); row.down += Number(delta < 0); row.turns++; row.refusals += Number(!!decision.refused); state = next;
       }
       if (state.phase !== 'won') break;
       row.fights++; row.unions += Number(united); row.boss += Number(!!stop.endOfAct); trust = rule({ sync, united });
@@ -60,14 +64,13 @@ try {
     row.won = Number(!!run.finished); return row;
   }
   const rows = {}, base = Number(process.argv[5] ?? 0);
-  for (const name of (process.argv[4] ?? Object.keys(RULES).join()).split(',')) for (const fighter of ['hero', 'liv']) for (const policy of ['free', 'lag', 'reader']) {
-    if (policy === 'free' && name !== 'reset') continue; // 맡겨 두면 신뢰는 움직이지 않는다
+  for (const name of (process.argv[4] ?? 'keep').split(',')) for (const fighter of process.argv[6] ? [process.argv[6]] : ['hero', 'liv']) for (const policy of (process.env.POLICY ?? 'free,wrong,late,some,reader').split(',')) {
     const all = [];
     for (let seed = first; seed <= last; seed++) for (const { id } of doctrinesFor(fighter)) all.push(await play(seed, fighter, id, RULES[name], policy, base));
     const sum = key => all.reduce((n, r) => n + r[key], 0), at = i => { const v = all.map(r => r.trust[i]).filter(x => x != null); return v.length ? Math.round(100 * v.reduce((a, b) => a + b, 0) / v.length) : '-'; };
     rows[`${fighter} ${policy} ${name}`] = { '완주%': Math.round(100 * sum('won') / all.length), '이긴 전투': (sum('fights') / all.length).toFixed(1), '보스': (sum('boss') / all.length).toFixed(2),
       '거부/턴': (sum('refusals') / sum('turns')).toFixed(2), '합일/원정': (sum('unions') / all.length).toFixed(2), '합일 본 원정%': Math.round(100 * all.filter(r => r.unions).length / all.length),
-      '신뢰 2번째': at(1), '4번째': at(3), '8번째': at(7) };
+      '오름/턴': (sum('up') / sum('turns')).toFixed(2), '내림/턴': (sum('down') / sum('turns')).toFixed(2), '신뢰 2번째': at(1), '4번째': at(3), '8번째': at(7) };
   }
   console.table(rows);
 } finally { await vite.close(); }

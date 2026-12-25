@@ -33,9 +33,8 @@ export function gateEcho(rounds) {
   const last = rounds.at(-1);
   if (rounds.some(r => r.taken > 0)) return 'hurt';
   if (last.decision.refused) return 'refused';
-  if (last.decision.held.length) return 'held';
-  if (last.order === 'free') return 'trusted';
-  return 'heard';
+  if (last.order !== 'free') return 'held';
+  return 'trusted';
 }
 
 const answers = {
@@ -59,8 +58,7 @@ const answers = {
 export function gateMemory(rounds) {
   const own = rounds.filter(r => !r.united);
   if (own.some(r => r.decision.refused)) return 'refused';
-  if (own.some(r => r.decision.held.length)) return 'held';
-  return own.every(r => r.order === 'free') ? 'trusted' : 'heard';
+  return own.some(r => r.order !== 'free') ? 'held' : 'trusted';
 }
 
 // 싸움 사이의 짧은 장면. 방금 실제로 일어난 일에만 답한다 (가안).

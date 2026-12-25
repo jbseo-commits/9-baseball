@@ -1,11 +1,11 @@
 import { Speech } from './Speech.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { fighterPortrait } from '../art/premiere.js';
-import { egoOrdersFor, egoStirring, ORDER_LABEL, refusalRule, REFUSAL_LABEL, TENDENCY_DOES, TENDENCY_LABEL } from './ego-mode.js';
+import { egoOrdersFor, ORDER_HINT, ORDER_LABEL, orderGuide, refusalRule, REFUSAL_LABEL, volleyReading } from './ego-mode.js';
 import { afterOrders, fightOpener, FIGHT_CUES, gateVoices, lastFight, peaceOf, warningFor } from './order-dialogue.js';
 import TwinPulse from './TwinPulse.jsx';
 import { OrderStamp } from './EgoOrders.jsx';
-import { gateFight, GATE_FIGHTS } from '../campaign/trust-gate.js';
+import { gateAnswer, GATE_FIGHTS } from '../campaign/trust-gate.js';
 import { WeaponGrip } from './FirstBell.jsx';
 import { ListeningPlace, PrepareMemory } from './ListeningPlace.jsx';
 import sightAtlas from '../../../assets/melee/prologue/string-at-gate.png';
@@ -29,15 +29,9 @@ function Glimpse({ scene, liv, answer, last }) {
   }} />;
 }
 
-const hints = {
-  free: '신뢰는 그대로', hold: '충동을 누른다', guard: '자만을 누른다', press: '망설임을 거둔다',
-};
-
 export function orderFeedback({ decision, order }) {
   if (decision.refused) return '거부 · ' + REFUSAL_LABEL[decision.refused.reason];
-  if (decision.held.length) return '따름 · ' + TENDENCY_LABEL[decision.held[0]] + ' 억제';
-  if (order !== 'free') return decision.active.length ? TENDENCY_LABEL[decision.active[0]] + ' 그대로' : '누를 버릇 없음';
-  return decision.active.length ? '스스로 판단 · ' + TENDENCY_LABEL[decision.active[0]] : '스스로 판단';
+  return order === 'free' ? '스스로' : '따름';
 }
 
 // Use the order captured when the cards locked in. The player's live button
@@ -47,18 +41,16 @@ function summary({ orders, sync }) {
 }
 
 // 싸움이 끝날 때마다 두 맥박과, 신뢰가 왜 움직였는지를 합마다 한 줄로 보인다.
-const still = (order, { active }) => (order === 'free' ? '맡긴 턴에는' : active?.length ? '이 지시로 말릴 버릇이 아니다.' : '말릴 버릇이 없었다.') + ' 신뢰 그대로';
-export function trustRow({ order, decision, delta, why, united, sync }) {
+export function trustRow({ order, decision, delta, why, fit, united, sync }) {
   if (united) return { head: '합일', why: '한 박자에 두 맥박이 겹쳤다. 신뢰 그대로' };
   const change = Math.round(delta * 100);
   const rule = decision.refused && refusalRule(decision.refused.reason, sync);
-  return { head: `${ORDER_LABEL[order]} → ${orderFeedback({ decision, order })}`, change,
-    why: (!why ? still(order, decision) : change || !delta ? why : why + ' (더 내려갈 곳이 없다)') + (rule ? ' · ' + rule : '') };
+  return { head: `${ORDER_LABEL[order]} → ${orderFeedback({ decision, order })}`, change, why: [fit, why, rule].filter(Boolean).join(' · ') };
 }
 function TrustRows({ rounds }) {
   return <ol>{rounds.map((round, i) => {
     const { head, change, why } = trustRow(round);
-    return <li className="order-report" key={i} data-tone={change > 0 ? 'up' : round.decision.refused && round.taken || change < 0 ? 'down' : undefined}>
+    return <li className="order-report" key={i} data-tone={change > 0 ? 'up' : change < 0 ? 'down' : undefined}>
       <b>{i + 1}턴　{head}</b><span>{why}</span>
       <strong aria-label={'신뢰 변화 ' + (change ?? 0) + ' 퍼센트포인트'}>{change > 0 && '+'}{change ?? 0}%p</strong>
     </li>;
@@ -88,10 +80,9 @@ function Replay({ rounds, record, previous }) {
 function Guide({ battle }) {
   return <section className="order-book">
     <h2 id="order-step">지시와 신뢰</h2>
-    <p id="order-explain">카드는 전사가 골라요. 지시를 거부해도 다시 누를 필요는 없어요.</p>
-    {egoStirring(battle).map(key => <p key={key}><b>지금은 {TENDENCY_LABEL[key]}</b>　{TENDENCY_DOES[key]}</p>)}
-    <p>실전은 ‘맡긴다’로 시작해요. 그대로 두면 신뢰가 오르지 않아요.</p>
-    <p>버릇을 누르고 잘 싸우면 신뢰가 올라요. 100%가 되면 그 전투 동안 버릇이 사라져요.</p>
+    <p id="order-explain">공격이 어디로 얼마나 올지는 나만 봐요. 전사는 첫 발만 보고 나머지는 짐작해요.</p>
+    {orderGuide(battle.player.fighter).map(({ kind, volley, order, why }) => <p key={kind}><b>{volley}</b>　{order} · {why}</p>)}
+    <p>맞는 말을 하면 신뢰가 올라요. 신뢰가 높을수록 화살을 더 많이 들려줄 수 있어요. 틀린 말을 따르다 다치면 크게 떨어져요.</p>
     <p>신뢰는 한 원정 동안 이어져요. 지면 사라지고, 완주하면 조금 남아요.</p>
   </section>;
 }
@@ -125,7 +116,8 @@ export default function OrderLesson({ battle, rounds, trust = 0, order, actions,
     setAnswer(choice);
     go('choose', 'draw');
   }
-  const suggested = scene === 'choose' ? gateFight(fighter, fight).order : null;
+  const suggested = scene === 'choose' ? gateAnswer(battle, fighter, fight) : null;
+  const volley = scene === 'choose' ? volleyReading(battle) : null;
   const text = warning ? voice.grip : scene === 'heard' ? (voice[actions.response] ?? voice.heard) : scene === 'choose' ? (fight ? fightOpener(fighter, fight, before) : voice[answer])
     : scene === 'after' ? afterOrders(fighter, rounds, actions.response) : voice.memory;
   const name = liv ? '리브' : '검은 검사';
@@ -172,11 +164,12 @@ export default function OrderLesson({ battle, rounds, trust = 0, order, actions,
       </div>}
       {scene === 'choose' && <>
         {previous && <p className="order-compare">앞선 연습　{summary(previous)}</p>}
-        <p className="order-cue">{fight ? FIGHT_CUES[fight] : <><strong>셋 중 하나만</strong> 고르세요. {liv ? '리브가' : '검사가'} 카드를 내고 두 턴을 싸워요. 지시는 바꿀 때까지 유지돼요.</>}</p>
+        <p className="order-volley" data-kind={volley.kind}><small>나만 보는 공격</small> <b>{volley.head}</b>{volley.sub && <em>{volley.sub}</em>}</p>
+        <p className="order-cue">{FIGHT_CUES[liv ? 'liv' : 'hero'][fight]}{!fight && <> 카드는 {liv ? '리브' : '검사'}가 내요. 지시는 바꿀 때까지 유지돼요.</>}</p>
         <div className="order-choices">
           {egoOrdersFor(fighter).map(key => <button type="button" key={key} data-primary={key === suggested || undefined}
-            aria-label={ORDER_LABEL[key]} aria-description={hints[key]} onClick={() => onOrder(key)}>
-            <span className="lesson-order"><OrderStamp order={key} />{ORDER_LABEL[key]}</span><small>{told === 'refused' ? peaceOf(key, order) : fight && key === order ? '그대로 둔다' : hints[key]}</small>
+            aria-label={ORDER_LABEL[key]} aria-description={ORDER_HINT[key]} onClick={() => onOrder(key)}>
+            <span className="lesson-order"><OrderStamp order={key} />{ORDER_LABEL[key]}</span><small>{told === 'refused' ? peaceOf(key, order) : ORDER_HINT[key]}</small>
           </button>)}
         </div>
       </>}

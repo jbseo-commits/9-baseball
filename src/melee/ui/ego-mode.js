@@ -1,12 +1,18 @@
 // 에고 전투. 지시 후보와 대사는 인물별로 구분한다.
-import { EGO_ORDERS, EGO_PERSONAS, TENDENCIES, nextSync, syncDelta } from '../engine/ego.js';
+import { EGO_ORDERS, EGO_PERSONAS, RIGHT_ORDER, TENDENCIES, nextSync, readVolley, syncDelta } from '../engine/ego.js';
 
 export function egoModeOn(search = '') {
   return new URLSearchParams(search).get('ego') === '1';
 }
 
-export const ORDER_LABEL = { free: '맡긴다', hold: '버텨', press: '몰아쳐', guard: '굳혀' };
-export const ORDER_HINT = { free: '버릇대로', hold: '무리하지 마', press: '앞으로 나가', guard: '더 막아' };
+export const ORDER_LABEL = { free: '맡긴다', hold: '버텨', press: '몰아쳐' };
+export const ORDER_HINT = { free: '제 뜻대로', hold: '막기만 해', press: '치고 나가' };
+/** 나만 보는 것: 이 공격을 다 막아도 얼마나 맞는가. 전사는 모른다. */
+export const VOLLEY_LABEL = { safe: '다 막을 수 있다', graze: '한 대는 맞는다', heavy: '크게 맞는다' };
+export function volleyReading(state) {
+  const { kind, leak } = readVolley(state);
+  return { kind, head: VOLLEY_LABEL[kind], sub: kind === 'safe' ? null : `다 막아도 −${Math.max(1, Math.round(leak))}` };
+}
 export const TENDENCY_LABEL = { showoff: '과시', berserk: '격분', despair: '자포자기', hesitate: '머뭇거림', bravado: '자만', homeward: '조급' };
 // 버릇이 손패를 어떻게 바꾸는지 한 줄로: "왜 한 장만/아무것도 안 내나"가 고장 아닌 성격으로 읽히게.
 export const TENDENCY_DOES = {
@@ -14,15 +20,18 @@ export const TENDENCY_DOES = {
   hesitate: '먼 거리에서 발을 안 뗀다', bravado: '멀쩡하면 가드 한 장만', homeward: '붙으면 서둘러 끝낸다',
 };
 export const REFUSAL_LABEL = { pride: '자존심', fear: '두려움', scorn: '오만' };
-const ORDER_DOES = { hold: '무리한 돌진과 성급한 마무리를 참게 합니다', guard: '방어 카드를 더 쓰게 합니다', press: '앞으로 나가게 합니다. 전진하려면 여전히 패링해야 합니다' };
-/** 지시 하나가 그 인물의 어떤 버릇을 말리는지. */
-export function orderHelp(fighter, key) {
-  const habits = (EGO_PERSONAS[fighter] ?? []).filter((n) => TENDENCIES[n].kind === EGO_ORDERS[key]);
-  return `${ORDER_DOES[key]}. 말리는 버릇: ${habits.map((n) => `${TENDENCY_LABEL[n]}(${TENDENCY_DOES[n]})`).join(', ')}`;
-}
-const ORDER_REASON = { hold: 'pride', guard: 'scorn', press: 'fear' };
+// 성향: 같은 공격도 사람에 따라 맞는 말이 다르다 (docs/melee/TRUST-READING.ko.md의 표)
+export const TEMPER = {
+  hero: { safe: '뻔한 공격은 알아서 한다. 말하면 깔본다고 여긴다', graze: '한 대쯤 맞고 더 크게 친다', heavy: '이때는 붙잡아 줘야 한다. 멀쩡하면 안 듣는다' },
+  liv: { safe: '안전하다고 말해 줘야 발을 뗀다', graze: '한 대에도 멈춘다. 먼저 막게 한다', heavy: '곁에 있다고 말해 줘야 버틴다' },
+};
+export const orderGuide = fighter => ['safe', 'graze', 'heavy'].map(kind => ({
+  kind, volley: VOLLEY_LABEL[kind], order: ORDER_LABEL[RIGHT_ORDER[fighter]?.[kind] ?? 'free'], why: TEMPER[fighter]?.[kind] ?? '' }));
+const ORDER_DOES = { free: '전사가 스스로 고릅니다. 뻔하지 않은 공격은 첫 발만 보고 나머지는 짐작합니다', hold: '치고 나가지 않고 막기만 합니다', press: '조금 맞더라도 크게 칩니다. 때가 맞으면 이번 턴 반격이 +5 세집니다' };
+export const orderHelp = key => ORDER_DOES[key];
+const REFUSES = { hero: [['hold', 'scorn'], ['hold', 'pride']], liv: [['press', 'fear'], ['hold', 'pride']] };
 export function orderRefusals(fighter, sync) {
-  return egoOrdersFor(fighter).filter((key) => ORDER_REASON[key]).map((key) => `‘${ORDER_LABEL[key]}’는 ${refusalRule(ORDER_REASON[key], sync).replace(/듣는다$/, '듣습니다')}.`);
+  return (REFUSES[fighter] ?? []).map(([key, reason]) => `‘${ORDER_LABEL[key]}’는 ${refusalRule(reason, sync).replace(/듣는다$/, '듣습니다')}.`);
 }
 
 /** 거절한 이유와, 언제 다시 들어 주는지. engine/ego.js egoRefusal의 문턱을 그대로 말로 옮긴다. */
@@ -33,50 +42,54 @@ export function refusalRule(reason, sync = 0) {
   return '';
 }
 
+const wounded = (before, after) => after.stats.damageTaken > before.stats.damageTaken;
 /** 이번 턴에 신뢰가 왜 움직였는지. engine/ego.js syncDelta와 같은 갈래다. */
-export function syncReason(decision, before, after) {
-  if (!decision.refused && !decision.held?.length) return null;
-  const taken = before.player.hp - after.player.hp, dealt = before.enemy.hp - after.enemy.hp;
-  if (decision.refused) return taken > 0 ? '거절하고 다침' : '거절했지만 안 다침';
-  return dealt >= taken ? '말을 듣고 잘 싸움' : taken > 12 ? '말을 듣고 크게 다침' : '말을 들음';
+export function syncReason({ refused, right, order }, before, after) {
+  if (!right) return null;
+  const hurt = wounded(before, after);
+  if (order === right) return refused ? (hurt ? '네 말이 맞았다' : '맞는 말이었지만 무사히 넘겼다') : order === 'free' ? '맡기길 잘했다' : '때를 맞춘 말';
+  if (refused) return '전사의 판단이 나았다';
+  return hurt ? (order === 'free' ? '혼자 두었다가 다쳤다' : '엇나간 말에 다쳤다') : '때가 아니었지만 무사했다';
 }
+/** 턴이 끝난 뒤 정답을 풀어 준다: 어떤 공격이었고 무슨 말이 맞았나. */
+export const fitReport = ({ right }, before) => right && `${VOLLEY_LABEL[readVolley(before).kind]} · 맞는 말은 ‘${ORDER_LABEL[right]}’`;
 
-/** 진 전투에서 지시로 바꿀 수 있었던 것. 가장 오래 놔둔 버릇 하나만 짚는다. */
+/** 진 전투에서 가장 자주 놓친 공격 하나와, 그때 맞는 지시. */
 export function orderAdvice(history, fighter) {
-  const loose = {}, refused = {};
-  for (const { active, refusal } of history) {
-    for (const key of active) loose[key] = (loose[key] ?? 0) + 1;
+  const missed = {}, refused = {};
+  for (const { kind, right, order, refusal } of history) {
+    if (right && order !== right) missed[kind] = (missed[kind] ?? 0) + 1;
     if (refusal) refused[refusal.reason] = (refused[refusal.reason] ?? 0) + 1;
   }
-  const [habit, turns] = Object.entries(loose).sort((a, b) => b[1] - a[1])[0] ?? [];
-  if (!habit) return null;
-  const order = egoOrdersFor(fighter).find((key) => EGO_ORDERS[key] === TENDENCIES[habit].kind);
-  if (!order) return null;
+  const [kind, turns] = Object.entries(missed).sort((a, b) => b[1] - a[1])[0] ?? [];
+  if (!kind) return null;
+  const order = RIGHT_ORDER[fighter]?.[kind];
   const [reason] = Object.entries(refused).sort((a, b) => b[1] - a[1])[0] ?? [];
-  return { habit: TENDENCY_LABEL[habit], does: TENDENCY_DOES[habit], turns, order: ORDER_LABEL[order], rule: reason ? refusalRule(reason) : null };
+  return { habit: VOLLEY_LABEL[kind], does: TEMPER[fighter][kind], turns, order: ORDER_LABEL[order], rule: reason && order !== 'free' ? refusalRule(reason) : null };
 }
 
 export const EGO_ORDER_KEYS = Object.keys(EGO_ORDERS);
 
-/** 그 인물에게 누를 버릇이 있는 지시만: 아무것도 못 누르는 버튼은 고장처럼 보인다. */
-export function egoOrdersFor(fighter) {
-  const kinds = new Set((EGO_PERSONAS[fighter] ?? []).map((n) => TENDENCIES[n].kind));
-  return EGO_ORDER_KEYS.filter((key) => !EGO_ORDERS[key] || kinds.has(EGO_ORDERS[key]));
-}
+/** 두 사람 모두 같은 세 지시를 쓴다. 무엇이 맞는지는 공격과 성향이 정한다. */
+export const egoOrdersFor = fighter => (EGO_PERSONAS[fighter] ? EGO_ORDER_KEYS : ['free']);
+/** 예전 기록의 ‘굳혀’는 ‘버텨’로 읽는다. */
+export const knownOrder = key => (key === 'guard' ? 'hold' : EGO_ORDERS[key] ? key : 'free');
 
 /** 지금 상태에서 발동할 버릇들 (결정 전 조짐). */
 export function egoStirring(state) {
   return (EGO_PERSONAS[state.player.fighter] ?? []).filter((n) => TENDENCIES[n].when(state));
 }
 
-/** 결정 직후 화면에 띄울 한 줄. 거부 > 따름 > 버릇 순으로 하나만. */
-export function egoNoteFor(decision, order, name) {
-  if (decision.refused) {
-    return { tone: 'refuse', head: `거부 · ${REFUSAL_LABEL[decision.refused.reason]}`, sub: `${name} · ${TENDENCY_LABEL[decision.refused.tendency]} — '${ORDER_LABEL[order]}' 무시` };
-  }
-  if (decision.held?.length) return { tone: 'obey', head: `따름 · ${ORDER_LABEL[order]}`, sub: `${TENDENCY_LABEL[decision.held[0]]} 억제` };
-  if (decision.active?.length) return { tone: 'tell', head: `버릇 · ${TENDENCY_LABEL[decision.active[0]]}`, sub: `${name} · ${TENDENCY_DOES[decision.active[0]]}` };
-  return null;
+/** 이번 턴에 전사가 알고 있는 화살. */
+export const sightLine = ({ sight, total, order, refused }) => sight >= total ? '화살을 다 본다'
+  : order !== 'free' && !refused ? `화살 ${total}발 중 ${sight}발을 들었다` : `${sight}발만 보고 나머지는 짐작한다`;
+/** 결정 직후 화면에 띄울 한 줄: 거부, 따름, 스스로. */
+export function egoNoteFor(decision, order, sync = 0) {
+  if (!decision.right) return null; // 합일
+  if (decision.refused) return { tone: 'refuse', head: `거부 · ${REFUSAL_LABEL[decision.refused.reason]}`, sub: refusalRule(decision.refused.reason, sync) };
+  if (order !== 'free') return { tone: 'obey', head: `따름 · ${ORDER_LABEL[order]}`, sub: sightLine(decision) };
+  const habit = decision.active[0];
+  return { tone: 'tell', head: habit ? `버릇 · ${TENDENCY_LABEL[habit]}` : '스스로 싸운다', sub: sightLine(decision) };
 }
 
 /** 한 턴이 끝난 뒤 신뢰. 1에 닿으면 합일: 그 전투가 끝날 때까지 버릇 없이 싸운다. */
@@ -86,12 +99,9 @@ export function egoAfterTurn(sync, before, after, decision) {
   return { sync: next, delta, united: next >= 1 };
 }
 
-/** 다음 턴을 스스로 두기까지의 숨: 보는 재미를 위해 짧게, 그래도 지시를 바꿀 틈은 남긴다. */
-/** 버릇이 꿈틀대는 턴은 숨을 길게: 지시를 바꿀 틈이자 "또 저러나" 하는 긴장. */
-export function egoBeat(speed, stirring = false) {
-  const base = speed >= 2 ? 650 : 1100;
-  return stirring ? base + 900 : base;
-}
+/** 공격을 읽고 지시를 고를 틈. 턴마다 길이가 같다: 어려운 턴만 길면 답을 알려 주는 셈이다. 아무 지시나 누르면 바로 싸운다. */
+export const egoBeat = speed => (speed >= 2 ? 2600 : 3600);
+export const EGO_GO = 260;
 
 /** 그녀가 손패를 고르는 순서: 가드 한 장씩 → 보조 카드 → 행동. 마지막 단계가 실제로 낼 계획이다. */
 export function egoSteps(plan) {
@@ -166,6 +176,9 @@ export const EGO_LINES = {
     obey: '…좋다. 네 말대로 하지.',
     fall: '다음에는 다르게.',
     unite: '이제야 이 손이 내 것 같다.',
+    // 신뢰 규칙(2026-12-25)의 새 대사. 첫 줄은 작가가 확정한 표에서, 둘째 줄은 가안
+    admit: '…네 말이 맞았군.',
+    better: '내 판단이 나았어.',
   },
   liv: {
     fear: '지금 들어가면… 못 돌아와.',
@@ -175,6 +188,8 @@ export const EGO_LINES = {
     obey: '응. 믿어볼게.',
     fall: '…그래서 싫다고 했잖아.',
     unite: '혼자 기다리지 않아도 되는구나.',
+    admit: '네 말이 맞았어. …다음엔 들을게.',
+    better: '이번엔 내가 잘 봤지?',
   },
 };
 
@@ -189,6 +204,6 @@ export function egoLine(fighter, key, said) {
 /** 결정 순간 말할 대사 키: 따름 > 버릇 조짐. 거부는 커서가 지시를 쳐낼 때 따로 말한다. */
 export function egoSpeechKey(decision) {
   if (decision.refused) return null;
-  if (decision.held?.length) return 'obey';
+  if (decision.right && decision.order !== 'free') return 'obey';
   return decision.active?.[0] ?? null;
 }

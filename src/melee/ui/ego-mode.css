@@ -423,3 +423,6 @@
 }
 @media (orientation: landscape) and (max-height: 340px) { .ego-bar:has(.ego-rules) .ego-duration { display: none; } }
 @media (orientation: portrait) and (max-height: 640px) { .ego-bar:has(.ego-rules) .ego-auto { display: none; } .ego-bar .ego-sync .twin-pulse { flex: 0 0 70px; } }
+.ego-bar .ego-stir[data-tone=safe] strong { color: #8ce7cb; }
+.ego-bar .ego-stir[data-tone=graze] strong { color: #ffcf7a; }
+.ego-bar .ego-stir[data-tone=heavy] strong { color: #ff8a70; }

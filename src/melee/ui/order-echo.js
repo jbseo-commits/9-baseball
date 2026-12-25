@@ -16,7 +16,8 @@ export function orderEcho({ before, decision }, after, events) {
       if (advanced) return '네가 재촉해 주니 한 걸음은 가볍네.';
       return hurt ? '가려고 했어. 저게 먼저 닿았네.' : '발을 뗄 틈이 없었어. 조금만 더 봐 줘.';
     }
-    case 'bravado': return decision.plan.covers.length > 1 ? '네 말대로 한 장 더 댔어.' : '그래, 한 번 더 살피지.';
+    case 'bravado': if (decision.order === 'press') return hurt ? '한 대 값은 톡톡히 받았지.' : '가라니까 칼이 가볍군.';
+      return decision.plan.covers.length > 1 ? '네 말대로 한 장 더 댔어.' : '그래, 한 번 더 살피지.';
     case 'showoff': return '…벌써 끝난 줄 알았어.';
     case 'berserk': return '검보다 내가 먼저 나갈 뻔했어.';
     case 'homeward': return '그래. 배도 물살을 봐 가며 몰아야지.';
