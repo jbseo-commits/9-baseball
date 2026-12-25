@@ -36,6 +36,13 @@ function reachTime(ms, contact, gesture) {
   return ms;
 }
 
+// Where the two of them stand in the 256 × 180 frame at the instant their hands meet.
+export const quay = { liv:[-2,44], guest:[127,47] };
+const LOW_WATER = 16;
+export const oath = { hero:[66,76], yeon:[112,77] };
+// The fighter waits for Yeon on her own feet, drawn at Yeon's scale. The swordswoman has put her sword away.
+const welcome = { cell:[0,160,160,160], x:60, pivot:[80,144] };
+
 // How far the pommel has drawn back along its own line, and which swing the bell is in.
 export function knockAt(ms) {
   const [, second, third] = KNOCKS;
@@ -67,8 +74,8 @@ export function touchAt(shot,ms,gesture) {
     const sail=smooth(ms/contact);
     const x=mix(-48,0,sail);
     const y=round((1-sail)*Math.sin(ms/139)*3);
-    const pose=held?4:Math.min(3,Math.floor(4*smooth((reachTime(ms,contact,gesture)-370)/(contact-370))));
-    return { held, x, y, pose, received:held ? 4 : Math.min(3,pose+1) };
+    const reach=held?4:Math.min(3,Math.floor(4*smooth((reachTime(ms,contact,gesture)-370)/(contact-370))));
+    return { held, x, y, pose:held ? 2 : reach > 1 ? 1 : 0, received:held ? 4 : Math.min(3,reach+1) };
   }
   if (shot==='bread') {
     const reach=smooth(ms/contact);
@@ -81,14 +88,13 @@ export function touchAt(shot,ms,gesture) {
       pose:round(reach*2), grip:round(reach*3-give*3),
     };
   }
+  // On one knee she is as tall as the child. The hand comes up slowly and trembles once it is taken.
   const reach=smooth(reachTime(ms,contact,gesture)/contact);
   const other=gesture === 'together' ? reach : smooth(ms/contact);
-  const close=smooth((ms-contact)/670);
-  const tremor=ms>1080&&ms<1900 ? round(Math.sin(ms/32)) : 0;
+  const tremor=ms>1080&&ms<1900 ? round(Math.sin(ms/32)*.6) : 0;
   return {
-    held, glove:[mix(-48,-18,reach)+round(close*18),mix(58,44,reach)+tremor],
-    linen:[mix(158,108,other)-round(close*25),mix(8,18,other)+tremor],
-    pose:round(close*3),
+    held, hero:[oath.hero[0],oath.hero[1]+tremor], yeon:[oath.yeon[0]+round(26*(1-other)),oath.yeon[1]+tremor],
+    pose:held ? 3 : Math.min(2,Math.floor(reach*3)), stance:held ? 2 : other<.35 ? 0 : other<.7 ? 1 : 2,
   };
 }
 
@@ -99,7 +105,9 @@ function glint(g,x,y,w,color) {
 
 function river(g,stamp,state,t) {
   const {x,y,pose,received}=state;
-  g.fillStyle='#111533'; g.fillRect(0,126,256,54);
+  // Leave the sky above them and the left edge free: Naru's first words sit there.
+  g.save(); g.translate(12,LOW_WATER);
+  g.fillStyle='#111533'; g.fillRect(-12,126,256,54);
   for (let i=0;i<98;i++) {
     const tx=(i*31)%252;
     glint(g,tx+Math.cos(t/400+i)*4,126+(i*19)%54,2+i%14,i%5?'#1c2246':'#2f375d');
@@ -110,7 +118,9 @@ function river(g,stamp,state,t) {
   }
   // The long oar rests in the hull. The silhouette of the wrist has to
   // read against water, clear of the bow and the post.
-  stamp('liv'+pose,40+x,44+y);
+  stamp('pier',156,32);
+  stamp('guest'+received,...quay.guest);
+  stamp('liv'+pose,quay.liv[0]+x,quay.liv[1]+y);
   stamp('keel',-32+x,105+y);
   stamp('oar',-17+x,100+y+round(1.5*Math.cos(t/400)));
   for(let i=0;i<38;i++){
@@ -118,12 +128,11 @@ function river(g,stamp,state,t) {
     const tx=(s+(i*19)%42+t*(i%2?.008:-.014))%143+6;
     glint(g,tx+x*.4,153+y+(i*13)%11,3+i%9,i%3?'#394872':'#7182a2');
   }
-  stamp('pier',156,32);
-  stamp('guest'+received,128,44);
   for(let i=0;i<8;i++){
     const age=(i*.133+t/1210)%1;
     glint(g,213+Math.sin(i+4*age)*7,72-age*17,1,age<.45?'#ffeeb0':'#e2844c');
   }
+  g.restore();
 }
 
 // Broken pixel rings, wide and pale, when the first bell answers.
@@ -172,7 +181,7 @@ function warm(g,t,hand) {
   }
 }
 
-function crossing(g,image,shoulder,state,fighter,t) {
+function crossing(g,image,companion,state,fighter,t) {
   // The old boundary goes behind the feet. Chalk dust only scatters once
   // Yeon crosses, then the forearm comes up in the same empty-hand pose
   // as at the side gate.
@@ -195,9 +204,9 @@ function crossing(g,image,shoulder,state,fighter,t) {
   if(kick>0 && kick<1)for(let j=0;j<13;j++){
     glint(g,181+(j-7)*kick*3,154-Math.sin(kick*Math.PI)*(j%4+1)*2,j%2+1,'#ffe2a0');
   }
-  if(shoulder){
-    const cell=atlas[fighter==='liv'?'braid':'listener'];
-    g.drawImage(shoulder,...cell,0,0,cell[2],cell[3]);
+  if(companion){
+    for(let j=0;j<5;j++)glint(g,welcome.x-38-j,153+j,70+j*2,'#251b20');
+    g.drawImage(companion,...(fighter==='liv'?welcome.cell:atlas.sheathed),welcome.x-welcome.pivot[0],155-welcome.pivot[1],160,160);
   }
 }
 
@@ -213,7 +222,7 @@ export function paintTouch(g,image,plate,shot,t,detail,fighter,gesture) {
   g.fillRect(0,0,256,180);
   if(plate) {
     if(bell) g.drawImage(plate,40,20,256,180,0,0,256,180);
-    else if(boat) g.drawImage(plate,12,0,384,200,0,0,256,134);
+    else if(boat) g.drawImage(plate,12,0,343,200,0,0,256,126+LOW_WATER);
     else if(shot==='together') g.drawImage(plate,224,77,256,180,0,0,256,180);
     else g.drawImage(plate,bread?101:45,22,256,180,0,0,256,180);
   }
@@ -226,9 +235,11 @@ export function paintTouch(g,image,plate,shot,t,detail,fighter,gesture) {
     stamp('loaf',...state.bread);
     warm(g,t,state.bread);
   } else {
-    stamp('linen'+state.pose,...state.linen);
-    stamp('palm'+state.pose,...state.glove);
-    stamp('thumb'+state.pose,...state.linen);
+    for(let j=0;j<4;j++)glint(g,state.hero[0]+14+j*2,oath.hero[1]+91+j,78-j*4,'#1c1420b0');
+    for(let j=0;j<4;j++)glint(g,state.yeon[0]+44+j*2,oath.hero[1]+91+j,40-j*4,'#1c1420b0');
+    // Her glove rests on the open palm.
+    stamp('yeon'+state.stance,...state.yeon);
+    stamp('hero'+state.pose,...state.hero);
     warm(g,t);
   }
   return state.held?'held':'reach';

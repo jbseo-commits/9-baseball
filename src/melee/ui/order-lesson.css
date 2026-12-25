@@ -115,7 +115,7 @@ dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: 
   mask-composite: intersect;
 }
 .order-lesson[data-person=liv] .order-face { object-position: center 5%; }
-.order-lesson .order-grip { image-rendering: pixelated; top: 50%; translate: 0 -49%; }
+.order-lesson .order-grip { image-rendering: pixelated; top: 50%; translate: 0 -49%; mask-image: linear-gradient(90deg, transparent, #000 26%), linear-gradient(0deg, transparent, #000 34%); mask-composite: intersect; }
 .order-lesson .order-cue, .order-lesson .order-compare { font-size: .94em; color: #d2e0df; margin-bottom: .6em; }
 .order-lesson .order-compare { color: #ffd892; }
 .order-lesson .order-cue strong { color: var(--gold); }

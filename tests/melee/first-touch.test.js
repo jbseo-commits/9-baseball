@@ -4,7 +4,7 @@ import { decodePNG } from '../../scripts/lib/png.mjs';
 import sheet from '../../assets/melee/prologue/first-touch.json';
 import gate from '../../assets/melee/prologue/bread-at-gate.json';
 import answer from '../../assets/melee/prologue/bell-answer.json';
-import { KNOCKS, knockAt, touchTimings, touchAt, paintTouch } from '../../src/melee/art/first-touch.js';
+import { KNOCKS, knockAt, quay, oath, touchTimings, touchAt, paintTouch } from '../../src/melee/art/first-touch.js';
 
 const touch=decodePNG(readFileSync('assets/melee/prologue/first-touch.png'));
 const bread=decodePNG(readFileSync('assets/melee/prologue/bread-at-gate.png'));
@@ -25,7 +25,7 @@ function contact(a,[x,y],b,[u,v]) {
   return a.reduce((n,coord)=>n+Number(p.has(coord+(y-v)*1000+x-u)),0);
 }
 
-it('has intact hard pixel edges, four finger positions and five different poses on each side of the quay',()=>{
+it('has intact hard pixel edges and different poses for everyone who reaches out',()=>{
   const alpha=new Set();
   for(let i=3;i<touch.data.length;i+=4) alpha.add(touch.data[i]);
   expect([...alpha].sort()).toEqual([0,255]);
@@ -33,8 +33,7 @@ it('has intact hard pixel edges, four finger positions and five different poses 
     expect(x+w<=touch.width && y+h<=touch.height).toBe(true);
     expect(mask(touch,sheet,name).length).toBeGreaterThan(80);
   }
-  for(const key of ['palm','thumb','linen','liv','guest']) {
-    const count=key==='liv'||key==='guest'?5:4;
+  for(const [key,count] of [['hero',4],['yeon',3],['liv',3],['guest',5]]) {
     const silhouettes=new Set(Array.from({length:count},(_,i)=>mask(touch,sheet,key+i).join(',')));
     expect(silhouettes.size).toBe(count);
   }
@@ -55,23 +54,29 @@ it('the loaf stays supported and the sentry takes its weight before the baker le
   for(let t=0;t<=end;t+=17)expect(Math.max(...hands(t))).toBeGreaterThan(200);
 });
 
-it('Liv and the person on the pier meet at the cue, the listener watches Yeon cross the line, the armoured glove takes the bare hand',()=>{
+it('Liv and the person on the pier meet at the cue, the listener watches Yeon cross the line, the swordswoman takes the child\'s hand',()=>{
   const pilot=t=>{
     const {x,y,pose,received}=touchAt('landing',t);
-    return contact(mask(touch,sheet,'liv'+pose),[40+x,44+y],mask(touch,sheet,'guest'+received),[128,44]);
+    return contact(mask(touch,sheet,'liv'+pose),[quay.liv[0]+x,quay.liv[1]+y],mask(touch,sheet,'guest'+received),quay.guest);
   };
   const t=touchTimings.landing.contact;
   expect(pilot(0)).toBe(0);
   for(let ms=t;ms<=touchTimings.landing.end;ms+=17) expect(pilot(ms)).toBeGreaterThan(18);
   expect(touchAt('together',0).foot).toBeGreaterThan(183);
   expect(touchAt('together',3100)).toMatchObject({actor:'empty-hand',foot:132});
-  const palm=t=>{
-    const {glove,pose,linen}=touchAt('hand',t);
-    return contact(mask(touch,sheet,'palm'+pose),glove,mask(touch,sheet,'linen'+pose),linen);
+  const clasp=t=>{
+    const {hero,yeon,pose,stance}=touchAt('hand',t);
+    return contact(mask(touch,sheet,'hero'+pose),hero,mask(touch,sheet,'yeon'+stance),yeon);
   };
-  expect(palm(0)).toBe(0);
-  expect(palm(touchTimings.hand.contact)).toBeGreaterThan(500);
-  expect(palm(touchTimings.hand.end)).toBeGreaterThan(palm(touchTimings.hand.contact));
+  expect(clasp(0)).toBe(0);
+  for(let ms=touchTimings.hand.contact;ms<=touchTimings.hand.end;ms+=17) expect(clasp(ms)).toBeGreaterThan(30);
+  // Only the two hands meet. She never leans over the child.
+  expect(clasp(touchTimings.hand.end)).toBeLessThan(260);
+  expect(touchAt('hand',touchTimings.hand.end)).toMatchObject({hero:oath.hero,yeon:oath.yeon});
+  // The child stands no taller than the kneeling swordswoman, and clearly shorter than the standing one.
+  const tall=name=>{const rows=mask(touch,sheet,name).map(c=>Math.floor(c/1000));return Math.max(...rows)-Math.min(...rows)+1;};
+  expect(tall('yeon2')).toBeLessThanOrEqual(tall('hero3')+2);
+  expect(tall('yeon2')/tall('sheathed')).toBeLessThan(.86);
 });
 
 it('draws every layer on whole pixels, including a still poster and a late foreground',()=>{
