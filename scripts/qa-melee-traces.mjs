@@ -148,7 +148,7 @@ try {
             const { data } = decodePNG(await snap('door-after-reentry'));
             let lit = 0;
             for (let i = 0; i < data.length; i += 4)
-              if (data[i] === 243 && data[i+1] === 170 && data[i+2] === 111) lit++;
+              if (data[i] === 243 && data[i+1] === 202 && data[i+2] === 178) lit++;
             assert.ok(lit > 200, 'missing door close-up on the second visit');
             await click('.gate-world-dialogue footer button');
           } finally {

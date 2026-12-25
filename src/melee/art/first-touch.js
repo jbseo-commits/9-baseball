@@ -38,6 +38,7 @@ function reachTime(ms, contact, gesture) {
 
 // Where the two of them stand in the 256 × 180 frame at the instant their hands meet.
 export const quay = { liv:[-35,49], guest:[120,32] };
+const LOW_WATER = 16;
 export const oath = { hero:[-44,16], yeon:[99,57] };
 // The fighter waits for Yeon on her own feet, drawn at Yeon's scale.
 const welcome = { cell:[0,160,160,160], x:60, pivot:[80,144] };
@@ -105,7 +106,9 @@ function glint(g,x,y,w,color) {
 
 function river(g,stamp,state,t) {
   const {x,y,pose,received}=state;
-  g.fillStyle='#111533'; g.fillRect(0,126,256,54);
+  // Leave the sky above them and the left edge free: Naru's first words sit there.
+  g.save(); g.translate(12,LOW_WATER);
+  g.fillStyle='#111533'; g.fillRect(-12,126,256,54);
   for (let i=0;i<98;i++) {
     const tx=(i*31)%252;
     glint(g,tx+Math.cos(t/400+i)*4,126+(i*19)%54,2+i%14,i%5?'#1c2246':'#2f375d');
@@ -130,6 +133,7 @@ function river(g,stamp,state,t) {
     const age=(i*.133+t/1210)%1;
     glint(g,213+Math.sin(i+4*age)*7,72-age*17,1,age<.45?'#ffeeb0':'#e2844c');
   }
+  g.restore();
 }
 
 // Broken pixel rings, wide and pale, when the first bell answers.
@@ -219,7 +223,7 @@ export function paintTouch(g,image,plate,shot,t,detail,fighter,gesture) {
   g.fillRect(0,0,256,180);
   if(plate) {
     if(bell) g.drawImage(plate,40,20,256,180,0,0,256,180);
-    else if(boat) g.drawImage(plate,12,0,384,200,0,0,256,134);
+    else if(boat) g.drawImage(plate,12,0,343,200,0,0,256,126+LOW_WATER);
     else if(shot==='together') g.drawImage(plate,224,77,256,180,0,0,256,180);
     else g.drawImage(plate,bread?101:45,22,256,180,0,0,256,180);
   }
