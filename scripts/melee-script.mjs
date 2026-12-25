@@ -20,11 +20,11 @@ const ECHOES = ['hurt', 'refused', 'held', 'trusted', 'heard'];
 const round = (order, extra = {}) => ({ order, taken: 0, dealt: 0, sync: 0, decision: { refused: null, held: [], active: [], ...extra } });
 const OUTCOMES = {
   liv: [['거절하고 맞음', [round('press', { refused: { reason: 'fear' } }), { ...round('press', { refused: { reason: 'fear' } }), taken: 6 }]],
-    ['거절, 안 맞음', [round('press', { refused: { reason: 'fear' } })]], ['몰아쳐를 따름', [round('press', { held: ['hesitate'] })]],
-    ['따랐지만 맞음', [{ ...round('press', { held: ['hesitate'] }), taken: 6 }]], ['맡긴다', [round('free', { active: ['hesitate'] })]]],
+    ['거절, 안 맞음', [round('press', { refused: { reason: 'fear' } })]], ['괜찮아, 쳐를 따름', [round('press', { held: ['hesitate'] })]],
+    ['따랐지만 맞음', [{ ...round('press', { held: ['hesitate'] }), taken: 6 }]], ['네가 정해', [round('free', { active: ['hesitate'] })]]],
   hero: [['거절하고 맞음', [{ ...round('hold', { refused: { reason: 'scorn' } }), taken: 6 }]], ['오만으로 거절', [round('hold', { refused: { reason: 'scorn' } })]],
-    ['버텨를 따름', [round('hold', { held: ['bravado'] })]], ['따랐지만 맞음', [{ ...round('hold', { held: ['bravado'] }), taken: 6 }]],
-    ['맡긴다', [round('free', { active: ['bravado'] })]]],
+    ['몸부터 지켜를 따름', [round('hold', { held: ['bravado'] })]], ['따랐지만 맞음', [{ ...round('hold', { held: ['bravado'] }), taken: 6 }]],
+    ['네가 정해', [round('free', { active: ['bravado'] })]]],
 };
 
 export function playScript(fighter, mode, response) {

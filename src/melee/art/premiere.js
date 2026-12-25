@@ -17,6 +17,8 @@ export const fighterPortrait = (id, view = 'icon') => {
   const suffix = view === 'full' ? '' : '-' + view;
   return portraits[`../../../assets/melee/portraits/${id}${suffix}.webp`];
 };
+/** 지시 단추의 자세 그림(108×108 도트). 무기가 위쪽에 있어 아래를 가려도 뜻이 남는 두 자세다. 맡기는 지시에는 자세가 없다. */
+export const orderPose = (id, order) => image(`${id}-${{ hold: id === 'liv' ? 'assist' : 'precise', press: 'heavy' }[order]}`);
 // Full-bleed 128 × 96 scenes. A mastery replaces its follow-up
 // only while actually selected. Other fighters keep their own repertoire.
 const scene = key => paintings[`../../../assets/melee/hand-painted/${key}.png`];

@@ -11,7 +11,7 @@ const base = new URL('melee.html', process.env.BASE_URL || 'http://127.0.0.1:417
 const prefix = previewStoragePrefix(new URL(base).pathname);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader'] });
 try {
-  for (const [fighter, order, result, width] of [['hero', '버텨', '거부 · 오만', 568], ['liv', '몰아쳐', '따름', 658]]) {
+  for (const [fighter, order, result, width] of [['hero', '몸부터 지켜', '거부 · 오만', 568], ['liv', '괜찮아, 쳐', '따름', 658]]) {
     if (process.env.QA_ONLY && process.env.QA_ONLY !== fighter) continue;
     const page = await browser.newPage({ viewport: { width, height: 320 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
     page.setDefaultTimeout(100000);
@@ -108,7 +108,7 @@ try {
     await tap(order);
     // Issue the second instruction while the first exchange is playing.
     // The buttons must not move when the tell goes away.
-    const free = bar.getByRole('button', { name: '맡긴다' });
+    const free = bar.getByRole('button', { name: '네가 정해' });
     const beforePlay = await free.boundingBox();
     await page.locator('.melee-root.is-playing .ego-orders').waitFor();
     const duringPlay = await free.boundingBox();
@@ -116,9 +116,9 @@ try {
     await free.tap();
     await afterFight(page, 0);
     assert.ok((await reports.first().innerText()).includes(order));
-    assert.match(await reports.nth(1).innerText(), /맡긴다/);
+    assert.match(await reports.nth(1).innerText(), /네가 정해/);
     await leaveFight(page, dialog, 0);
-    await playGateFights(page, { from: 1, pick: () => '맡긴다' });
+    await playGateFights(page, { from: 1, pick: () => '네가 정해' });
     await freePostern(page);
     await page.locator('.deck-mode-note').filter({ hasText: /에고.*덱은 내가.*카드 배치는 동료가/ }).waitFor();
     await page.screenshot({ path: out + '/lesson-' + fighter + '-deck.png' });
@@ -145,12 +145,12 @@ try {
     await shot('heard-portrait');
     await tap(fighter === 'liv' ? '내가 활을 볼게.' : '사수는 내가 볼게.');
     await shot('agree-portrait');
-    await tap('맡긴다');
+    await tap('네가 정해');
     await afterFight(page, 0);
     await shot('free');
     assert.match(await dialog.innerText(), /맞는 말은/);
     await leaveFight(page, dialog, 0);
-    await playGateFights(page, { from: 1, pick: () => '맡긴다' });
+    await playGateFights(page, { from: 1, pick: () => '네가 정해' });
     await freePostern(page);
     await page.getByRole('button', { name: '들어간다' }).waitFor();
     assert.deepEqual(await snapshot(), before);

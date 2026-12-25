@@ -131,13 +131,13 @@ function underTheGate(actor, signal, act) {
   if (signal.order === 'free') return liv ? '네가 내게 맡기면 자꾸 그 이름만 찾게 돼. 다음엔 네 목소리도 들려줘.' :
     '혼자서도 될 줄 알았지. 다음엔 네가 먼저 말을 걸어 봐.';
   if (signal.order === 'hold' || signal.order === 'guard') { // guard: 예전 기록의 ‘굳혀’
-    if (signal.checked) return liv ? '“버텨.” 네 말에 발을 멈췄어. 그제야 화살이 보이더라.' :
-      '“버텨.” 그 말 한마디에, 먼저 나가던 손이 멎더군.';
-    return liv ? '“버텨.” 아직도 귓가에서 울려. 여기까지 같이 왔네.' :
-      '종소리보다 네 말이 오래 남는군. “버텨.”';
+    if (signal.checked) return liv ? '“몸부터 지켜.” 네 말에 발을 멈췄어. 그제야 화살이 보이더라.' :
+      '“몸부터 지켜.” 그 말 한마디에, 먼저 나가던 손이 멎더군.';
+    return liv ? '“몸부터 지켜.” 아직도 귓가에서 울려. 여기까지 같이 왔네.' :
+      '종소리보다 네 말이 오래 남는군. “몸부터 지켜.”';
   }
-  return signal.checked ? '“몰아쳐.” 네가 불러 주면 발밑을 덜 보게 돼. 다음에도 부탁해.' :
-    '“몰아쳐.” 네 목소리는 강 건너에서도 알아듣겠어.';
+  return liv ? (signal.checked ? '“괜찮아, 쳐.” 네가 불러 주면 발밑을 덜 보게 돼. 다음에도 부탁해.' : '“괜찮아, 쳐.” 네 목소리는 강 건너에서도 알아듣겠어.')
+    : signal.checked ? '“맞더라도 쳐.” 그 한마디에 칼이 가벼워지더군. 다음에도 부탁한다.' : '“맞더라도 쳐.” 아직 귓가에 남아 있군.';
 }
 
 /** Short death-echo lines per fighter (hero lines verbatim from black-swordsman-scenario.md). */

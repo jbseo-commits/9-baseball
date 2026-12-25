@@ -3,7 +3,7 @@ import { CARD_DEFS } from '../engine/content.js';
 import { RESERVES } from '../engine/focus.js';
 import { ZONES } from '../engine/zones.js';
 import { cardIllustration, cardLook, paintedCard } from '../art/premiere.js';
-import { ORDER_LABEL } from './ego-mode.js';
+import { orderLabel } from './ego-mode.js';
 import DoctrineCel from './DoctrineCel.jsx';
 
 // Freeze her choice at commit. A glance is not a choice. An equipped
@@ -58,7 +58,7 @@ export default function EgoPicks({ picks, contact, next }) {
   const { turn, fighter, cards, order, refused, reserve } = picks;
   return <section className="ego-picks" aria-label="이번 턴에 고른 카드" data-crowded={cards.length > 4 || undefined}>
     <header>
-      <strong>{turn}턴 · {picks.united ? '합일' : ORDER_LABEL[order]}{refused && ' 거부'}</strong>
+      <strong>{turn}턴 · {picks.united ? '합일' : orderLabel(order, fighter)}{refused && ' 거부'}</strong>
       <span>{reserve && reserve + ' · '}{fighter === 'liv' ? '리브' : '검사'}의 선택</span>
       {next && <em>{next}</em>}
     </header>

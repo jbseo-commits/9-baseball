@@ -42,7 +42,7 @@ async function opening(fighter,ego,width,height) {
     await page.locator('.premiere-sound-credits header button').tap();
     await button(page,'게임 시작').tap();
     const liv = fighter === 'liv';
-    const first = button(page,ego ? liv ? '몰아쳐' : '버텨' : '정밀 받기');
+    const first = button(page,ego ? liv ? '괜찮아, 쳐' : '몸부터 지켜' : '정밀 받기');
     const point = await first.boundingBox();
     await first.tap();
     // The story shortcut used to grow under the player's thumb between arrows.
@@ -58,7 +58,7 @@ async function opening(fighter,ego,width,height) {
     }
     await targets(page,'.clash-acts button');
     await page.screenshot({path:out + '/' + id + '-answer.png'});
-    await button(page,ego ? '버텨' : '넓은 가드').tap();
+    await button(page,ego ? '몸부터 지켜' : '넓은 가드').tap();
     await button(page,'쪽문으로 간다').waitFor();
     if (ego) assert.match(await page.locator('.clash-where').innerText(),/바꿀 때까지 유지/);
     await targets(page,'.clash-acts button');

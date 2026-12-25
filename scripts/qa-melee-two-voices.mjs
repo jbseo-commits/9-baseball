@@ -46,7 +46,7 @@ async function check(fighter, route) {
       await one('.clash-shot > canvas').waitFor();
       await page.waitForTimeout(540);
       await shot('ready');
-      await tap(liv ? '몰아쳐' : '버텨');
+      await tap(liv ? '괜찮아, 쳐' : '몸부터 지켜');
       await one('.ego-rupture').waitFor();
       await page.waitForTimeout(360);
       assert.ok(await one('.ego-rupture .ego-bubble').evaluate(p => {

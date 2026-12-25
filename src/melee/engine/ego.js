@@ -228,7 +228,7 @@ export function egoDecide(state, { fighter = state.player.fighter, order = 'free
   const plan = best(belief, plans, opts);
   // 믿고 내지른 칼은 더 무겁다: 맞는 때의 ‘몰아쳐’를 따르면 이번 턴 패링 반격이 세진다
   const heed = followed && order === 'press' && right === 'press' ? TRUST.heed : 0;
-  return { plan: heed ? { ...plan, heed } : plan, refused, active, held, right, order, sight, total: state.intent.shots.length };
+  return { plan: heed ? { ...plan, heed } : plan, refused, active, held, right, order, fighter, sight, total: state.intent.shots.length };
 }
 
 /** 신뢰 변화(0..1). 누가 옳았는지로 움직인다. */

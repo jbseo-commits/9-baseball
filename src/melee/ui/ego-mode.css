@@ -56,10 +56,6 @@
 }
 .ego-bar .ego-orders button:focus-visible { outline: 2px solid #ffda85; outline-offset: 1px; }
 .ego-bar .ego-orders button:disabled { opacity: .76; }
-.order-stamp {
-  display: inline-block; grid-row: span 2; width: 24px; height: 24px; flex: none;
-  background-repeat: no-repeat; background-size: 400% 100%; image-rendering: pixelated;
-}
 .ego-bar .ego-duration { color: #c7bba5; }
 .ego-previous { display: flex; flex-wrap: wrap; gap: 4px 1em; align-items: baseline; padding: 8px; background: #0a111d; }
 .ego-previous q { order: 1; flex-basis: 100%; color: #ffe5bd; font-weight: 600; }
@@ -74,9 +70,6 @@
   .melee-root[data-orders] .melee-planner-frame { left: calc((100% - var(--orders-side)) / 2); }
   .melee-root[data-orders] > .melee-stage { padding-bottom: clamp(52px,16dvh,145px); }
   .melee-root[data-orders] .melee-commit { min-width: 0; }
-}
-@media (orientation: landscape) and (min-width: 790px) {
-  .ego-bar .order-stamp { width: 32px; height: 32px; }
 }
 @media (orientation: landscape) and (max-height: 540px), (orientation: landscape) and (max-width: 980px) {
   .melee-root[data-orders] .melee-planner-frame { left: 0; right: var(--orders-side); }
@@ -166,11 +159,7 @@
     min-width: calc(44px / var(--s)); min-height: calc(44px / var(--s));
   }
 }
-@media (orientation: portrait) and (min-width: 440px) {
-  .ego-bar .order-stamp { width: 32px; height: 32px; }
-}
 @media (orientation: portrait) and (max-width: 352px) {
-  .ego-bar .order-stamp { width: 16px; height: 16px; }
   .ego-bar .ego-orders button { padding-inline: 3px; }
 }
 /* 그녀의 커서: 화면 좌표. 검은 검사는 붉게, 리브는 금빛. 합일이면 흰 금빛. */
@@ -426,3 +415,35 @@
 .ego-bar .ego-stir[data-tone=safe] strong { color: #8ce7cb; }
 .ego-bar .ego-stir[data-tone=graze] strong { color: #ffcf7a; }
 .ego-bar .ego-stir[data-tone=heavy] strong { color: #ff8a70; }
+
+/* 지시 단추의 자세 그림. 도트 그대로(108×108) 두고, 자리가 모자라면 배율 대신 아래쪽을 가린다. */
+.order-pose { display: block; background-repeat: no-repeat; image-rendering: pixelated; pointer-events: none; }
+.order-pose[data-order=free] { image-rendering: auto; background-size: cover; background-position: 50% 12%; }
+.ego-bar .ego-orders button { overflow: hidden; }
+.ego-bar .ego-orders b, .ego-bar .ego-orders small { position: relative; }
+
+@media (orientation: portrait) {
+  .melee-root[data-orders] { --pose: clamp(46px, 8.6dvh, 74px); --orders-floor: calc(clamp(99px,14dvh,118px) + var(--pose) + 2px + env(safe-area-inset-bottom)); }
+  .ego-bar .ego-orders button { grid-template-columns: 1fr; justify-items: center; align-content: end; row-gap: 0; padding: 0 2px 5px; }
+  .ego-bar .order-pose { width: 100%; height: var(--pose); margin-bottom: 1px; background-position: calc(50% + 14px) 0;
+    mask-image: linear-gradient(#000 78%, transparent); }
+  .ego-bar .order-pose[data-order=free] { width: 74px; background-position: 50% 6%; mask-image: radial-gradient(#000 52%, transparent 72%); }
+  .ego-bar .ego-orders b { font-size: 1.06em; white-space: nowrap; }
+  .ego-bar .ego-orders small { font-size: 12px; }
+}
+@media (orientation: landscape) {
+  .ego-bar .ego-orders button { display: block; text-align: right; padding: 3px 7px 5px; }
+  .ego-bar .ego-orders b, .ego-bar .ego-orders small { display: block; text-shadow: 0 0 3px #0a111d, 0 0 3px #0a111d, 0 1px 2px #0a111d; }
+  .ego-bar .ego-orders b { font-size: 1.08em; margin-top: .25em; white-space: nowrap; }
+  .ego-bar .ego-orders small { font-size: 12px; }
+  .ego-bar .order-pose { position: absolute; inset: 0; background-position: -10px 0; mask-image: linear-gradient(90deg, #000 30%, transparent 72%); }
+  .ego-bar .order-pose[data-order=free] { right: 42%; background-position: 50% 14%; mask-image: linear-gradient(90deg, #000 55%, transparent); }
+}
+/* 단추가 좁은 가로 화면: 그림을 왼쪽으로 더 물려 글과 겹치지 않게 한다 */
+@media (orientation: landscape) and (max-width: 780px) {
+  .ego-bar .order-pose { background-position: -26px -2px; mask-image: linear-gradient(90deg, #000 18%, transparent 56%); }
+  .ego-bar .order-pose[data-order=free] { right: 58%; mask-image: linear-gradient(90deg, #000 40%, transparent); }
+}
+/* 리브의 막기는 자루를 가로로 든 자세라 무기가 허리에 있다. 그만큼 위로 올린다 */
+@media (orientation: portrait) { .ego-bar .order-pose[data-fighter=liv][data-order=hold] { background-position-y: -21px; } }
+@media (orientation: landscape) { .ego-bar .order-pose[data-fighter=liv][data-order=hold] { background-position-y: -20px; } }

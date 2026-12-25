@@ -152,7 +152,7 @@ for (const f of (process.env.QA_ONLY||'hero,liv').split(',')) {
   }
   await page.locator('.ego-orders').waitFor();
   console.log('start',f,hp,seed,step.deck.length,step.tree.length,step.relics);
-  const cmd=(f==='hero'?'버텨':'몰아쳐');
+  const cmd=(f==='hero'?'몸부터 지켜':'괜찮아, 쳐');
   await tap(cmd);
   await screen('chosen');
   for(let i=0;i<450;i++) {
@@ -178,7 +178,7 @@ for (const f of (process.env.QA_ONLY||'hero,liv').split(',')) {
       console.log(f,i,shot,nav,(await cut.locator('.cut-lines').innerText()).split('\n').join(' '));
       assert.ok(nav[0]>=0 && nav[1]<=nav[2]);
       if(shot==='wake')assert.match(await cut.locator('.wake-line').innerText(),
-        f==='hero' ? /버텨/ : /네 말 들었어.*겁이 났어/);
+        f==='hero' ? /몸부터 지켜/ : /네 말 들었어.*겁이 났어/);
       await screen(shot);
       if(shot==='wake'||shot==='together')break;
       await tap('다음 장면');

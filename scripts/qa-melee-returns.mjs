@@ -179,7 +179,7 @@ async function legacy() {
     await tap('그냥 들어간다', page.locator('dialog.hearth'));
     await page.getByText(/다시 만난 상대/).waitFor();
     await tap('싸운다');
-    await tap('버텨');
+    await tap('몸부터 지켜');
     const outcome = page.getByRole('button', { name: '경로 계속', exact: true });
     await outcome.waitFor({ timeout: 240000 });
     await outcome.tap();

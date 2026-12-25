@@ -1,11 +1,11 @@
 import { Speech } from './Speech.jsx';
 import React from 'react';
-import { egoNoteFor, fitReport, ORDER_HINT, ORDER_LABEL, syncReason, TENDENCY_LABEL } from './ego-mode.js';
+import { egoNoteFor, fitReport, ORDER_HINT, orderLabel, orderSay, syncReason, TENDENCY_LABEL } from './ego-mode.js';
 import { atTheThreshold, orderEcho } from './order-echo.js';
 import EgoPicks from './EgoPicks.jsx';
 import TwinPulse from './TwinPulse.jsx';
 import { WeaponGrip } from './FirstBell.jsx';
-import stamps from '../../../assets/melee/ui-fx/order-stamps.png';
+import { fighterPortrait, orderPose } from '../art/premiere.js';
 
 // Visible cues describe an inclination, never a hidden roll or a promised action.
 // Two inclinations can fire together. Keep both in the expanded account.
@@ -22,12 +22,11 @@ const DEFIANCE = {
   pride: '맞고도 물러서지 않는다',
   fear: '상처가 발을 붙든다',
 };
-const SLOT = { free: 0, hold: 1, press: 3 }; // 2번 칸의 도장은 예전 ‘굳혀’다
-
-export function OrderStamp({ order }) {
-  return <i aria-hidden="true" className="order-stamp" style={{
-    backgroundImage: `url(${stamps})`, backgroundPositionX: `${SLOT[order] * 100 / 3}%`,
-  }} />;
+/** 말의 뜻을 몸으로 보여 준다: 막는 자세, 내지르는 자세, 맡기면 전사의 얼굴. */
+export function OrderPose({ order, fighter }) {
+  const pose = orderPose(fighter, order);
+  return <i aria-hidden="true" className="order-pose" data-order={order} data-fighter={fighter}
+    style={{ backgroundImage: `url(${pose ?? fighterPortrait(fighter, 'face')})` }} />;
 }
 
 export const orderSignal = egoNoteFor;
@@ -43,16 +42,16 @@ export function lastOrderReport(pending, sync, next, after, events) {
     : decision.refused ? `${signal.head} · ${DEFIANCE[decision.refused.reason]} · ${signal.sub}`
     : signal.head + ' · ' + signal.sub;
   return {
-    turn: before.turn, order, united: pending.united, change, why: syncReason(decision, before, after), fit: pending.united ? null : fitReport(decision, before), echo: orderEcho(pending, after, events),
+    turn: before.turn, order, label: orderLabel(order, before.player.fighter), united: pending.united, change, why: syncReason(decision, before, after), fit: pending.united ? null : fitReport(decision, before), echo: orderEcho(pending, after, events),
     reply: [reply, ...motives].join(' / '),
   };
 }
 
 export function PreviousOrder({ report }) {
   if (!report) return null;
-  const { turn, change, order, reply, why, fit } = report;
+  const { turn, change, reply, why, fit } = report;
   return <div className="ego-previous">
-    <b>{turn}턴 · {report.united ? '합일' : ORDER_LABEL[order]}</b>
+    <b>{turn}턴 · {report.united ? '합일' : report.label}</b>
     {fit && <span>{fit}</span>}
     <span>{reply}</span>
     {report.echo && <Speech as="q" live who="inner">{report.echo}</Speech>}
@@ -61,7 +60,7 @@ export function PreviousOrder({ report }) {
 }
 
 export default function EgoOrders({ onRules, plea, opening, waiting, fighter, enemy, previous, order, orders, volley, right, stir, note, sync, swing, united, round, fight, playing, picks, contact, onOrder }) {
-  const next = picks && !united && order !== picks.order ? '다음 턴 · ' + ORDER_LABEL[order] : null;
+  const next = picks && !united && order !== picks.order ? '다음 턴 · ' + orderLabel(order, fighter) : null;
   const echo = previous ? previous.echo : atTheThreshold(fighter, enemy);
   const percent = Math.round(sync * 100);
   // 나만 읽는 공격이 먼저, 전사의 버릇은 그 옆에 온다. 답은 알려 주지 않는다
@@ -90,10 +89,10 @@ export default function EgoOrders({ onRules, plea, opening, waiting, fighter, en
     </div>}
     {!waiting && !united && <div className="ego-orders" role="group" aria-label="지시">
       {orders.map(key => <button key={key} type="button" data-cue={cue === key || undefined} disabled={round === 2 && playing}
-        aria-pressed={order === key} aria-label={ORDER_LABEL[key]} aria-description={ORDER_HINT[key]} title={ORDER_HINT[key]}
+        aria-pressed={order === key} aria-label={orderLabel(key, fighter)} aria-description={ORDER_HINT[key]} title={ORDER_HINT[key]}
         onClick={() => onOrder(key)}>
-        <OrderStamp order={key} />
-        <b>{ORDER_LABEL[key]}</b><small>{ORDER_HINT[key]}</small>
+        <OrderPose order={key} fighter={fighter} />
+        <b>{orderSay(key, fighter)}</b><small>{ORDER_HINT[key]}</small>
       </button>)}
     </div>}
     {onRules && !waiting && !round && <button type="button" className="ego-rules" onClick={onRules} disabled={playing}>지시 설명</button>}

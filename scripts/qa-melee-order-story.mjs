@@ -47,7 +47,7 @@ export async function playGateFights(page, { from = 0, pick = () => null, onAfte
     const order = pick(fight);
     // 셋째 싸움은 답을 짚어 주지 않는다: 한 대는 맞는 공격에 맞는 말을 직접 고른다
     const told = choose.locator('.order-choices [data-primary]');
-    const read = order ?? (await told.count() ? null : await choose.getAttribute('data-person') === 'liv' ? '버텨' : '몰아쳐');
+    const read = order ?? (await told.count() ? null : await choose.getAttribute('data-person') === 'liv' ? '몸부터 지켜' : '맞더라도 쳐');
     await (read ? choose.getByRole('button', { name: read, exact: true }) : told).tap();
     await afterFight(page, fight, onAfter);
     if (fight === 3 && stop) return;

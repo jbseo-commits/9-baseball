@@ -39,7 +39,7 @@ it('identifies techniques, actual finishers, refused orders and HP lost instead 
   turn.before.player.fighter = 'liv';
   turn.events = [{ type: 'shot', kind: 'guard' }];
   expect(highlightMoment({ ...turn, refusal: 'fear', order: 'press' }))
-    .toMatchObject({ name: '리브', title: '내가 정한 길', detail: expect.stringContaining('“몰아쳐” 거부') });
+    .toMatchObject({ name: '리브', title: '내가 정한 길', detail: expect.stringContaining('“괜찮아, 쳐” 거부') });
 });
 
 it('credits only a rendered lethal slam and preserves the rarest highlights', () => {

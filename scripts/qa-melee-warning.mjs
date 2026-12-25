@@ -16,8 +16,8 @@ const delayed = !!process.env.QA_SLOW_ART;
 const clipOnly = delayed || noPlate || !!process.env.QA_RECALL;
 try {
   for (const [fighter, reply, order, memory] of [
-    ['hero', '사수는 내가 볼게.', '버텨', '그 박자, 어떻게 알았어?'],
-    ['liv', '내가 활을 볼게.', '몰아쳐', '나루가 누구야?'],
+    ['hero', '사수는 내가 볼게.', '몸부터 지켜', '그 박자, 어떻게 알았어?'],
+    ['liv', '내가 활을 볼게.', '괜찮아, 쳐', '나루가 누구야?'],
   ]) {
     if (process.env.QA_ONLY && process.env.QA_ONLY !== fighter) continue;
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
