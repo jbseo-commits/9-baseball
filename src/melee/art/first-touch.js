@@ -36,6 +36,11 @@ function reachTime(ms, contact, gesture) {
   return ms;
 }
 
+// Where the two of them stand in the 256 × 180 frame at the instant their hands meet.
+export const quay = { liv:[-35,49], guest:[120,32] };
+// The fighter waits for Yeon on her own feet, drawn at Yeon's scale.
+const welcome = { cell:[0,160,160,160], x:60, pivot:[80,144] };
+
 // How far the pommel has drawn back along its own line, and which swing the bell is in.
 export function knockAt(ms) {
   const [, second, third] = KNOCKS;
@@ -110,7 +115,9 @@ function river(g,stamp,state,t) {
   }
   // The long oar rests in the hull. The silhouette of the wrist has to
   // read against water, clear of the bow and the post.
-  stamp('liv'+pose,40+x,44+y);
+  stamp('pier',156,32);
+  stamp('guest'+received,...quay.guest);
+  stamp('liv'+pose,quay.liv[0]+x,quay.liv[1]+y);
   stamp('keel',-32+x,105+y);
   stamp('oar',-17+x,100+y+round(1.5*Math.cos(t/400)));
   for(let i=0;i<38;i++){
@@ -118,8 +125,6 @@ function river(g,stamp,state,t) {
     const tx=(s+(i*19)%42+t*(i%2?.008:-.014))%143+6;
     glint(g,tx+x*.4,153+y+(i*13)%11,3+i%9,i%3?'#394872':'#7182a2');
   }
-  stamp('pier',156,32);
-  stamp('guest'+received,128,44);
   for(let i=0;i<8;i++){
     const age=(i*.133+t/1210)%1;
     glint(g,213+Math.sin(i+4*age)*7,72-age*17,1,age<.45?'#ffeeb0':'#e2844c');
@@ -172,7 +177,7 @@ function warm(g,t,hand) {
   }
 }
 
-function crossing(g,image,shoulder,state,fighter,t) {
+function crossing(g,image,companion,state,t) {
   // The old boundary goes behind the feet. Chalk dust only scatters once
   // Yeon crosses, then the forearm comes up in the same empty-hand pose
   // as at the side gate.
@@ -195,9 +200,9 @@ function crossing(g,image,shoulder,state,fighter,t) {
   if(kick>0 && kick<1)for(let j=0;j<13;j++){
     glint(g,181+(j-7)*kick*3,154-Math.sin(kick*Math.PI)*(j%4+1)*2,j%2+1,'#ffe2a0');
   }
-  if(shoulder){
-    const cell=atlas[fighter==='liv'?'braid':'listener'];
-    g.drawImage(shoulder,...cell,0,0,cell[2],cell[3]);
+  if(companion){
+    for(let j=0;j<5;j++)glint(g,welcome.x-38-j,153+j,70+j*2,'#251b20');
+    g.drawImage(companion,...welcome.cell,welcome.x-welcome.pivot[0],155-welcome.pivot[1],160,160);
   }
 }
 
@@ -219,7 +224,7 @@ export function paintTouch(g,image,plate,shot,t,detail,fighter,gesture) {
   }
   if(bell) belfry(g,stamp,state,fighter,t);
   else if(boat) river(g,stamp,state,t);
-  else if(shot==='together') crossing(g,image,detail,state,fighter,t);
+  else if(shot==='together') crossing(g,image,detail,state,t);
   else if(bread) {
     stamp('baker'+state.pose,...state.baker);
     stamp('sentry'+state.grip,...state.sentry);

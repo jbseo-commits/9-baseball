@@ -4,7 +4,7 @@ import { decodePNG } from '../../scripts/lib/png.mjs';
 import sheet from '../../assets/melee/prologue/first-touch.json';
 import gate from '../../assets/melee/prologue/bread-at-gate.json';
 import answer from '../../assets/melee/prologue/bell-answer.json';
-import { KNOCKS, knockAt, touchTimings, touchAt, paintTouch } from '../../src/melee/art/first-touch.js';
+import { KNOCKS, knockAt, quay, touchTimings, touchAt, paintTouch } from '../../src/melee/art/first-touch.js';
 
 const touch=decodePNG(readFileSync('assets/melee/prologue/first-touch.png'));
 const bread=decodePNG(readFileSync('assets/melee/prologue/bread-at-gate.png'));
@@ -58,7 +58,7 @@ it('the loaf stays supported and the sentry takes its weight before the baker le
 it('Liv and the person on the pier meet at the cue, the listener watches Yeon cross the line, the armoured glove takes the bare hand',()=>{
   const pilot=t=>{
     const {x,y,pose,received}=touchAt('landing',t);
-    return contact(mask(touch,sheet,'liv'+pose),[40+x,44+y],mask(touch,sheet,'guest'+received),[128,44]);
+    return contact(mask(touch,sheet,'liv'+pose),[quay.liv[0]+x,quay.liv[1]+y],mask(touch,sheet,'guest'+received),quay.guest);
   };
   const t=touchTimings.landing.contact;
   expect(pilot(0)).toBe(0);
