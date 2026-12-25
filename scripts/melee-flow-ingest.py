@@ -35,16 +35,19 @@ MOVES = {'hero': {'-lunge': [(7, 32), (48, 60), (79, 106)], '-plunge': [],  # �
                   '-moon': [(54, 60), (62, 64), (101, 105)], '-spear': [(80, 80), (86, 86), (88, 88), (90, 90), (92, 92), (125, 129)],
                   '-shield': [(20, 26), (41, 53), (59, 59), (65, 68), (83, 89), (92, 98), (104, 104), (119, 122), (128, 134), (139, 147), (170, 170), (206, 230), (242, 242), (247, 248)],
                   '-lance': [(1, 103)], '-eclipse': [(1, 118)], '-lunar': [(41, 120)], '-crimson': [(56, 117)],
-                  '-bramble': [(36, 171)], '-gate': [(90, 108)], '-skim': [(65, 95)], '-beacon': [(42, 122)]},
+                  '-bramble': [(36, 171)], '-gate': [(90, 108)], '-skim': [(65, 95)], '-beacon': [(42, 122)],
+                  '-soar': [(137, 177)], '-charge': [(11, 103)]},
          'liv': {'-dash': [(44, 56), (69, 130)], '-vine': [(34, 48), (51, 52), (59, 89), (126, 136)],
                  '-chain': [(28, 34), (41, 50), (53, 53), (73, 76), (79, 80), (98, 98), (101, 104), (118, 126)], '-crash': [(14, 42), (50, 58), (77, 86), (88, 95)],
                  '-dance': [(18, 20), (25, 31), (33, 34), (36, 36), (94, 94), (96, 99), (101, 117)], '-storm': [(60, 66), (68, 70), (102, 107), (130, 130), (135, 135)],
                  '-shield': [(18, 60), (75, 84), (90, 129), (138, 141), (147, 153), (174, 198)],
                  '-anchor': [(10, 118)], '-petal': [(1, 109)], '-wreath': [(44, 126)], '-whirl': [(16, 117)],
-                 '-coil': [(45, 147)], '-bloom': [(81, 150)], '-duck': [(13, 51)], '-sunbeam': [(42, 118)]}}
+                 '-coil': [(45, 147)], '-bloom': [(81, 150)], '-duck': [(13, 51)], '-sunbeam': [(42, 118)],
+                 '-soar': [(129, 173)], '-gale': [(51, 87)]}}
 # 배경과 빛이 함께 그려진 카드 동작 영상. 칼과 낫이 지나간 자취는 원본 그대로 남긴다
 SCENES = ('brand', 'ink', 'oath', 'vine', 'chain', 'crash', 'moon', 'spear', 'dance', 'storm', 'shield', 'lance', 'eclipse', 'anchor', 'petal', 'lunar', 'crimson', 'wreath', 'whirl',
-          'bramble', 'gate', 'coil', 'bloom', 'skim', 'duck', 'beacon', 'sunbeam')
+          'bramble', 'gate', 'coil', 'bloom', 'skim', 'duck', 'beacon', 'sunbeam',
+          'soar', 'charge', 'gale')
 FAR = {'thrust': 12}  # 다른 영상보다 왼쪽에 서 있는 만큼 칸을 옮긴다
 
 
@@ -204,6 +207,28 @@ def scene(folder, film, n, a):
         back |= (tan | smoke) & (x > 134)
     if film == 'duck':
         back |= (a[..., 0] - a[..., 2] > 50) & (np.abs(a[..., 0] - a[..., 1]) < 46) & (hi < 118) & (a[..., 2] < 40)
+    if film in ('soar', 'charge', 'gale'):
+        who = folder.name[:4]
+        dust = smoke & (hi > 84)
+        back |= ((hi < 46) & (cool > 6) if who == 'hero' else (hi < 54) & (cool > 1)) | (y > 112) & dust & ((x < 58) | (x > 116)) | (y > 150) & dust
+        back |= tan & (x > 126) & (hi < 170) | (y > 164) & (hi < 90) & (a[..., 0] - a[..., 1] < 50)
+        flat = a[..., 0] - a[..., 1]
+        if who == 'hero' and (film == 'soar' and n > 149 or film == 'charge' and n > 41):  # 빛 둘레의 검붉은 그늘
+            back |= (a[..., 1] < 44) & (hi < 142) & (flat > 6) & ((x > (108 if n > 84 and film == 'charge' else 112 if film == 'charge' else 100)) | (y < 44))
+            back |= (y > 150) & (a[..., 1] < 40) & (hi < 165) & (film == 'soar')
+        if who != 'hero' and film == 'soar' and n > 139:
+            back |= (hi < 112) & ((x > 108) | (y < 52)) & (np.abs(flat) < 60) | (x < 46) & (y > 118) & (hi < 175)
+        if film == 'gale' and n > 52:
+            back |= tan & (x > 100) & (y < 96) & (np.abs(flat) < 22) & (n > 58) & (n < 73) | (hi < 80) & ((x > 112) | (x < 40) | (y < 34))
+        if film == 'soar' and n > 135:
+            back |= (n < 150) & (y > 146) & (flat > 50) & (who == 'hero') | (n < 139) & (y > 158) & (hi < 110)  # 갈라진 바닥
+            back |= (y > 136) & (n > 138) & (n < 149) & (who == 'hero')
+        if film == 'soar' and who != 'hero' and 127 < n < 136:
+            back |= (y > 138) | (x > 128) & (y > 120)
+        if film == 'charge' and n < 36:  # 속도선은 게임이 그린다. 붉은 분신은 남긴다
+            thin = ~nd.binary_opening(~back, np.ones((4, 1)))
+            back |= thin & nd.binary_dilation(nd.binary_opening(thin & ~back, np.ones((1, 7))), np.ones((1, 3))) & ((x < 70) | (x > 118) | (y < 48))
+            back |= (y < 44)
     if film == 'lunar':
         pale = (lo > 58) & (lo < 226) & (np.abs(a[..., 0] - a[..., 2]) < 48) & (np.abs(a[..., 0] - a[..., 1]) < 26)
         core = nd.binary_opening(pale & (lo > 84), np.ones((5, 5)))
@@ -246,7 +271,7 @@ def scene(folder, film, n, a):
     if film == 'oath':
         m &= ~(nd.binary_dilation(hi < 20, np.ones((2, 2))) & (nd.uniform_filter((hi < 24).astype(float), 5) > .7))
     sparks = film == 'shield' and folder.name.startswith('hero')
-    if film in ('vine', 'chain', 'crash', 'brand', 'dance', 'storm', 'shield', 'anchor', 'petal', 'wreath', 'whirl', 'coil', 'bloom', 'sunbeam'):  # 빛 둘레의 어두운 번짐: 바깥에서부터 벗겨 낸다
+    if film in ('vine', 'chain', 'crash', 'brand', 'dance', 'storm', 'shield', 'anchor', 'petal', 'wreath', 'whirl', 'coil', 'bloom', 'sunbeam', 'gale') or film == 'soar' and folder.name.startswith('liv'):  # 빛 둘레의 어두운 번짐: 바깥에서부터 벗겨 낸다
         light = (a[..., 0] > 190) & (a[..., 0] - a[..., 2] > 60) if film == 'brand' else (a[..., 0] > 225) & (a[..., 1] > 170) & (a[..., 0] - a[..., 2] > 95)
         if film in ('dance', 'storm'):
             light |= (a[..., 0] > 185) & (a[..., 1] > 105) & (a[..., 0] - a[..., 2] > 102)
@@ -261,14 +286,14 @@ def scene(folder, film, n, a):
             m &= (y < 163) | (hi > 90)
             dim = (hi < 125) & (a[..., 1] < 34) & (a[..., 0] - a[..., 1] > 8) if 69 < n < 78 else np.zeros_like(dim)
         m &= ~nd.binary_dilation(~m, iterations=14 if film == 'brand' else 10 if film == 'dance' or sparks else 5, mask=~m | dim, border_value=1)
-    if film == 'dance' and n > 90 or film == 'storm' and (n > 100 or 67 < n < 71) or film == 'crimson' and n > 73 or film == 'wreath' and n > 70 or film == 'whirl' and n > 40:  # 빛 둘레의 고른 그늘. 몸은 외곽선과 무늬가 있어 고르지 않다
+    if film == 'dance' and n > 90 or film == 'storm' and (n > 100 or 67 < n < 71) or film == 'soar' and (139 if folder.name[:4] != 'hero' else 149) < n < 165 or film == 'charge' and 41 < n < 54 or film == 'gale' and n > 52 or film == 'crimson' and n > 73 or film == 'wreath' and n > 70 or film == 'whirl' and n > 40:  # 빛 둘레의 고른 그늘. 몸은 외곽선과 무늬가 있어 고르지 않다
         rough = np.sqrt(np.maximum(0, nd.uniform_filter(hi ** 2, 3) - nd.uniform_filter(hi, 3) ** 2))
         m &= ~nd.binary_dilation(~m, iterations=16, mask=~m | (hi < 92) & (rough < 8.5), border_value=1)
         m = nd.binary_opening(m, np.ones((2, 2))) | m & (hi > 105)
     lab, k = nd.label(m, np.ones((3, 3)))
     size = np.bincount(lab.ravel(), minlength=k + 1)
     size[0] = 0
-    if film in ('eclipse', 'anchor', 'petal', 'lance', 'lunar', 'crimson', 'wreath', 'whirl', 'bramble', 'gate', 'coil', 'bloom', 'beacon', 'sunbeam'):  # 빛에 끊긴 무기도 함께 남긴다
+    if film in ('eclipse', 'anchor', 'petal', 'lance', 'lunar', 'crimson', 'wreath', 'whirl', 'bramble', 'gate', 'coil', 'bloom', 'beacon', 'sunbeam', 'soar', 'charge', 'gale'):  # 빛에 끊긴 무기도 함께 남긴다
         return np.isin(lab, np.nonzero(size >= 48)[0]), lift_y
     return lab == size.argmax(), lift_y
 
@@ -315,7 +340,7 @@ def cel(job):
     if film in SCENES:
         m, up = scene(Path(folder) / who, film, n, a)
         side = np.arange(CELL)[None] > 113
-        glow = m & (side if film == 'ink' and 66 < n < 74 else ((a[..., 0] > 150) & (a[..., 0] - a[..., 1] > 62)) if film in ('brand', 'spear', 'lance', 'crimson', 'bramble', 'beacon', 'skim') or film == 'shield' and who.startswith('hero') else np.ones_like(m) & (a[..., 2] > a[..., 0] + 6) if film in ('moon', 'eclipse', 'lunar', 'gate') else (a[..., 0] > 205) & (a[..., 0] - a[..., 2] > 70) if who.startswith('liv') else np.zeros_like(m))
+        glow = m & (side if film == 'ink' and 66 < n < 74 else ((a[..., 0] > 150) & (a[..., 0] - a[..., 1] > 62)) if film in ('brand', 'spear', 'lance', 'crimson', 'bramble', 'beacon', 'skim', 'charge') or film == 'soar' and who.startswith('hero') or film == 'shield' and who.startswith('hero') else np.ones_like(m) & (a[..., 2] > a[..., 0] + 6) if film in ('moon', 'eclipse', 'lunar', 'gate') else (a[..., 0] > 205) & (a[..., 0] - a[..., 2] > 70) if who.startswith('liv') else np.zeros_like(m))
         keep = a[glow].copy()
         if who.startswith('hero'):
             a[m] = kit['grade'](a[m], kit['HERO'])

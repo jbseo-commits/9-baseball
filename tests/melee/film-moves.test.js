@@ -88,7 +88,12 @@ it('leaves shades on the way back for the redrawn fighters only', () => {
 it('runs Liv into range on the sent film: crouch, a full stride, a skid, all in gold', async () => {
   const liv = (await loadFlow(castArt('liv'))).art;
   expect(liv.sprint).toBe(true);
-  expect(art.sprint).toBe(false);
+  expect(art.sprint).toBe('rush'); // 검은 검사는 붉은 분신을 끌고 달린다
+  const rush = compileTurn([{ type: 'move', reason: 'advance', from: 'far', to: 'mid' }], { cutChain: 'hero', sprint: 'rush' }).cues;
+  expect(rush.find(c => c.type === 'dash').rush).toBe(true);
+  expect(rush.some(c => c.shade === 'run' || ['dashStreaks', 'skidSparks'].includes(c.fx))).toBe(false); // 금빛은 리브의 것
+  for (const name of ['hero-dash', 'hero-land']) expect(art.clip(name).row).toBe('flow');
+  expect(art.clip('hero-dash').total).toBeCloseTo(.38, 2);
   for (const name of ['hero-dash', 'hero-land']) expect(liv.clip(name).row).toBe('flow');
   expect(liv.clip('hero-dash').total).toBeCloseTo(.38, 2); // 다가가는 시간과 같다
   expect(liv.clip('hero-land').total).toBeLessThanOrEqual(.24);

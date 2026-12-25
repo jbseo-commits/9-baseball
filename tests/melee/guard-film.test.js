@@ -13,7 +13,7 @@ const ROW = ['high', 'mid', 'low'];
 
 it('has a big swing for a parry and a smaller brace for a guard at every height', () => {
   for (const a of Object.values(arts)) for (const row of ROW) {
-    expect(a.catches[row].parry).toHaveLength(2); // 번갈아 쓴다
+    expect(a.catches[row].parry).toHaveLength(3); // 돌려 쓴다
     expect(a.catches[row].guard).toHaveLength(1);
     expect(a.catches[row].precise).toHaveLength(2); // 정밀 패링은 가시와 사슬을 두른다
     for (const m of [...a.catches[row].parry, ...a.catches[row].guard, ...a.catches[row].precise]) {
