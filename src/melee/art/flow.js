@@ -1,5 +1,6 @@
 // 동작 잇기 자료를 읽는다. 전투가 먼저 뜨고, 자료가 도착하면 그때부터 이어진다 (stage/pose-flow.js).
 import { PoseGraph } from '../stage/pose-flow.js';
+import { withFilmMoves } from './film-moves.js';
 
 const books = import.meta.glob('../../../assets/melee/reel/*-flow.json', { import: 'default' });
 const sheets = import.meta.glob('../../../assets/melee/reel/*-flow.webp', { eager: true, import: 'default', query: '?url' });
@@ -16,20 +17,22 @@ export function flowFrames(data) {
     : { key: 'flow:' + i, sheet: 'flow', x: a[0], y: a[1], cell: CELL, pivot: FOOT, trim: a.slice(2) });
 }
 
-/** 인물 그림의 프레임 이름 -> 지도 위의 점, 그리고 그 프레임의 발 기준점 */
+/** 인물 그림의 프레임 이름 -> 영상의 몇 번째 장인가, 그리고 그 프레임의 발 기준점 */
 export function flowKeys(art, data) {
-  const keys = new Map(), pivots = new Map();
+  const keys = new Map(), pivots = new Map(), first = new Map();
+  data.film.forEach((node, v) => { if (node >= 0 && !first.has(node)) first.set(node, v); });
   for (const f of art.frames) {
     const node = data.cells[f.sheet]?.[f.y / CELL * COLS + f.x / CELL];
     if (node == null) continue;
-    keys.set(f.key, node);
+    keys.set(f.key, first.get(node));
     pivots.set(f.key, f.pivot[0]);
   }
+  for (const [node, v] of first) { keys.set('flow:' + node, v); pivots.set('flow:' + node, FOOT[0]); }
   return { flowKeys: keys, flowPivots: pivots };
 }
 
 export async function loadFlow(art) {
   if (!flowUrl(art)) return null;
   const data = await books[path(art.id, 'json')]();
-  return { url: flowUrl(art), frames: flowFrames(data), graph: new PoseGraph(data), ...flowKeys(art, data) };
+  return { url: flowUrl(art), art: withFilmMoves(art, data), frames: flowFrames(data), graph: new PoseGraph(data), ...flowKeys(art, data) };
 }

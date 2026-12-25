@@ -13,7 +13,7 @@ import { GateWind } from './gate-wind.js';
 import { StoneResponse } from './stone-response.js';
 import { reelPose, withReel } from '../art/reel.js';
 import { loadFlow } from '../art/flow.js';
-import { PoseFlow, glide, heroPoses } from './pose-flow.js';
+import { PoseFlow, REST_PACE, STEP, glide, heroPoses, playLoop } from './pose-flow.js';
 import { guardBeat } from '../art/reel-guard.js';
 import { FIGHTER_ART } from '../art/fighters.js';
 import { battleArt } from '../art/repertoire.js';
@@ -32,7 +32,7 @@ import { turnClock } from './turn-clock.js';
 import { restorePlanResolution, trackActionResolution } from './action-resolution.js';
 import { cutFloor, cutOffset } from './cut-motion.js';
 import { chainOffset, slamFrame } from './cut-chain.js';
-import { chainCharge, chainCrack, chainFloor, chainHit } from './chain-fx.js';
+import { chainCharge, chainCrack, chainFloor, chainHit, pierceCharge, pierceRings, plungeRing, raiseMotes } from './chain-fx.js';
 import { guardLabelY, guardWindows, planPose } from './guard-motion.js';
 import { BattleLight } from './battle-light.js';
 import { FieldLight } from './field-light.js';
@@ -298,32 +298,49 @@ export class Actor {
     }
   }
 
-  /** 지금 화면에 있는 그림의 점과 자리. 새 그림이 아니면 null */
+  /** 지금 화면에 있는 그림의 장과 자리. 새 그림이 아니면 null */
   get shown() {
     if (this.flowing) return this.flowing;
-    const key = this.cur && `${this.cur.row}:${this.cur.i}`, node = this.flowKit?.flowKeys.get(key);
-    return node == null ? null : { key, node, place: this.flowKit.graph.trunk[node] - this.flowKit.flowPivots.get(key) };
+    const key = this.cur && `${this.cur.row}:${this.cur.i}`, v = this.flowKit?.flowKeys.get(key);
+    return v == null ? null : { key, v, place: this.flowKit.graph.body(v) - this.flowKit.flowPivots.get(key) };
   }
 
-  /** 자세 시계가 고른 그림 위에, 이어지는 사이 그림을 보여 준다. 부위와 무기의 자리는 자세 시계를 따른다. */
-  showFlow(t) {
-    let part = this.flow?.at(t) ?? null;
-    if (!this.flow && this.glide) {
+  /** 턴 밖에서 보일 그림: 자세를 바꾸는 중이거나, 서 있는 자세의 원본을 계속 튼다. */
+  resting(t) {
+    const { graph, flowKeys, flowPivots } = this.flowKit;
+    if (this.glide) {
       const { t0, t1, path, places } = this.glide;
-      if (t >= t0 && t < t1) { const k = Math.floor((t - t0) / (t1 - t0) * path.length); part = { node: path[k], place: places[k] }; }
-      else this.glide = null;
+      if (t >= t0 && t < t1) { const k = Math.floor((t - t0) / (t1 - t0) * path.length); return { v: path[k], place: places[k] }; }
+      this.glide = null;
     }
+    const key = this.cur && `${this.cur.row}:${this.cur.i}`, v = flowKeys.get(key), age = t - this.clock.t0;
+    if (v == null) return null;
+    if (!/^hero-(ready|idle)/.test(this.pose)) return playLoop(graph, graph.linger(v), v, age - .1, graph.body(v) - flowPivots.get(key));
+    // 턴이 끝나도 숨이 처음으로 되감기지 않게, 보이던 장에서 이어 튼다
+    if (this.idleFrom == null || this.idleClock !== this.clock.t0) {
+      this.idleFrom = Math.max(0, graph.idle.indexOf(this.flowing?.v));
+      this.idleClock = this.clock.t0;
+      this.idleStart = t;
+    }
+    const now = graph.idle[(this.idleFrom + Math.floor(Math.max(0, t - this.idleStart) * REST_PACE / STEP)) % graph.idle.length];
+    return { v: now, place: graph.body(now) - 83 };
+  }
+
+  /** 자세 시계가 고른 그림 위에, 이어지는 그림을 보여 준다. 부위와 무기의 자리는 자세 시계를 따른다. */
+  showFlow(t) {
+    const { graph } = this.flowKit;
+    const part = this.flow ? this.flow.at(t) : this.resting(t);
     if (part) {
-      const key = part.key ?? 'flow:' + part.node;
+      const key = part.key ?? 'flow:' + graph.film[part.v];
       // 자세 시계도 제 그림을 냈을 수 있으니, 화면에 있는 그림과 견준다
       if (this.drawnKey !== key || this.flowing?.place !== part.place) {
         this.show(key);
         if (!part.key) { // 칸 안에서 몸통이 놓일 자리에 발 기준점을 맞춘다
-          const x = (this.flowKit.graph.trunk[part.node] - part.place) / 180;
+          const x = (graph.body(part.v) - part.place) / 180;
           for (const s of [this.sprite, this.white, this.rim]) if (s) s.anchor.x = x;
         }
       }
-      this.flowing = { key, node: part.node, place: part.place };
+      this.flowing = { key, v: part.v, place: part.place };
     } else if (this.flowing) {
       this.flowing = null;
       if (this.cur) this.show(`${this.cur.row}:${this.cur.i}`);
@@ -492,7 +509,8 @@ export class Actor {
     const dt = step < 0 ? 1 / 60 : Math.min(0.1, step);
     this.lastT = t;
     this.lifeTime += dt;
-    const still = this.alive && /idle|Idle|ready|guard|aim/.test(this.pose ?? '');
+    // 원본 영상은 이미 숨을 쉰다. 그 위에 몸을 또 늘이고 기울이면 도트가 떨린다
+    const still = this.alive && !this.flowKit && /idle|Idle|ready|guard|aim/.test(this.pose ?? '');
     this.calm += ((still ? 1 : 0) - this.calm) * Math.min(1, dt * 4);
     if (this.calm < 0.01) return { breath: 0, lean: 0 };
     return lifeAt(this.lifeTime, this.phase, this.calm);
@@ -1121,7 +1139,8 @@ export class MeleeStage {
       this.camera.mode = 'plan';
       if (state.phase === 'plan') this.resetHolds();
       const keep = { keep: true };
-      this.hero.setPose(state.phase === 'won' ? 'hero-victory' : state.phase === 'lost' ? 'hero-down' : 'hero-idle-a', this.actorT, keep);
+      const win = this.hero.pose === 'hero-raise' ? 'hero-raise' : 'hero-victory';
+      this.hero.setPose(state.phase === 'won' ? win : state.phase === 'lost' ? 'hero-down' : 'hero-idle-a', this.actorT, keep);
       this.archer.setPose(this.enemyPose(state.phase === 'won' ? 'archer-down' : 'archer-idle'), this.actorT, keep);
     }
     this.hurtVignette.alpha = state.player.hp / state.player.maxHp < 0.3 ? 0.35 : 0;
@@ -1519,6 +1538,15 @@ export class MeleeStage {
     this.hero.layers.flow = [this.fighterTexture(tex, 'flow'), white];
     this.hero.addFrames(kit.frames);
     this.hero.flowKit = kit;
+    this.filmArt = kit.art;
+    if (!this.script) this.wearFilm();
+  }
+
+  /** 따로 받은 동작 영상을 얹는다. 턴이 도는 중에는 바꾸지 않는다. */
+  wearFilm() {
+    if (!this.filmArt) return;
+    this.heroArt = this.hero.art = this.hero.clock.art = this.filmArt;
+    this.filmArt = null;
   }
 
   play(script, { speed = 1, replaySeed, paced = true } = {}) {
@@ -1659,6 +1687,7 @@ export class MeleeStage {
     for (const a of [this.hero, this.archer]) a.clock.rebase(jump);
     this.actorT = this.sceneT;
     this.hero.flow = null;
+    this.wearFilm();
     const done = this.resolvePlay;
     this.script = null;
     this.turnClock = null;
@@ -2928,7 +2957,7 @@ export class MeleeStage {
       }
       case 'fx':
         if (this.heroArt.posesByName && !this.reducedMotion &&
-            (c.fx === 'cutContact' || c.fx === 'chainHit' || c.fx === 'chainCrack' || MASTERY_FX_CUES.has(c.fx) || c.fx === 'forgeContact' || c.fx === 'returnEdge' ||
+            (c.fx === 'cutContact' || c.fx === 'chainHit' || c.fx === 'chainCrack' || c.fx === 'pierceRings' || MASTERY_FX_CUES.has(c.fx) || c.fx === 'forgeContact' || c.fx === 'returnEdge' ||
               (c.at === 'heroFeet' && (c.fx === 'landDust' || c.fx === 'shieldFooting')))) {
           // Do not anchor a wind-up to an attack frame that is not visible yet.
           this.steelCues.push(c);
@@ -3120,6 +3149,23 @@ export class MeleeStage {
       const at = {};
       follow(at);
       this.fxBack.spawn(charge ? chainCharge : chainFloor, { ...at, fighter: this.heroArt.id, dur: c.dur }, { follow, elapsed: () => this.sceneT - c.t });
+      return;
+    }
+    if (c.fx === 'plungeRing' || c.fx === 'raiseMotes') {
+      const x = this.hero.laneX + this.hero.hold.dx, y = this.hero.y - 1;
+      // 꽂은 칼은 발 중심보다 앞에 있다
+      if (c.fx === 'plungeRing') this.fxBack.spawn(plungeRing, { x: x + 22 * this.hero.k, y, fighter: this.heroArt.id }, { duringStop: true });
+      else this.fx.spawn(raiseMotes, { x, y });
+      return;
+    }
+    if (c.fx === 'pierceCharge' || c.fx === 'pierceRings') {
+      const chest = this.archerPoint('chest');
+      const tip = () => { const { tips, primary } = this.hero.bladeTrace ?? {}; return tips?.[primary] ?? this.zonePoint(4); };
+      if (c.fx === 'pierceCharge') {
+        const follow = o => Object.assign(o, tip()), start = {};
+        follow(start);
+        this.fx.spawn(pierceCharge, { ...start, fighter: this.heroArt.id, dur: c.dur }, { follow, elapsed: () => this.sceneT - c.t });
+      } else this.fx.spawn(pierceRings, { x: clamp(tip().x, chest.x - 16, chest.x + 6), y: tip().y, fighter: this.heroArt.id }, { duringStop: true });
       return;
     }
     if (c.fx === 'chainHit' || c.fx === 'chainCrack') {

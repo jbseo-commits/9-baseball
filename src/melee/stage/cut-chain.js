@@ -47,7 +47,7 @@ export function chainScore(id, event, { parried = false } = {}) {
     const begin = i === 0 ? 0 : at + before.follow;
     at = begin + lead;
     const hold = slam ? LEAP.last : last ? w.last : w.hold;
-    steps.push({ kind, move, slam, last, lead, weight, react, cut: slam ? LEAP.cut : w.cut, ...(ready && { ready }), impact: `hero-reel-${move}-cut`,
+    steps.push({ kind, move, slam, last, lead, weight, react, cut: slam ? LEAP.cut : w.cut, ...(ready && { ready }), ...(id === 'hero' && move === 'woundCut' && { pierce: true }), impact: `hero-reel-${move}-cut`,
       begin: round(begin), from: round(at - Math.min(lead, slam ? .3 : .17)), at: round(at),
       windT: round(begin + held), t: round(at + held), hold });
     held += hold;
@@ -93,8 +93,12 @@ export function chainBeats(cue, freeze, shake, t, e, score, { trained, struck, d
     cue(hit - Math.min(step.lead, .19), 'afterimage', { actor: 'hero', count: step.last ? 4 : 3, tone: true });
     if (step.slam) cue(leap, 'fx', { fx: 'landDust', at: 'heroFeet' });
     cue(hit - .08, 'sfx', { id: 'slash' });
+    if (step.pierce) { // 한 점을 꿰는 찌르기 (작가가 준 GIF의 연출)
+      cue(leap, 'fx', { fx: 'pierceCharge', dur: Math.max(.12, step.lead) });
+      cue(hit, 'fx', { fx: 'pierceRings' });
+    }
     cue(hit, 'pose', { actor: 'hero', pose: 'hero-finisher-cut', reel: step.move, beat: 'cut', fit: step.cut });
-    cue(hit, 'fx', { fx: 'chainHit', index: i, last: step.last, slam: step.slam });
+    if (!step.pierce) cue(hit, 'fx', { fx: 'chainHit', index: i, last: step.last, slam: step.slam });
     freeze(hit, step.hold);
     if (!step.last) {
       cue(hit, 'pose', { actor: 'archer', pose: step.react });
@@ -109,7 +113,7 @@ export function chainBeats(cue, freeze, shake, t, e, score, { trained, struck, d
       cue(hit, 'fx', { fx: 'chainCrack' });
       cue(hit, 'fx', { fx: 'landDust', at: 'archerFeet' });
     }
-    cue(hit, 'fx', { fx: 'cutContact', power: { light: 1, mid: 2, heavy: 3 }[step.weight] });
+    if (!step.pierce) cue(hit, 'fx', { fx: 'cutContact', power: { light: 1, mid: 2, heavy: 3 }[step.weight] });
     struck(hit);
     if (step.slam && !score.stay) cue(hit + step.hold + LEAP.crouch, 'pose', { actor: 'hero', pose: 'hero-finisher-after', reel: SLAM, beat: 'after', fit: LEAP.rise });
   });
