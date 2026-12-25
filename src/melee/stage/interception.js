@@ -38,7 +38,7 @@ export function aimAtBody(stage, zone, t) {
 export function interceptShot(stage, cue, from, t, curve) {
   if (cue.back || cue.ground || !cue.contactPose || !['guard', 'parry'].includes(cue.kind)) return;
   const move = stage.heroArt?.liveDefense?.[cue.zone];
-  if (!move?.guard || move.contact !== cue.contactPose) return;
+  if (!move?.guard || (!cue.film && move.contact !== cue.contactPose)) return;
   const aim = aimAtBody(stage, cue.zone, t);
   if (!aim) return;
   const samples = approach(from, aim, curve);
@@ -74,6 +74,13 @@ export function interceptShot(stage, cue, from, t, curve) {
         }
       }
     }
+  }
+  // 받은 영상의 막기: 그 그림의 날이 길에 닿으면 거기서 만나고, 아니면 위에서 찾은 자리에서 튕긴다
+  if (cue.film) {
+    const a = edge(cue.film.guard.a), b = edge(cue.film.guard.b), out = approach(from, aim, curve, 74);
+    const caught = [0, -4, 4, -8, 8].map(step => meet(out, a, b, step)).sort((p, q) => p.gap + p.shift ** 2 * .2 - q.gap - q.shift ** 2 * .2)[0];
+    best = caught.gap < 8 ** 2 ? caught : { ...best, shift: 0 };
+    pose = cue.film;
   }
   if (best.shift) {
     // Make room for the shaft before the last lift. Keep the peak on

@@ -32,12 +32,14 @@ MOVES = {'hero': {'-lunge': [(7, 32), (48, 60), (79, 106)], '-plunge': [],  # �
                   '-retreat': [(44, 59), (116, 144)], '-cleave': [(40, 134)],
                   '-brand': [(56, 68), (71, 74), (117, 124), (128, 135)], '-ink': [(46, 57), (65, 72), (106, 120)],
                   '-oath': [(47, 47), (58, 59), (73, 77), (80, 80), (129, 129), (132, 133), (136, 141)],
-                  '-moon': [(54, 60), (62, 64), (101, 105)], '-spear': [(80, 80), (86, 86), (88, 88), (90, 90), (92, 92), (125, 129)]},
+                  '-moon': [(54, 60), (62, 64), (101, 105)], '-spear': [(80, 80), (86, 86), (88, 88), (90, 90), (92, 92), (125, 129)],
+                  '-shield': [(20, 26), (41, 53), (59, 59), (65, 68), (83, 89), (92, 98), (104, 104), (119, 122), (128, 134), (139, 147), (170, 170), (206, 230), (242, 242), (247, 248)]},
          'liv': {'-dash': [(44, 56), (69, 130)], '-vine': [(34, 48), (51, 52), (59, 89), (126, 136)],
                  '-chain': [(28, 34), (41, 50), (53, 53), (73, 76), (79, 80), (98, 98), (101, 104), (118, 126)], '-crash': [(14, 42), (50, 58), (77, 86), (88, 95)],
-                 '-dance': [(18, 20), (25, 31), (33, 34), (36, 36), (94, 94), (96, 99), (101, 117)], '-storm': [(60, 66), (68, 70), (102, 107), (130, 130), (135, 135)]}}
+                 '-dance': [(18, 20), (25, 31), (33, 34), (36, 36), (94, 94), (96, 99), (101, 117)], '-storm': [(60, 66), (68, 70), (102, 107), (130, 130), (135, 135)],
+                 '-shield': [(18, 60), (75, 84), (90, 129), (138, 141), (147, 153), (174, 198)]}}
 # 배경과 빛이 함께 그려진 카드 동작 영상. 칼과 낫이 지나간 자취는 원본 그대로 남긴다
-SCENES = ('brand', 'ink', 'oath', 'vine', 'chain', 'crash', 'moon', 'spear', 'dance', 'storm')
+SCENES = ('brand', 'ink', 'oath', 'vine', 'chain', 'crash', 'moon', 'spear', 'dance', 'storm', 'shield')
 FAR = {'thrust': 12}  # 다른 영상보다 왼쪽에 서 있는 만큼 칸을 옮긴다
 
 
@@ -149,6 +151,16 @@ def scene(folder, film, n, a):
         back |= (a[..., 2] < 27) & (yellow > 16) & (hi < 150)  # 빛 둘레의 누런 그늘
         if 100 < n < 109:
             back |= (yellow > 96) & (hi < 205) | (x < 12 + (y * 11 // 3) % 17) & (y > 84)
+    if film == 'shield':  # 화살을 쳐 내는 영상: 날아오는 화살과 먼지는 게임이 그린다
+        tan = (a[..., 0] - a[..., 2] > 14) & (a[..., 0] - a[..., 2] < 62) & (hi > 50) & (hi < 190) & (np.abs(a[..., 0] - a[..., 1]) < 45)
+        if folder.name.startswith('hero'):
+            back |= (y > 128) & (np.abs(cool) < 26) & (hi > 44) & (hi < 150) & ((x < 34) | (x > 122))
+            back |= tan & (x > 128)
+            back |= (n == 248) & (x > 160) & (y > 78)
+            back |= (y > 122) & (x < 38) & (np.abs(cool) < 44) & (hi > 55) & (hi < 165) & (a[..., 0] - a[..., 1] < 40)
+        else:
+            back |= (hi < 62) & (cool > 9) | (y > 157) & (hi < 60)
+            back |= (a[..., 0] - a[..., 1] > 34) & (a[..., 1] < 120) & (hi < 215) & (x > 118) & (a[..., 2] > 26)
     if film == 'chain':  # 발밑의 먼지
         back |= (y > 140) & (cool > -4) & (hi < 120) | (hi < 84) & (cool > -4)
     if film == 'crash':
@@ -163,15 +175,22 @@ def scene(folder, film, n, a):
     m = ~drop[lab]
     if film == 'oath':
         m &= ~(nd.binary_dilation(hi < 20, np.ones((2, 2))) & (nd.uniform_filter((hi < 24).astype(float), 5) > .7))
-    if film in ('vine', 'chain', 'crash', 'brand', 'dance', 'storm'):  # 빛 둘레의 어두운 번짐: 바깥에서부터 벗겨 낸다
+    sparks = film == 'shield' and folder.name.startswith('hero')
+    if film in ('vine', 'chain', 'crash', 'brand', 'dance', 'storm', 'shield'):  # 빛 둘레의 어두운 번짐: 바깥에서부터 벗겨 낸다
         light = (a[..., 0] > 190) & (a[..., 0] - a[..., 2] > 60) if film == 'brand' else (a[..., 0] > 225) & (a[..., 1] > 170) & (a[..., 0] - a[..., 2] > 95)
         if film in ('dance', 'storm'):
             light |= (a[..., 0] > 185) & (a[..., 1] > 105) & (a[..., 0] - a[..., 2] > 102)
         dim = (hi < 125) & (hi > 30) & nd.binary_dilation(light, np.ones((3, 3)), iterations=12 if film == 'brand' else 11 if film == 'dance' else 7)  # 자루와 몸은 검은 외곽선이 막아 준다
+        if sparks:  # 불꽃 둘레의 검은 번짐
+            gold = (a[..., 0] > 205) & (a[..., 1] > 165) & (a[..., 0] - a[..., 2] > 40)
+            clear = (x > 92) | (y < 60)  # 몸이 있는 쪽은 건드리지 않는다
+            dim = clear & (hi < 80) & (a[..., 0] - a[..., 1] < 22) & nd.binary_dilation(gold & clear, np.ones((3, 3)), iterations=9)
+            if n < 58 or 68 < n < 92 or 101 < n < 160 or n > 217 and n < 236:
+                dim = np.zeros_like(dim)
         if film == 'brand':
             m &= (y < 163) | (hi > 90)
             dim = (hi < 125) & (a[..., 1] < 34) & (a[..., 0] - a[..., 1] > 8) if 69 < n < 78 else np.zeros_like(dim)
-        m &= ~nd.binary_dilation(~m, iterations=14 if film == 'brand' else 10 if film == 'dance' else 5, mask=~m | dim, border_value=1)
+        m &= ~nd.binary_dilation(~m, iterations=14 if film == 'brand' else 10 if film == 'dance' or sparks else 5, mask=~m | dim, border_value=1)
     if film == 'dance' and n > 90 or film == 'storm' and (n > 100 or 67 < n < 71):  # 빛 둘레의 고른 그늘. 몸은 외곽선과 무늬가 있어 고르지 않다
         rough = np.sqrt(np.maximum(0, nd.uniform_filter(hi ** 2, 3) - nd.uniform_filter(hi, 3) ** 2))
         m &= ~nd.binary_dilation(~m, iterations=16, mask=~m | (hi < 92) & (rough < 8.5), border_value=1)
@@ -224,7 +243,7 @@ def cel(job):
     if film in SCENES:
         m, up = scene(Path(folder) / who, film, n, a)
         side = np.arange(CELL)[None] > 113
-        glow = m & (side if film == 'ink' and 66 < n < 74 else ((a[..., 0] > 150) & (a[..., 0] - a[..., 1] > 62)) if film in ('brand', 'spear') else np.ones_like(m) & (a[..., 2] > a[..., 0] + 6) if film == 'moon' else (a[..., 0] > 205) & (a[..., 0] - a[..., 2] > 70) if who.startswith('liv') else np.zeros_like(m))
+        glow = m & (side if film == 'ink' and 66 < n < 74 else ((a[..., 0] > 150) & (a[..., 0] - a[..., 1] > 62)) if film in ('brand', 'spear') or film == 'shield' and who.startswith('hero') else np.ones_like(m) & (a[..., 2] > a[..., 0] + 6) if film == 'moon' else (a[..., 0] > 205) & (a[..., 0] - a[..., 2] > 70) if who.startswith('liv') else np.zeros_like(m))
         keep = a[glow].copy()
         if who.startswith('hero'):
             a[m] = kit['grade'](a[m], kit['HERO'])
@@ -323,8 +342,9 @@ def main(folder, wanted=None):
         for i in fresh:
             ys, xs = np.nonzero(cells[keep[i]][..., 3])
             boxes[i] = (int(xs.min()), int(ys.min()), int(np.ptp(xs)) + 1, int(np.ptp(ys)) + 1)
-        at, height = pack(boxes, 2048)
-        sheet = np.zeros((height, 2048, 4), 'uint8')
+        width = 2048 if pack(boxes, 2048)[1] <= 2600 else 3072
+        at, height = pack(boxes, width)
+        sheet = np.zeros((height, width, 4), 'uint8')
         for i in fresh:
             (x, y), (l, t, w, h) = at[i], boxes[i]
             sheet[y:y + h, x:x + w] = cells[keep[i]][t:t + h, l:l + w]

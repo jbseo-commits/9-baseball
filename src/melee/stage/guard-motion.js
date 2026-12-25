@@ -113,7 +113,7 @@ export function guardWindows(cues, defense) {
   for (const c of cues) {
     if (c.type !== 'contact') continue;
     const move = defense?.[c.zone];
-    if (c.kind !== 'guard' || !move?.guard || c.contactPose !== move.contact || c.ground || c.pierceGuard) {
+    if (c.kind !== 'guard' || !move?.guard || (!c.film && c.contactPose !== move.contact) || c.ground || c.pierceGuard) {
       current = null;
     } else if (current && c.t - current.last <= 1) {
       current.last = c.t;
