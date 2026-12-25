@@ -53,7 +53,7 @@ import './placement.css';
 import { baseCounter, planVerdict, zoneForecast } from './zone-forecast.js';
 import { FinisherCutIn, useFinisherArt } from './FinisherCutIn.jsx';
 import { Cinema, useFilm } from './Cinema.jsx';
-import { isBoss } from '../art/cinema.js';
+import { isBoss, rememberFilm, watchedFilm } from '../art/cinema.js';
 import { BellCut, isBellCut } from './BellCut.jsx';
 import './battle-desk.css';
 import './bell-fight.css';
@@ -631,7 +631,15 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
     if (onDrill) played.current.push({ plan:nextPlan, order:egoOrder, sync:egoSync, united:egoUnited });
     if (!practice) largestHit.current = worstContact(largestHit.current, battle, outcome);
     setInspected(null);
+    // 일섬의 새 찌르기: 보통 적과 보스가 다르고, 처음 한 번만 힘을 모으는 장면을 다 보인다
+    const heroArt = stageRef.current?.heroArt, thrust = !practice && heroArt?.finishers?.[isBoss(battle.enemy.id) ? 1 : 0];
+    const thrustId = thrust && `strike-${heroArt.id}-${thrust.name}`;
+    const finisherFilm = thrust && { ...thrust, whole: !auto && !skip && !watchedFilm(thrustId) };
+    const spin = !practice && heroArt?.spins?.length ? heroArt.spins[battle.turn % heroArt.spins.length] : null;
+    // 기력, 손패, 체력을 다루는 준비 카드를 냈으면 턴을 빛기둥으로 연다
+    const readied = !practice && !skip && outcome.analysis.mods?.some(({ def }) => !def.strike && (def.energyNow || def.energyNext || def.draw || def.hpCost));
     const script = compileTurn(events, {
+      finisherFilm, spin, empower: readied ? heroArt?.empower : 0,
       reducedMotion, finisherCutIn: !!finisherArt, defenseFlow: !practice,
       tech: battle.pilot?.tech,
       exchangeMoves: stageRef.current?.heroArt?.exchangeMoves,
@@ -643,6 +651,7 @@ function Battle({ drill, onDrill, gateBond, study = false, allowEgo = false, ord
       drawnParry: !reducedMotion && battle.player.fighter === 'hero',
       overlap: actionStage, bellCut: actionStage && !auto,
     });
+    if (finisherFilm?.whole && !reducedMotion && script.cues.some(c => c.lead === thrust.full)) rememberFilm(thrustId);
     if (!practice && !auto) lastExchange.current = { before: battle, analysis: outcome.analysis, events, script, seed: stageRef.current?.seed };
     setFatigue(null);
     // A resolved expedition outcome is final, even if playback never reaches its result screen.

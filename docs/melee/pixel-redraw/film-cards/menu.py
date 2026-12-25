@@ -8,14 +8,14 @@ PLAY={'hero':{
  'scarfBreak':r('ink',50,53)+r('spear',80,86),'scarfBreak-breach':r('ink',50,53)+r('spear',80,88),'scarfBreak-tempo':r('ink',47,53)+r('spear',86,90),
  'ironPoint':r('moon',54,57,102,101),'ironPoint-rip':r('moon',54,58,103,101),'ironPoint-crush':r('moon',54,60,103,102),
  'heroLunge':r('lunge',50,58,90,98),'heroRelease':r('brand',56,62,68,72),'heroOath':r('oath',47,75,80,129),'cleave':r('cleave',50,62,71,84),'quickCut':r('ink',47,50,53,57),'woundCut':r('thrust',16,56,60,106),'edgeBurst':r('ink',57,65,67,71),
- 'point':r('ward',140,143,146,147),'row':r('ward',83,86,89,92),'cross':r('ward',47,50,53,59),'mod':r('brand',56,58,60,62),'ready':r('moon',54,57,58,60),
- 'move':r('lunge',52,58,90,95),'finisher':r('drive',58,71,95,96),'evade':r('lunge',50,52,55,58)},
+ 'point':r('bramble',146,149,150,151),'row':r('ward',83,86,89,92),'cross':r('ward',47,50,53,59),'mod':r('beacon',42,50,64,114),'ready':r('moon',54,57,58,60),
+ 'move':r('lunge',52,58,90,95),'finisher':r('lance',43,49,54,79),'evade':r('skim',65,71,83,87)},
 'liv':{
  'hookReap':r('dance',94,98,102,110),'hookReap-crush':r('dance',94,97,104,107),'hookReap-rip':r('dance',96,99,105,112),
  'hookBind':r('storm',66,69,102,105),'hookBind-guard':r('storm',64,70,102,107),'hookBind-retreat':r('storm',66,70,105,103),
  'livSweep':r('dance',18,27,30)+r('warding',48),'livReap':r('vine',38,46,60,70),'livHarvest':r('chain',28,47,74,103),'cleave':r('crash',77,92,20,21),'quickCut':r('crash',14,16,18)+r('dance',19),'woundCut':r('chain',42,46,50)+r('storm',61),'edgeBurst':r('vine',70,76,80,86),
- 'point':r('warding',18,21,24,30),'row':r('warding',40,41,42,45),'cross':r('warding',93,96,99,105),'mod':r('dance',18)+r('crash',18,16,15),'ready':r('crash',15,77,80,83),
- 'move':r('dash',50,69,73,77),'finisher':r('chain',28,74,98,104),'evade':r('chain',42,44,46,48)}}
+ 'point':r('coil',45,47,57,54),'row':r('warding',40,41,42,45),'cross':r('warding',93,96,99,105),'mod':r('sunbeam',42,46,54,50),'ready':r('crash',15,77,80,83),
+ 'move':r('dash',50,69,73,77),'finisher':r('petal',43,61,76,88),'evade':r('duck',13,17,45,47)}}
 # 덱 선택: 화살을 쳐 내고 전용기로 잇는다. [영상, 장, 초]. '막'은 쳐 내는 순간, '격'은 전용기가 닿는 순간
 def beats(who,name,fit=None,upto=None):
     reel,fr=FILM['moves'][who]['clips']['hero-reel-'+name]; fr=[(f[2] if len(f)>2 else reel,f[0],f[1]/1000) for f in fr]
@@ -56,7 +56,7 @@ if __name__=='__main__':
     for who,plays in PLAY.items():
         slots,tiles,rec={},[],{}
         for name,l in plays.items():
-            x=84 if name.split('-')[0] in ('hookReap','hookBind','edgeBurst','livHarvest','finisher','livReap') else 70; q=[]
+            x=84 if name.split('-')[0] in ('hookReap','hookBind','edgeBurst','livHarvest','livReap') else 62 if name=='finisher' else 70; q=[]
             for reel,n in l:
                 k=(node(who,reel,n),x)
                 if k not in slots: slots[k]=len(tiles); tiles.append(place(art(who,k[0]),CELL,CELL,x,152))
