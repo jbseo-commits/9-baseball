@@ -61,7 +61,7 @@ export const BELL = {
       if (m.hush) return { move: '잦아든 잔향', ...open(1, '소리를 다시 고르는 틈') };
       const song = m.song ?? dice.spread(1, 2);
       return { move: `잔향 ${song.length}박`, beats: [burst(song)], fixed: true, gauge: [song.length, 5], fx: 'echo',
-        ...(song.length > 3 ? { tone: 'threat', break: 'connect' } : {}), note: `순서 ${words(song)}` };
+        ...(song.length > 3 ? { tone: 'threat', break: 'connect' } : {}), note: song.length > 4 ? '가장 긴 되풀이' : `다음 턴 ${song.length + 1}발` };
     },
     learn: ({ n, m, dice }, r) => {
       if (m.hush) return { song: dice.spread(n + 1, 2) };

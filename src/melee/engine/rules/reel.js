@@ -54,8 +54,8 @@ export const REEL = {
     name: '태엽', text: '세 번 감으면 네 발이 한꺼번에 풀린다. 감는 동안 패링하면 태엽이 멈춘다.',
     plan: ({ m }) => {
       const w = m.w ?? 0;
-      return w < 2 ? { move: `태엽 ${w + 1}번`, beats: w ? [s(7), a(3)] : [s(7), a(5)], gauge: [w + 1, 3], note: '패링하면 감기가 멈춘다', fx: 'charge' }
-        : { move: '태엽 풀기', beats: [burst([7, 3, 5, 1], { power: -2 })], fixed: true, break: 'precise', tone: 'threat', gauge: [3, 3], note: '네 발이 한꺼번에', fx: 'charge' };
+      return w < 2 ? { move: `태엽 ${w + 1}번`, beats: w ? [s(7), a(3)] : [s(7), a(5)], gauge: [w + 1, 3], note: '패링하면 감기가 멈춘다', fx: 'gear' }
+        : { move: '태엽 풀기', beats: [burst([7, 3, 5, 1], { power: -2 })], fixed: true, break: 'precise', tone: 'threat', gauge: [3, 3], note: '네 발이 한꺼번에', fx: 'gear' };
     },
     learn: ({ m }, r) => ({ w: (m.w ?? 0) === 2 ? 0 : r.parries.length ? m.w ?? 0 : (m.w ?? 0) + 1 }),
   },

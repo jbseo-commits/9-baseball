@@ -127,10 +127,10 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
   const cancelled = analysis.shots.length - (analysis.liveCount ?? analysis.shots.length);
   const brief = compact && <div className="melee-intent-brief" role="status">
     {special && <div className={cancelled ? 'is-ready' : 'is-threat'}>
-      <b>{special.tier === 'elite' ? '엘리트 연계' : '보스 특수기'}</b>
+      <b>{special.text ? special.name : special.tier === 'elite' ? '엘리트 연계' : '보스 특수기'}</b>
       {cancelled ? <span>후속 {cancelled}타 차단</span> : <>
         <span aria-label={SPECIAL_RESPONSE[special.rule]}>{SHORT_RESPONSE[special.rule]}</span>
-        {special.tier === 'elite' && <span>끝 타격 관통</span>}
+        {special.text ? <span>끊으면 틈이 난다</span> : special.tier === 'elite' && <span>끝 타격 관통</span>}
       </>}
     </div>}
     {battle.enemy.staggered && <div>자세 붕괴 · {touch ? '맞추면 반격 +' + touchGain(TUNING.staggerParry) : `패링 +${Math.round(TUNING.staggerParry * 100)}%p`}</div>}
@@ -144,7 +144,7 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
     {special && <div className={`melee-overhead-special${analysis.interrupt ? ' is-ready' : ''}`} role="status">
       <strong>{analysis.interrupt ? '조건 충족 · 후속 공격 차단' : analysis.liveCount ? '반격으로 후속 공격 차단' : SPECIAL_RESPONSE[special.rule]}</strong>
       <span>{analysis.liveCount ? `후속 ${analysis.shots.length - analysis.liveCount}타 취소`
-        : `${lead.ground ? '바닥' : leadZone}부터 · 총 ${analysis.shots.length}타${special.tier === 'elite' ? ' · 끝 타격 관통' : ''}`}</span>
+        : `${lead.ground ? '바닥' : leadZone}부터 · 총 ${analysis.shots.length}타${special.text ? ' · 끊으면 틈이 난다' : special.tier === 'elite' ? ' · 끝 타격 관통' : ''}`}</span>
     </div>}
     {battle.enemy.staggered && <div className="melee-overhead-opening" role="status">자세 붕괴 · 이번 턴 {touch ? '맞추면 반격 +' + touchGain(TUNING.staggerParry) : `패링 +${Math.round(TUNING.staggerParry * 100)}%p`}</div>}
     {analysis.connect > 0 && <div className="melee-connect">CONNECT ×{analysis.connect}{chances.length > 0 && (touch ? ' · 맞추면 반격 +' + touchBonus(high / 100) : ` · 일반 패링 ${parryOdds}%`)}{analysis.preciseZone != null && <small>정밀 1곳 확정</small>}</div>}

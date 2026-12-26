@@ -15,7 +15,8 @@
 @media (prefers-reduced-motion: reduce) { .enemy-rule em { animation: none; } }
 
 @media (orientation: landscape) {
-  .enemy-rule[data-place=top] { display: flex; position: relative; z-index: 6; margin: .3em -12em 0; }
+  .enemy-rule[data-place=top] { display: flex; position: relative; z-index: 6; width: 0; margin: .3em auto 0; justify-self: center; align-self: center; }
+  .enemy-rule[data-place=top] .enemy-rule-text { width: max-content; }
 }
 @media (orientation: portrait) {
   .enemy-rule[data-place=floor] { display: flex; position: absolute; z-index: 6; left: 0; right: 0; top: calc(100% + 4px / var(--s)); }

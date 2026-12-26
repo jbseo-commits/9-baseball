@@ -49,8 +49,8 @@ export const SCRIPT = {
     name: '거꾸로 읽기', text: '한 구절을 바로 읽고, 다음 턴 거꾸로 읽는다. 바로 읽을 때 다 막으면 구절이 짧아진다.',
     plan: ({ n, m, dice }) => {
       const verse = m.verse ?? dice.spread(n, 3);
-      return m.verse ? { move: '거꾸로 읽기', beats: [burst([...verse].reverse())], break: 'connect', tone: 'threat', fixed: true, note: `${words([...verse].reverse())} 순서`, fx: 'ink' }
-        : { move: '바로 읽기', beats: [burst(verse)], note: `${words(verse)} 순서`, fx: 'ink' };
+      return m.verse ? { move: '거꾸로 읽기', beats: [burst([...verse].reverse())], break: 'connect', tone: 'threat', fixed: true, note: '지난 턴을 거꾸로', fx: 'ink' }
+        : { move: '바로 읽기', beats: [burst(verse)], note: '다음 턴 거꾸로 온다', fx: 'ink' };
     },
     learn: ({ n, m, dice }, r) => m.verse ? {} : { verse: r.perfect ? dice.spread(n, 3).slice(0, 2) : dice.spread(n, 3) },
   },

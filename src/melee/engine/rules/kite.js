@@ -59,9 +59,9 @@ export const KITE = {
     plan: ({ m }) => {
       if (m.pinned) return { move: '짐에 깔림', ...open(7, '제 짐에 깔렸다') };
       const c = m.c ?? 3;
-      return c === 3 ? { move: '짐 풀기', beats: [a(7), s(4), a(0)], gauge: [1, 3], note: '두 턴 뒤 짐이 떨어진다', fx: 'charge' }
-        : c === 2 ? { move: '기우는 짐', beats: [a(7), s(4), a(1), s(5)], gauge: [2, 3], note: '다음 턴 짐이 떨어진다', fx: 'charge' }
-          : { move: '낙하', beats: [g(6, 7, 8), a(4), s(1)], break: 'evade', tone: 'threat', gauge: [3, 3], fixed: true, note: '바닥 전체', fx: 'charge' };
+      return c === 3 ? { move: '짐 풀기', beats: [a(7), s(4), a(0)], gauge: [1, 3], note: '두 턴 뒤 짐이 떨어진다', fx: 'crate' }
+        : c === 2 ? { move: '기우는 짐', beats: [a(7), s(4), a(1), s(5)], gauge: [2, 3], note: '다음 턴 짐이 떨어진다', fx: 'crate' }
+          : { move: '낙하', beats: [g(6, 7, 8), a(4), s(1)], break: 'evade', tone: 'threat', gauge: [3, 3], fixed: true, note: '바닥 전체', fx: 'crate' };
     },
     learn: ({ m }, r) => m.pinned ? {} : (m.c ?? 3) === 1 ? (r.broken ? { pinned: true } : {}) : { c: (m.c ?? 3) - 1 },
   },
