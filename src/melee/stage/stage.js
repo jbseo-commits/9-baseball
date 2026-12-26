@@ -31,6 +31,7 @@ import { STATE_CUES, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { turnClock } from './turn-clock.js';
 import { bodyFirst } from './body-first.js';
 import { RuleAura } from './rule-fx.js';
+import { Blackout, DARK_FILMS } from './blackout.js';
 import { restorePlanResolution, trackActionResolution } from './action-resolution.js';
 import { cutFloor, cutOffset } from './cut-motion.js';
 import { chainOffset, slamFrame } from './cut-chain.js';
@@ -612,7 +613,8 @@ export function queueStrikes(stage, next, k, realDt) {
 }
 
 export class MeleeStage {
-  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true, depthLayers = true, openStage = false, sunset = true, gateLights = 0, actionStage = false, wideShot = null, reel = false, flow = reel } = {}) {
+  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true, depthLayers = true, openStage = false, sunset = true, gateLights = 0, actionStage = false, wideShot = null, reel = false, flow = reel, dark = false } = {}) {
+    this.dark = dark;
     this.flowOn = flow && reel && !reducedMotion;
     this.shot = SHOTS[wideShot] ?? null;
     this.actionStageOn = actionStage;
@@ -753,6 +755,7 @@ export class MeleeStage {
     this.archer = new Actor(this.enemyArt, archerTex, this.whiteAtlases[1], this.encounterAssets ? 0xffffff : 0xdde6e6);
     this.hero.alive = this.archer.alive = !this.reducedMotion;
     if (this.flowOn) this.loadFlow().catch(() => {});
+    if (this.flowOn && this.openStage && this.dark) this.loadBlackout().catch(() => {});
     this.hero.setPose('hero-idle-a', 0);
     this.archer.setPose(this.enemyPose('archer-idle'), 0);
 
@@ -1561,6 +1564,14 @@ export class MeleeStage {
     if (!this.script) this.wearFilm();
   }
 
+  /** 암전 연출의 원본 영상. 전투가 먼저 뜨고, 도착하기 전에는 오려 낸 동작을 쓴다. */
+  async loadBlackout() {
+    const film = DARK_FILMS[this.heroArt.id];
+    if (!film) return;
+    const [tex, glare] = await Promise.all([Assets.load(film.url), Assets.load(film.glare)]);
+    if (!this.destroyed) this.blackout = new Blackout(this, film, tex, glare);
+  }
+
   /** 따로 받은 동작 영상을 얹는다. 턴이 도는 중에는 바꾸지 않는다. */
   wearFilm() {
     if (!this.filmArt) return;
@@ -1685,6 +1696,7 @@ export class MeleeStage {
 
   /** Per-turn presentation state that must never leak into the next turn. */
   clearTransient() {
+    this.blackout?.reset();
     this.phrase = this.phrases = null;
     this.guardWindows = null;
     this.strides = this.hero.stride = null;
@@ -1857,6 +1869,7 @@ export class MeleeStage {
     this.updateCamera(realDt);
     this.field?.render(this, realDt);
     this.stone?.render(this, realDt);
+    this.blackout?.update(this.actorT);
     this.updateScreen(realDt);
     this.drawOverlay(this.realT);
     this.ordnance?.draw(this.actorT);
@@ -2522,7 +2535,8 @@ export class MeleeStage {
     if (!this.rule) return;
     const { state } = this, g = state?.intent?.gimmick;
     const live = g && state.phase === 'plan' && !this.archer.fall;
-    this.rule.alpha = this.script ? .72 : 1;
+    const veil = this.blackout?.cover.visible ? this.blackout.cover.alpha : 0; // 암전 영상 위에 소품만 떠 있지 않게 함께 거둔다
+    this.rule.alpha = (this.script ? .72 : 1) * (1 - veil);
     if (!live) { this.rule.update(dt, null); return; }
     const idle = this.enemyArt.boundsAt?.(this.enemyPhase === 2 ? 'phase2Idle' : 'idle', 0) ?? [0, 0, 70, 90], k = this.archer.k;
     const e = { x: Math.round(this.archer.x), y: Math.round(this.archer.y), w: Math.min(120, (idle[2] - idle[0]) * k), h: Math.min(130, (idle[3] - idle[1]) * k) };
@@ -2741,6 +2755,9 @@ export class MeleeStage {
           hand ? { duringStop: true, speed: 5.5 } : undefined);
         return;
       }
+      case 'blackout':
+        if (this.script) this.blackout?.start(t + c.wind - frozenBefore(this.script, t + c.wind), c.wind);
+        return;
       case 'zoom':
         this.zoomPunch = { t0: c.scene ? t : this.realT, k: c.k, dur: c.dur, scene: c.scene, contact: c.contact };
         return;
