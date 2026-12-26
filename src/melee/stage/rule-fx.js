@@ -1,10 +1,10 @@
 // 몬스터 기믹의 눈에 보이는 상태: 켜진 등불의 수, 차오른 물, 닫힌 문, 자란 뿌리.
-// 글을 읽지 않아도 "지금 어떤 상태인가"가 보이게 한다. 초당 12장으로 도는 도트 층이라 그림체와 맞고 가볍다.
+// 글을 읽지 않아도 "지금 어떤 상태인가"가 보이게 한다. 초당 10장으로 도는 도트 층이라 그림체와 맞고 가볍다.
 import { Painter } from '../../vendor/pixelfx/core/painter.js';
 import { hex } from '../../vendor/pixelfx/core/color.js';
 import { clearFrame } from '../../vendor/pixelfx/core/index.js';
 
-export const RULE_FPS = 12;
+export const RULE_FPS = 10;
 const ramp = (...colors) => colors.map(hex);
 // 어두운 테 → 본색 → 밝은 면 → 빛
 const INK = {
@@ -97,7 +97,7 @@ const DRAW = {
   },
   // 떨어질 짐: 주인공 머리 위에서 점점 내려오고 발밑 그림자가 커진다
   crate({ b, f, e, hero, t, c, v, max }) {
-    const x = Math.round(hero.x + 6), y = Math.round(hero.y - hero.h - 74 + v * 17 + wave(t, 3) * 2), q = ramp('#1a1210', '#5a3a22', '#a8743c', '#f0c880'), w = 26;
+    const x = Math.round(hero.x - 8), y = Math.round(hero.y - hero.h - 50 + v * 14 + wave(t, 3) * 2), q = ramp('#1a1210', '#5a3a22', '#a8743c', '#f0c880'), w = 26;
     for (const dx of [-11, 0, 11]) f.line(x + dx, y - 20, x + dx * .5, y - 40, c[1]);
     f.rect(x - w / 2, y - 20, w, 20, q[0]); f.rect(x - w / 2 + 1, y - 19, w - 2, 18, q[1]);
     for (let k = 0; k < 3; k++) { f.rect(x - w / 2 + 2, y - 18 + k * 6, w - 4, 4, q[2]); f.rect(x - w / 2 + 2, y - 18 + k * 6, w - 4, 1, q[3]); }
@@ -259,22 +259,41 @@ export function drawRule(back, front, scene) {
   if (s.tone === 'open') opening(s);
 }
 
-/** 무대에 붙는 두 층. 상태가 없으면 아무것도 하지 않는다. */
+const OPAQUE = 0xff000000;
+/** 바뀐 줄만 올린다. 색 버퍼는 화면과 같은 배열이라 그대로 복사한다. */
+function upload(layer, was) {
+  const { frame, w, h } = layer, { color, light } = frame;
+  let top = h, bottom = -1;
+  for (let y = 0; y < h; y++) for (let i = y * w, end = i + w; i < end; i++) if (color[i] || light[i]) { if (y < top) top = y; bottom = y; break; }
+  const from = Math.min(top, was[0]), to = Math.max(bottom, was[1]);
+  if (to < from) return [h, -1];
+  layer.color32 ??= new Uint32Array(layer.colorImg.data.buffer); layer.light32 ??= new Uint32Array(layer.lightImg.data.buffer);
+  const a = from * w, z = (to + 1) * w;
+  layer.color32.set(color.subarray(a, z), a);
+  for (let i = a; i < z; i++) layer.light32[i] = light[i] ? (light[i] | OPAQUE) >>> 0 : 0;
+  layer.colorCtx.putImageData(layer.colorImg, 0, 0, 0, from, w, to - from + 1); layer.lightCtx.putImageData(layer.lightImg, 0, 0, 0, from, w, to - from + 1);
+  layer.colorTex.source.update(); layer.lightTex.source.update();
+  return [top, bottom];
+}
+
+/** 무대에 붙는 두 층. 앞과 뒤를 번갈아 올려 한 장에 몰리지 않게 한다. 상태가 없으면 아무것도 하지 않는다. */
 export class RuleAura {
-  constructor(Layer, w, h) { this.back = new Layer(w, h); this.front = new Layer(w, h); this.t = 0; this.drawn = -1; this.on = false; }
+  constructor(Layer, w, h) { this.layers = [new Layer(w, h), new Layer(w, h)]; [this.back, this.front] = this.layers; this.rows = [[h, -1], [h, -1]]; this.t = 0; this.key = null; this.on = false; this.pending = -1; }
 
   update(dt, scene, still) {
     this.t += dt;
-    if (!scene) { if (this.on) { for (const l of [this.back, this.front]) { clearFrame(l.frame); l.flush(); } this.on = false; } return; }
+    if (!scene) { if (this.on) { this.layers.forEach((l, i) => { clearFrame(l.frame); this.rows[i] = upload(l, this.rows[i]); }); this.on = false; this.key = null; this.pending = -1; } return; }
+    if (this.pending >= 0) { this.rows[this.pending] = upload(this.layers[this.pending], this.rows[this.pending]); this.pending = -1; return; }
     const frame = still ? 0 : Math.floor(this.t * RULE_FPS), key = frame + ':' + scene.key;
-    if (key === this.drawn && this.on) return;
-    this.drawn = key; this.on = true;
-    for (const l of [this.back, this.front]) clearFrame(l.frame);
+    if (key === this.key) return;
+    this.key = key; this.on = true;
+    for (const l of this.layers) clearFrame(l.frame);
     drawRule(this.back.frame, this.front.frame, { ...scene, t: frame / RULE_FPS });
-    this.back.flush(); this.front.flush();
+    this.rows[0] = upload(this.back, this.rows[0]);
+    this.pending = 1;
   }
 
-  set alpha(a) { for (const l of [this.back, this.front]) l.colorSprite.alpha = l.lightSprite.alpha = a; }
+  set alpha(a) { for (const l of this.layers) l.colorSprite.alpha = l.lightSprite.alpha = a; }
 
-  destroy() { this.back.destroy(); this.front.destroy(); }
+  destroy() { for (const l of this.layers) l.destroy(); }
 }

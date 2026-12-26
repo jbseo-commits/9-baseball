@@ -205,7 +205,7 @@ export function RouteMap({ run, schedule, options = [], onChoose, onCamp, mode =
   const brief = enemy ? fieldBriefing({ ...stop, enemy: picked }) : null;
   const roads = options.map(id => ({
     id, path: ROUTE_PATHS[id]?.path ?? ENEMIES[id].name,
-    warning: (id === picked ? brief : fieldBriefing({ ...stop, enemy: id }))?.label,
+    warning: (b => b?.rule?.name ?? b?.label)(id === picked ? brief : fieldBriefing({ ...stop, enemy: id })), // 길을 가르는 것은 적의 기믹이다
     spoils: stopSpoils(schedule, target, id, { compact: true }),
   }));
   const otherMarks = roads.length === 1 ? brief?.marks : brief?.marks.filter(mark => mark !== brief.label);

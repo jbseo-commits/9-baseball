@@ -833,10 +833,10 @@ function Rewards({ wish, note, run, stop, finale, onChoose, muted = false, early
     <header className="deck-reward-header">
       {boss && <details className="deck-route-note camp-scout">
         <summary><b>{earlyPaths ? '다음 전투' : '보스 정찰'}</b> <strong>{boss.name}</strong>
-          <span>{boss.marks.slice(0, 2).join(' · ') || boss.label}</span>
+          <span>{[boss.rule?.name, ...boss.marks.slice(0, 1)].filter(Boolean).join(' · ') || boss.label}</span>
         </summary>
         {boss.rule && <p><b>{boss.rule.name}</b> · {boss.rule.text}</p>}
-        {boss.marks.length > 2 && <p>추가 공격 · {boss.marks.slice(2).join(' · ')}</p>}
+        {boss.marks.length > 1 && <p>추가 공격 · {boss.marks.slice(1).join(' · ')}</p>}
         {!earlyPaths && advice?.reason && <p>{advice.reason}</p>}
       </details>}
       {next && !camp && <RouteBriefing next={next} last={fieldBriefing(finale)} />}
@@ -887,7 +887,7 @@ function Rewards({ wish, note, run, stop, finale, onChoose, muted = false, early
 
 function RouteBriefing({ next, last }) {
   return <details className="deck-route-note">
-    <summary>다음 상대 <strong>{next.name}</strong>{next.marks[0] && <span className="next-risk"> · {next.marks[0]}</span>}</summary>
+    <summary>다음 상대 <strong>{next.name}</strong>{(next.rule || next.marks[0]) && <span className="next-risk"> · {next.rule?.name ?? next.marks[0]}</span>}</summary>
     {next.rule && <p><b>{next.rule.name}</b> · {next.rule.text}</p>}
     <p>{next.marks.join(' · ') || next.label}</p>
     {last && last.name !== next.name && <p>최종 보스 <b>{last.name}</b> · {last.marks.join(' · ') || last.label}</p>}

@@ -162,4 +162,7 @@
 
 /* 고른 길에 있는 적의 고유 기믹: 길을 고르는 까닭이 된다 */
 .route-map-rule { margin: .25em 0 .1em; font-size: 12.5px; line-height: 1.4; color: #e7d9bf; word-break: keep-all; }
-.route-map-rule b { padding: .05em .4em; margin-right: .25em; color: #170f0c; background: #e8c58a; font-weight: 800; }
+.route-map-rule b { padding: .05em .4em; margin-right: .25em; color: #170f0c; background: #e8c58a; font-weight: 800; text-shadow: none; }
+@media (orientation: landscape) and (max-height: 345px) {
+  .route-map-rule { font-size: 12px; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+}
