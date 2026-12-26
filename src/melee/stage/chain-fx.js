@@ -273,3 +273,36 @@ export const moonRise = {
     p.glow(0, rise, r * 1.25, moonTones[1], .3 * show);
   },
 };
+
+// 달빛 관통: 칼끝에서 적까지 뻗는 보랏빛 한 줄기. 닿은 자리에 세로로 선 고리와 검은 조각을 남긴다.
+const violet = ['#3a2a78', '#7c67d8', '#c4b8ff', '#faf7ff'].map(c => hex(c)), shade = hex('#120d1c');
+export const moonBeam = {
+  meta: { duration: .5 },
+  draw(p, t, { len, drop = 0 }) {
+    const u = t / .5, run = sat((t + .02) / .035), fade = 1 - sat((u - .35) / .65);
+    if (u >= 1) return;
+    const end = Math.round((len + 26) * run), wide = Math.round(7 * (1 - u * .8));
+    for (let x = 0; x <= end; x++) {
+      const y = Math.round(drop * Math.min(1, x / len)), near = Math.min(1, x / 18, (end - x) / 12 + .2);
+      const h = Math.max(0, Math.round(wide * near) - ((x * 7 + Math.floor(t * 40)) % 11 === 0 ? 2 : 0));
+      for (let k = -h; k <= h; k++) {
+        const d = Math.abs(k) / Math.max(1, h);
+        p.blend(x, y + k, violet[d < .3 ? 3 : d < .55 ? 2 : d < .85 ? 1 : 0], fade * (d < .85 ? 1 : .7));
+      }
+    }
+    if (run < 1) return;
+    const grow = sat(t / .16), ry = 10 + 22 * grow, rx = 3 + 5 * grow;
+    for (let a = 0; a < 72; a++) { // 닿은 자리의 고리 두 겹
+      const c = Math.cos(a / 36 * Math.PI), s = Math.sin(a / 36 * Math.PI);
+      if (a % 9 < 2) continue;
+      p.blend(Math.round(len + c * rx), Math.round(drop + s * ry), violet[2], fade);
+      p.blend(Math.round(len - 12 + c * rx * .7), Math.round(drop + s * ry * .6), violet[1], fade * .9);
+    }
+    for (let i = 0; i < 14; i++) { // 뒤로 흩어지는 검은 조각과 빛
+      const v = 60 + (i * 37) % 90, x = Math.round(len + 6 + v * t), y = Math.round(drop + ((i * 23) % 44 - 22) * (.4 + u));
+      p.blend(x, y, i % 3 ? violet[3] : shade, fade);
+      p.blend(x - 1, y, i % 3 ? violet[1] : shade, fade * .8);
+    }
+    p.glow(len, drop, 26, violet[1], .8 * fade);
+  },
+};

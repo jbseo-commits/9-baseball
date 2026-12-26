@@ -127,6 +127,27 @@ def cards():
     path.write_text(json.dumps(book, ensure_ascii=False, indent=2) + '\n')
 
 
+def film_cards(folder):
+    """받은 영상의 한 장면으로 만든 카드 그림. 영상 폴더에는 s18045/001.png 같은 장면이 있다."""
+    path = A / 'hand-painted/manifest.json'
+    book = json.loads(path.read_text())
+    for kind, owner, film, n, box, name in (('heroMoon', 'hero', 18045, 107, (0, 30, 288, 246), '검은 검사 / 달빛 관통'),
+                                            ('heroLock', 'hero', 18079, 160, (24, 60, 264, 240), '검은 검사 / 맹세의 자물쇠'),
+                                            ('livPetal', 'liv', 18081, 168, (10, 60, 278, 261), '리브 / 꽃비')):
+        im = Image.open(Path(folder) / f's{film}/{n:03d}.png').convert('RGB')
+        k = im.width / 288
+        im = im.crop([round(v * k) for v in box]).resize((128, 96), Image.BOX)
+        q = Image.fromarray(np.maximum(np.asarray(im), 4).astype(np.uint8)).quantize(60, Image.MEDIANCUT, dither=Image.NONE).convert('RGB')
+        q.save(A / f'hand-painted/{owner}-{kind}.png', optimize=True)
+        px = np.asarray(q).astype(int)
+        light = (px * [3, 6, 1]).sum(2) / 10
+        ys, xs = np.nonzero(light[8:68, 24:104] > 120)
+        j = np.argmin((xs + 24 - 64) ** 2 + (ys + 8 - 44) ** 2)
+        book['cards'][kind] = {'owner': owner, 'file': f'{owner}-{kind}.png', 'focus': [int(xs[j]) + 24, int(ys[j]) + 8],
+                               'caption': name + ' / CARD', 'palette': len({tuple(c) for c in px.reshape(-1, 3)}), 'look': 40}
+    path.write_text(json.dumps(book, ensure_ascii=False, indent=2) + '\n')
+
+
 def finishers():
     """연습에서만 쓰는 옛 일섬 그림 (위: 겨누기, 아래: 베기). 756×252 두 장."""
     for f, top, cut in (('hero', (18109, (0, 330, 1600, 863)), (18108, (0, 60, 1600, 593))),
@@ -323,4 +344,7 @@ def save(a, path):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) > 2:   # python3 scripts/melee-model-sheet.py <원화 폴더> <영상 폴더>: 새 카드 그림만
+        film_cards(sys.argv[2])
+        sys.exit()
     portraits(); refusals(); cards(); finishers(); travel(); door(); boat(); unarmed(); gold()

@@ -108,7 +108,7 @@ it('runs Liv into range on the sent film: crouch, a full stride, a skid, all in 
 
 it('cuts with the six sent card films, and never draws a second arc over the painted one', async () => {
   const liv = (await loadFlow(castArt('liv'))).art;
-  expect(art.drawnCuts).toEqual(['cleave', 'heroRelease', 'edgeBurst', 'heroOath', 'spin-crimson', 'spin-lunar']);
+  expect(art.drawnCuts).toEqual(['cleave', 'heroRelease', 'edgeBurst', 'heroOath', 'heroMoon', 'spin-crimson', 'spin-lunar']);
   expect(liv.drawnCuts).toEqual(['cleave', 'livReap', 'livHarvest', 'woundCut', 'edgeBurst', 'spin-wreath', 'spin-whirl']);
   for (const [who, a] of [['hero', art], ['liv', liv]]) for (const move of a.drawnCuts.filter(m => !m.startsWith('spin-'))) {
     for (const beat of ['wind', 'wind-quick', 'cut']) expect(a.clip(`hero-reel-${move}-${beat}`).row, move).toBe('flow');
@@ -123,7 +123,7 @@ it('cuts with the six sent card films, and never draws a second arc over the pai
       expect(contact.drawn, move).toBe(true);
       expect(cues.some(c => c.fx === 'chainHit')).toBe(false);
       expect(cues.some(c => c.fx === 'plungeRing')).toBe(move === 'heroOath');
-      expect(cues.find(c => c.type === 'outline' && c.drawnArc).drawnArc).toBe(who === 'liv' ? 'gold' : true);
+      expect(cues.find(c => c.type === 'outline' && c.drawnArc).drawnArc).toBe(who === 'liv' ? 'gold' : move === 'heroMoon' ? 'moon' : true);
       const old = compileTurn(events, { overlap: true, cutChain: who, cutFighter: who }).cues;
       expect(old.at(-1).t).toBeCloseTo(cues.at(-1).t, 3);
       expect(old.some(c => c.drawn || c.drawnArc)).toBe(false);

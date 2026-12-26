@@ -695,10 +695,13 @@ function Battle({ touchParry = true, range, drill, onDrill, trust: startTrust = 
     const spin = !practice && heroArt?.spins?.length ? heroArt.spins[battle.turn % heroArt.spins.length] : null;
     // 기력, 손패, 체력을 다루는 준비 카드를 냈으면 턴을 빛기둥으로 연다
     const readied = !practice && !skip && outcome.analysis.mods?.some(({ def }) => !def.strike && (def.energyNow || def.energyNext || def.draw || def.hpCost));
-    const pillarId = readied && heroArt?.empower && `pillar-${heroArt.id}`, seenPillar = auto || (pillarId && watchedFilm(pillarId));
+    // 턴을 여는 장면이 따로 있는 카드는 그 장면으로 연다
+    const riteKind = !practice && !skip && outcome.analysis.mods?.find(({ kind }) => heroArt?.rites?.[kind])?.kind, rite = heroArt?.rites?.[riteKind];
+    const opening = rite ?? (readied && heroArt?.empower);
+    const pillarId = opening && (rite ? `rite-${riteKind}` : `pillar-${heroArt.id}`), seenPillar = auto || (pillarId && watchedFilm(pillarId));
     const direct = events => compileTurn(events, {
       lead: timing ? .7 : 0,
-      finisherFilm, spin, empower: pillarId ? { span: heroArt.empower[seenPillar ? 'quick' : 'whole'], quick: seenPillar } : null,
+      finisherFilm, spin, empower: pillarId ? { span: opening[seenPillar ? 'quick' : 'whole'], quick: seenPillar, pose: opening.pose } : null,
       reducedMotion, finisherCutIn: !!finisherArt, defenseFlow: !practice,
       tech: battle.pilot?.tech,
       exchangeMoves: stageRef.current?.heroArt?.exchangeMoves,

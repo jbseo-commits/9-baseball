@@ -1,7 +1,7 @@
 // 덱빌딩 깊이 (가안): forecast and resolution of the depth-card effects in depth-cards.js. planDepth runs inside
 // analysePlan, so the planner shows exactly what commitTurn applies; the settle helpers run inside commitTurn.
 
-import { AXIS_MAX, NEXT_TURN_CAP, SPEND_CAP, usesAxis } from './depth-cards.js';
+import { AXES, AXIS_MAX, NEXT_TURN_CAP, SPEND_CAP, usesAxis } from './depth-cards.js';
 
 const sum = (cards, read) => cards.reduce((total, card) => total + (read(card.def) ?? 0), 0);
 
@@ -12,6 +12,7 @@ export function planDepth(state, covers, mods, links, errors) {
   if (!cards.length) return null;
   const stacks = pilot?.stacks ?? 0;
   const spenders = cards.filter(({ def }) => def.spend);
+  if (spenders.length > 1 && spenders.some(({ def }) => def.sole)) errors.push(`${AXES[state.player.fighter]?.name ?? '축'}은 한 번만 쓸 수 있습니다`.replace('가시은', '가시는'));
   const spent = spenders.length ? stacks : 0;
   const per = (key) => sum(spenders, (def) => def.spend[key]);
   const strikers = mods.filter(({ def }) => def.strike);

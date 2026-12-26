@@ -35,7 +35,7 @@ import { Blackout, DARK_FILMS } from './blackout.js';
 import { restorePlanResolution, trackActionResolution } from './action-resolution.js';
 import { cutFloor, cutOffset } from './cut-motion.js';
 import { chainOffset, slamFrame } from './cut-chain.js';
-import { chainCharge, chainCrack, chainFloor, chainHit, dashStreaks, moonRise, pierceCharge, pierceRings, plungeRing, raiseMotes, skidSparks } from './chain-fx.js';
+import { chainCharge, chainCrack, chainFloor, chainHit, dashStreaks, moonBeam, moonRise, pierceCharge, pierceRings, plungeRing, raiseMotes, skidSparks } from './chain-fx.js';
 import { guardLabelY, guardWindows, planPose } from './guard-motion.js';
 import { BattleLight } from './battle-light.js';
 import { FieldLight } from './field-light.js';
@@ -3076,7 +3076,7 @@ export class MeleeStage {
       }
       case 'fx':
         if (this.heroArt.posesByName && !this.reducedMotion &&
-            (c.fx === 'cutContact' || c.fx === 'chainHit' || c.fx === 'chainCrack' || c.fx === 'pierceRings' || MASTERY_FX_CUES.has(c.fx) || c.fx === 'forgeContact' || c.fx === 'returnEdge' ||
+            (c.fx === 'cutContact' || c.fx === 'chainHit' || c.fx === 'chainCrack' || c.fx === 'pierceRings' || c.fx === 'moonBeam' || MASTERY_FX_CUES.has(c.fx) || c.fx === 'forgeContact' || c.fx === 'returnEdge' ||
               (c.at === 'heroFeet' && (c.fx === 'landDust' || c.fx === 'shieldFooting')))) {
           // Do not anchor a wind-up to an attack frame that is not visible yet.
           this.steelCues.push(c);
@@ -3288,6 +3288,11 @@ export class MeleeStage {
       // 꽂은 칼은 발 중심보다 앞에 있다
       if (c.fx === 'plungeRing') this.fxBack.spawn(plungeRing, { x: x + (this.heroArt.plungeAt ?? 22) * this.hero.k, y, fighter: this.heroArt.id }, { duringStop: true });
       else this.fx.spawn(raiseMotes, { x, y });
+      return;
+    }
+    if (c.fx === 'moonBeam') {
+      const { tips, primary } = this.hero.bladeTrace ?? {}, tip = tips?.[primary] ?? this.zonePoint(4), chest = this.archerPoint('chest');
+      this.fx.spawn(moonBeam, { x: tip.x, y: tip.y, len: Math.max(24, chest.x - tip.x), drop: chest.y - tip.y }, { duringStop: true });
       return;
     }
     if (c.fx === 'pierceCharge' || c.fx === 'pierceRings') {
