@@ -549,6 +549,7 @@ const cuts = {
   edgeBurst: [7, -.85, 'rim'],
   cleave: [10, .72, 'fan'],
   heroLunge: [6, .08, 'point'],
+  heroMoon: [6, .08, 'point'],
   heroRelease: [7, .42, 'split'],
   heroOath: [9, -.8, 'fan'],
   livSweep: [9, -.77, 'hook'],

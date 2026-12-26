@@ -46,6 +46,17 @@ export const FILM_MOVES = {
       'hero-reel-edgeBurst-wind': ['ink', [[47, 60], [50, 60], [53, 60], [56, 60], [57, 60], [65, 60], [66, 60]]],
       'hero-reel-edgeBurst-wind-quick': ['ink', [[57, 46], [65, 47], [67, 47]]],
       'hero-reel-edgeBurst-cut': ['ink', [[69, 60], [70, 50], [71, 60], [72, 70], [108, 60], [112, 60], [116, 60]]],
+      // 달빛 관통: 보랏빛을 칼에 모았다가 제자리에서 멀리 꿰뚫는다 (stage/chain-fx.js의 moonBeam이 적까지 잇는다)
+      'hero-reel-heroMoon-wind': ['moon', [[77, 70], [80, 70], [83, 70], [88, 70], [91, 70], [97, 70]]],
+      'hero-reel-heroMoon-wind-quick': ['moon', [[83, 46], [91, 47], [97, 47]]],
+      'hero-reel-heroMoon-cut': ['moon', [[110, 100], [118, 90], [124, 130]]],
+      // 맹세의 자물쇠: 무릎을 꿇고 사슬로 몸을 잠근다. 턴을 여는 장면이다
+      'hero-lock': ['gate', [[142, 50], [145, 50], [148, 60], [150, 60], [153, 80], [156, 80], [159, 120], [164, 120], [145, 80]]],
+      'hero-lock-quick': ['gate', [[148, 50], [150, 50], [156, 70], [159, 120], [164, 90]]],
+      // 칼 돌려막기 카드: 붉은 원을 그리며 돈다
+      'hero-reel-whirl-film': ['charge', [[43, 70], [45, 75], [47, 75], [49, 70], [51, 70]]],
+      'hero-reel-whirl-film-quick': ['charge', [[45, 80], [47, 80], [49, 80]]],
+      'hero-reel-whirl-out-film': ['charge', [[53, 90], [45, 90], [47, 90], [49, 80], [51, 90]]],
       // 맹세의 일격: 칼을 하늘로 들어 맹세하고 무릎을 꿇으며 땅에 꽂는다
       'hero-reel-heroOath-wind': ['oath', [[47, 80], [58, 60], [59, 60], [74, 60], [75, 60], [76, 50], [77, 50]]],
       'hero-reel-heroOath-wind-quick': ['oath', [[59, 46], [75, 47], [77, 47]]],
@@ -149,11 +160,15 @@ export const FILM_MOVES = {
       'hero-reel-edgeBurst-wind': { edge: [59, 26], grip: [108, 58], phase: 'load' },
       'hero-reel-edgeBurst-wind-quick': { edge: [59, 26], grip: [108, 58], phase: 'load' },
       'hero-reel-edgeBurst-cut': { edge: [168, 112], grip: [97, 122], phase: 'strike' },
+      'hero-reel-heroMoon-wind': { edge: [128, 34], grip: [68, 92], phase: 'load' },
+      'hero-reel-heroMoon-wind-quick': { edge: [128, 34], grip: [68, 92], phase: 'load' },
+      'hero-reel-heroMoon-cut': { edge: [150, 103], grip: [104, 103], phase: 'strike' },
       'hero-reel-heroOath-wind': { edge: [88, 4], grip: [92, 52], phase: 'load' },
       'hero-reel-heroOath-wind-quick': { edge: [88, 4], grip: [92, 52], phase: 'load' },
       'hero-reel-heroOath-cut': { edge: [135, 150], grip: [119, 122], phase: 'strike' },
     },
-    drawn: ['cleave', 'heroRelease', 'edgeBurst', 'heroOath'],
+    drawn: ['cleave', 'heroRelease', 'edgeBurst', 'heroOath', 'heroMoon'],
+    rites: { heroLock: 'hero-lock' }, // 턴을 여는 카드의 장면
     techniques: ['heavy', 'scarfBreak', 'ironPoint'],
     finishers: [{ name: 'lance', reach: 84 }, { name: 'eclipse', reach: 82, moon: true }], // 보통 적, 보스 (컷신과 같은 상징)
     spins: [{ name: 'spin-crimson' }, { name: 'spin-lunar', moon: true }],
@@ -244,6 +259,13 @@ export const FILM_MOVES = {
       'hero-reel-edgeBurst-wind': ['vine', [[70, 60], [72, 60], [74, 60], [76, 60], [77, 60], [79, 60], [80, 60]]],
       'hero-reel-edgeBurst-wind-quick': ['vine', [[76, 46], [77, 47], [80, 47]]],
       'hero-reel-edgeBurst-cut': ['vine', [[82, 50], [83, 50], [85, 60], [86, 60], [88, 60], [89, 50], [130, 60], [134, 60]]],
+      // 꽃비: 크게 내려베고, 꽃잎이 쏟아지는 가운데 천천히 일어선다. 턴을 여는 장면이다
+      'hero-petal': ['bloom', [[159, 60], [160, 60], [162, 80], [164, 70], [170, 80], [173, 80], [176, 80], [179, 90], [182, 90]]],
+      'hero-petal-quick': ['bloom', [[159, 50], [160, 50], [162, 70], [170, 70], [176, 70], [182, 80]]],
+      // 낫 돌려막기 카드: 가시 고리 속에서 돌고, 덩굴을 바닥에 깔며 거둔다
+      'hero-reel-whirl-film': ['dance', [[44, 70], [47, 75], [50, 75], [53, 75], [56, 70]]],
+      'hero-reel-whirl-film-quick': ['dance', [[44, 80], [50, 80], [56, 80]]],
+      'hero-reel-whirl-out-film': ['dance', [[59, 90], [115, 110], [118, 110], [121, 130]]],
       // 강반격: 몸을 던져 뒤에 끌던 낫을 돌려 친다. 닿는 순간은 0.15초
       'hero-reel-heavy-counter': ['crash', [[50, 40], [52, 40], [53, 35], [54, 35], [55, 65], [56, 70], [57, 60], [130, 75, 'vine'], [134, 77, 'vine']]],
       // 가시 휩쓸기: 공중에서 두 번 돌아 초승달로 내려앉는다 (컷신의 리프라이즈)
@@ -306,6 +328,7 @@ export const FILM_MOVES = {
       'hero-reel-cleave-cut': { edge: [150, 140], grip: [112, 120], phase: 'strike' },
     },
     drawn: ['cleave', 'livReap', 'livHarvest', 'woundCut', 'edgeBurst'],
+    rites: { livPetal: 'hero-petal' },
     techniques: ['heavy', 'hookReap', 'hookBind'],
     finishers: [{ name: 'petal', reach: 82 }, { name: 'anchor', reach: 84 }],
     spins: [{ name: 'spin-wreath' }, { name: 'spin-whirl' }],
@@ -338,13 +361,19 @@ export function withFilmMoves(art, data) {
   const contactMarks = { ...art.contactMarks };
   for (const kinds of Object.values(catches ?? {})) for (const m of Object.values(kinds).flat()) contactMarks[`hero-reel-${m.name}-cut`] = m.a.map((v, i) => Math.round((v + m.b[i]) / 2));
   // 큰 빛줄기를 겹쳐 긋지 않는 동작 (stage/battle-light.js)
+  const rites = Object.fromEntries(Object.entries(book.rites ?? {}).filter(([, pose]) => clips.has(pose) && clips.has(pose + '-quick'))
+    .map(([kind, pose]) => [kind, { pose, whole: clips.get(pose).total, quick: clips.get(pose + '-quick').total }]));
+  const turnFilm = ['', '-quick'].map(end => clips.get('hero-reel-whirl-film' + end)), foldFilm = clips.get('hero-reel-whirl-out-film');
+  // 돌려막기 카드를 낸 턴에만 쓰는 회전. 원은 그림에 있다
+  const whirlFilm = turnFilm.every(Boolean) && foldFilm ? { drawn: true, in: [{ pose: turnFilm[0].name, span: turnFilm[0].total, quick: turnFilm[1].name, quickSpan: turnFilm[1].total }],
+    out: [{ pose: foldFilm.name, span: foldFilm.total }] } : null;
   const quiet = new Set(['quickCut', 'climax', ...drawnCuts, ...filmTechniques.map(k => k === 'heavy' ? 'heavy-counter' : k)].flatMap(k => ['', '-wind', '-wind-quick', '-cut'].map(end => `hero-reel-${k}${end}`)).filter(name => clips.has(name)));
   const body = art.socketsStart('hero-ready'), posesByName = { ...art.posesByName };
   for (const [name, { edge, grip, phase, open }] of Object.entries(book.marks)) {
     if (clips.has(name)) posesByName[name] = { sole: [...PIVOT], track: PIVOT[0], edges: [at(edge)], grip: at(grip), cut: true, phase, arc: !open };
   }
   return {
-    ...art, posesByName, reelReach: clips.has('hero-reel-finisher-cut') ? book.reach : art.reelReach, plunge: clips.has('hero-reel-finisher-cut'), plungeAt: book.plungeAt, catches, contactMarks, finishers: finishers.length === 2 ? finishers : null, spins, slip: clips.has('hero-slip'), empower: clips.has('hero-empower') && clips.has('hero-empower-quick') ? { whole: clips.get('hero-empower').total, quick: clips.get('hero-empower-quick').total } : null, drawnCuts, filmTechniques, quiet, climax: clips.has('hero-reel-climax-wind') && clips.has('hero-reel-climax-cut'), sprint: clips.has('hero-dash') && (art.id === 'liv' ? true : 'rush'),
+    ...art, rites, whirl: art.whirl && whirlFilm ? { ...art.whirl, film: whirlFilm } : art.whirl, posesByName, reelReach: clips.has('hero-reel-finisher-cut') ? book.reach : art.reelReach, plunge: clips.has('hero-reel-finisher-cut'), plungeAt: book.plungeAt, catches, contactMarks, finishers: finishers.length === 2 ? finishers : null, spins, slip: clips.has('hero-slip'), empower: clips.has('hero-empower') && clips.has('hero-empower-quick') ? { whole: clips.get('hero-empower').total, quick: clips.get('hero-empower-quick').total } : null, drawnCuts, filmTechniques, quiet, climax: clips.has('hero-reel-climax-wind') && clips.has('hero-reel-climax-cut'), sprint: clips.has('hero-dash') && (art.id === 'liv' ? true : 'rush'),
     clip: name => clips.get(name) ?? art.clip(name),
     known: name => clips.has(name) || art.known(name),
     socketsAt: (row, i) => row === 'flow' ? body : art.socketsAt(row, i),

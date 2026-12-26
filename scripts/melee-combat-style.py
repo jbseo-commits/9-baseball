@@ -1,7 +1,7 @@
 """전투 화풍을 한 가지 도트로 맞춘다 (작가 확정 2026-12-26).
 
 python3 scripts/melee-combat-style.py backdrops   지역 배경의 색을 노을 관문처럼 160가지로 정리한다. 구도와 색감은 그대로다
-python3 scripts/melee-combat-style.py arcs        검은 검사의 회색 섞인 흰 칼빛을 붉은 칼빛으로 바꾼다
+python3 scripts/melee-combat-style.py arcs        검은 검사의 초기 동작(첫 영상)의 큰 흰 초승달만 붉은 칼빛으로 바꾼다. 칼날, 옷자락, 사슬, 달빛은 건드리지 않는다
 두 번 돌려도 결과가 달라지지 않는다.
 """
 import json
@@ -57,7 +57,7 @@ def redden(cell):
     label, n = ndimage.label(glow, np.ones((3, 3)))
     size = ndimage.sum(glow, label, range(n + 1))
     reach = ndimage.distance_transform_edt(glow)
-    keep = [i for i in range(1, n + 1) if size[i] >= 90 and reach[label == i].max() >= 2.5]
+    keep = [i for i in range(1, n + 1) if size[i] >= 350 and reach[label == i].max() >= 3.2]
     if not keep:
         return cell
     # 칼빛에 붙은 옅은 회색 꼬리까지 함께 바꾼다
@@ -85,8 +85,8 @@ def arcs():
     im = np.asarray(Image.open(path).convert('RGBA')).copy()
     book = json.loads((A / 'reel/hero-flow.json').read_text())
     m = 0
-    for a in book['art']:
-        if len(a) != 6:
+    for a, v in zip(book['art'], book['v']):
+        if len(a) != 6 or v >= 288:   # 첫 영상만. 나중 영상의 빛은 이미 제 색이다
             continue
         x, y, _, _, w, h = a
         c = im[y:y + h, x:x + w]

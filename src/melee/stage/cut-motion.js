@@ -22,6 +22,8 @@ const cuts = {
       [15, 2, 1], [15, 25, 24], [21, 44, 39, 19, 31, 16, 8], [14, 19, 4, 5]),
     heroLunge: move(1, [16, 28, 45, 20], 22, [47, 31, 5, 0],
       [34, 35, 45], [17, 28, 20], [23, 43, 25, 40, 34, 33, 8], [6, 6, 12, 0]),
+    heroMoon: move(4.5, [8, 28, 45, 20], 46, [47, 31, 5, 0],
+      [38, 28, 45], [17, 28, 20], [23, 3, 25, 40, 34, 33, 8], [5, 0, 0, 0]),
     heroRelease: move(4, [8, 28, 36, 20], 21, [19, 47, 5, 15],
       [8, 28, 45], [38, 45, 20], [19, 47, 22, 7, 0, 15, 16], [21, 2, 15, 11]),
     heroOath: move(6, [32, 44, 19, 20, 45], 7, [23, 3, 43, 2],
@@ -48,7 +50,7 @@ const cuts = {
 // A single transfer in a three-card turn. No extra pause, damage or
 // sound. These cels clear the last opening and the final two load cels.
 const bridge = {
-  hero: { quickCut: 5, woundCut: 32, edgeBurst: 33, cleave: 15, heroLunge: 16, heroRelease: 8, heroOath: 31 },
+  hero: { quickCut: 5, woundCut: 32, edgeBurst: 33, cleave: 15, heroLunge: 16, heroMoon: 4, heroRelease: 8, heroOath: 31 },
   liv: { quickCut: 10, woundCut: 8, edgeBurst: 31, cleave: 2, livSweep: 38, livReap: 26, livHarvest: 44 },
 };
 
@@ -58,6 +60,8 @@ const gather = {
   hero: { upper: [10, 16, 36], low: [44, 32, 36], step: [44, 32, 36] },
   liv: { upper: [10, 8, 36], low: [8, 11, 36], step: [8, 9, 36] },
 };
+/** 달빛 관통은 다가가지 않는다. 반걸음만 딛고 빛이 나머지 거리를 간다. */
+export const holdGround = (move, dx) => move === 'heroMoon' ? Math.min(dx, 14) : dx;
 export const cutPose = (slot, phase) => 'hero-cut-' + phase + '-' + slot;
 
 export function cutGather(id, contact, first) {
@@ -89,7 +93,7 @@ function intent(kind) {
 
 const SPIN_WIND = .33; // 이어 그린 준비 동작에 필요한 시간(초)
 export const REEL_CUTS = Object.freeze({
-  hero: ['cleave', 'quickCut', 'heroLunge', 'edgeBurst', 'woundCut', 'heroRelease', 'heroOath'],
+  hero: ['cleave', 'quickCut', 'heroLunge', 'edgeBurst', 'woundCut', 'heroRelease', 'heroOath', 'heroMoon'],
   liv: ['cleave', 'quickCut', 'livSweep', 'edgeBurst', 'woundCut', 'livReap', 'livHarvest'],
 });
 
@@ -191,7 +195,7 @@ export function cutFloor(actor) {
 export function cutOffset(cut, elapsed, root, mark, target, pivot) {
   if (elapsed >= cut.end || elapsed < 0) return null;
   const reach = ((mark.track - pivot) + (mark.edges[0][0] - mark.sole[0]) * (mark.paintScale ?? 1)) * root.k;
-  const dx = Math.max(-12, target.x - root.x - reach - (cut.miss ? 32 : 2));
+  const dx = holdGround(cut.move, Math.max(-12, target.x - root.x - reach - (cut.miss ? 32 : 2)));
   // Only bias a high line of attack. A deliberate low hook must keep the
   // boot on the target's lane rather than fly up to its chest.
   const floor = Math.max(-18, Math.min(3, target.feetY - root.y));

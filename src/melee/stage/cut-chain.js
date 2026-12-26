@@ -2,6 +2,8 @@
 // 그 턴에 패링했다면 한 장만 내도 기를 모아 벤다.
 // 마지막 한 장은 그 카드의 동작으로 끝나고, 세 장째나 적을 쓰러뜨릴 때만 뛰어올라 내려찍는다. 피해는 규칙대로 마지막 타에 한 번만 낸다.
 // 이어 그린 동작(art/reel.js)이 있는 인물에게만 쓴다. 나머지 화면은 cutScore의 한 번 베기를 그대로 그린다.
+import { holdGround } from './cut-motion.js';
+
 const sat = x => Math.max(0, Math.min(1, x));
 const smooth = x => sat(x) ** 2 * (3 - 2 * sat(x));
 const round = x => Math.round(x * 1000) / 1000;
@@ -10,7 +12,7 @@ const round = x => Math.round(x * 1000) / 1000;
 const M = (weight, react) => ({ weight, react: 'archer-' + react });
 const MOVES = {
   hero: { quickCut: M('light', 'hit'), heroLunge: M('mid', 'fold'), woundCut: M('mid', 'fold'), edgeBurst: M('mid', 'sway'),
-    heroRelease: M('mid', 'sway'), cleave: M('heavy', 'stumble'), heroOath: M('heavy', 'stumble') },
+    heroRelease: M('mid', 'sway'), heroMoon: M('mid', 'fold'), cleave: M('heavy', 'stumble'), heroOath: M('heavy', 'stumble') },
   liv: { quickCut: M('light', 'hit'), livSweep: M('mid', 'buckle'), woundCut: M('mid', 'buckle'), edgeBurst: M('mid', 'stumble'),
     livReap: M('mid', 'sway'), cleave: M('heavy', 'stumble'), livHarvest: M('heavy', 'fold') },
 };
@@ -103,6 +105,7 @@ export function chainBeats(cue, freeze, shake, t, e, score, { trained, struck, d
     cue(hit, 'pose', { actor: 'hero', pose: 'hero-finisher-cut', reel: step.move, beat: 'cut', fit: step.cut });
     const drawn = !!drawnArc(step.move); // 자취가 그림에 있으면 궤적을 겹쳐 긋지 않는다
     if (drawn && step.move === 'heroOath') cue(hit, 'fx', { fx: 'plungeRing' });
+    if (step.move === 'heroMoon') cue(hit, 'fx', { fx: 'moonBeam' });
     if (!step.pierce && !drawn) cue(hit, 'fx', { fx: 'chainHit', index: i, last: step.last, slam: step.slam });
     freeze(hit, step.hold);
     if (!step.last) {
@@ -142,7 +145,7 @@ export function chainOffset(cut, elapsed, root, marks, target, pivot) {
     current = step;
     const mark = marks[step.impact];
     const reach = (mark.track - pivot + mark.edges[0][0] - mark.sole[0]) * root.k;
-    const goal = Math.max(-12, target.x - root.x - reach - 2);
+    const goal = holdGround(step.move, Math.max(-12, target.x - root.x - reach - 2));
     const go = smooth((elapsed - step.from) / (step.at - step.from));
     // 첫 타는 기를 모으며 뒷발에 싣고, 다음 타부터는 짧게만 뺀다
     const pull = (i ? 5 : 12) * smooth((elapsed - step.begin) / Math.max(.01, step.from - step.begin)) * (1 - go);
