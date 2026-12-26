@@ -29,7 +29,7 @@ const script = {
 };
 
 const WAKE = 'hero-brace-hit-low';
-async function loadCast(fighter) {
+export async function loadCast(fighter) {
   const { castArt, castCell, castSheets } = await import('../art/cast.js');
   const art = castArt(fighter), { zone } = script[fighter];
   const enemy = new Image();
@@ -46,6 +46,28 @@ export function flashFrame(art, zone, t, block) {
   if (!block || t < 1620) return frame;
   // A wide block kills the arrow at the blade. No return flight or stagger.
   return { ...frame, enemy: parryFrame(art, zone, 2600).enemy, tip: null, returning: false };
+}
+
+/** 두 사람과 화살 한 장. 첫 싸움과 환영이 같이 쓴다. rise: 숨이 돌아와 일어서는 그림 */
+export function paintClash(ctx, cast, t, guard, target, rise = null) {
+  const frame = flashFrame(cast.art, target, t, guard);
+  if (rise != null) frame.actor = cast.wake[rise];
+  paintParry(ctx, frame, cast.actor, cast.enemy);
+  ctx.globalCompositeOperation = 'destination-over';
+  ctx.fillStyle = '#130f21a6';
+  for (const foot of [80,254]) {
+    ctx.fillRect(foot - 40,126,80,4);
+    ctx.fillRect(foot - 32,124,64,7);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  if (guard && t >= 1620 && t < 2080) {
+    const u = (t - 1620) / 460;
+    const [x,y] = frame.point;
+    for (let i = 0; i < 29; i++) {
+      ctx.fillStyle = i < 5 ? '#ffe2b0' : '#c78844';
+      ctx.fillRect(Math.round(x+6*u+i*Math.cos(4*u)),Math.round(y-16+(144-y)*u*u+i*Math.sin(4*u)),2,2);
+    }
+  }
 }
 
 export default function FirstClash({ fighter, onPick, ego, listen, sound, onStory, onSkip, onGate, short }) {
@@ -77,26 +99,7 @@ export default function FirstClash({ fighter, onPick, ego, listen, sound, onStor
       setMissing(false);
       const ctx = draw.current.getContext('2d');
       ctx.imageSmoothingEnabled = false;
-      draw.current.paint = (t, guard, target = role.zone, rise = null) => {
-        const frame = flashFrame(cast.art, target, t, guard);
-        if (rise != null) frame.actor = cast.wake[rise];
-        paintParry(ctx, frame, cast.actor, cast.enemy);
-        ctx.globalCompositeOperation = 'destination-over';
-        ctx.fillStyle = '#130f21a6';
-        for (const foot of [80,254]) {
-          ctx.fillRect(foot - 40,126,80,4);
-          ctx.fillRect(foot - 32,124,64,7);
-        }
-        ctx.globalCompositeOperation = 'source-over';
-        if (guard && t >= 1620 && t < 2080) {
-          const u = (t - 1620) / 460;
-          const [x,y] = frame.point;
-          for (let i = 0; i < 29; i++) {
-            ctx.fillStyle = i < 5 ? '#ffe2b0' : '#c78844';
-            ctx.fillRect(Math.round(x+6*u+i*Math.cos(4*u)),Math.round(y-16+(144-y)*u*u+i*Math.sin(4*u)),2,2);
-          }
-        }
-      };
+      draw.current.paint = (t, guard, target = role.zone, rise = null) => paintClash(ctx, cast, t, guard, target, rise);
       draw.current.paint(720, false);
       setLoaded(fighter);
     }).catch(fail);
@@ -205,8 +208,8 @@ export default function FirstClash({ fighter, onPick, ego, listen, sound, onStor
           <button type="button" aria-label={orderLabel(second ? 'hold' : role.order, fighter)} onClick={() => act(second ? 'hold' : 'refuse')}>{orderSay(second ? 'hold' : role.order, fighter)}</button>
           <button type="button" aria-label={orderLabel('free')} onClick={() => act('free')}>{orderSay('free')}</button>
         </> : <>
-          <button type="button" onClick={() => act('parry')}>정밀 받기</button>
-          <button type="button" onClick={() => act('block')}>넓은 가드</button>
+          <button type="button" aria-label="정밀 받기" onClick={() => act('parry')}>정밀 받기<small>되돌려 보낸다</small></button>
+          <button type="button" aria-label="넓은 가드" onClick={() => act('block')}>넓은 가드<small>넓게 막는다</small></button>
         </>)}
         <button type="button" className="clash-story" disabled={!!choice && !answer} onClick={onStory}>{answer && !second ? (short ? '종이 울린 순간으로' : '첫 종이 울리던 날로') : '이야기로'}</button>
       </div>

@@ -66,6 +66,7 @@ import './deck-choice.css';
 import './expedition-choices.css';
 import { ExpeditionConfirm } from './ExpeditionConfirm.jsx';
 import { CampFork } from './CampFork.jsx';
+import CampNight from './CampNight.jsx';
 import { CAMP_ACTION_LINES, CampFire } from './CampFire.jsx';
 import { RunMark, RelicSeal } from './RunMark.jsx';
 import { doctrineCue, offerCue, pairCue } from './bell-cues.js';
@@ -91,11 +92,12 @@ function newExpedition(fighter, seed, auto, ego, doctrine, starter) {
     // each new expedition takes its own roads through the middle and the east (원정 길 순환)
     regions: pickRegions(seed),
     recipes: auto ? [] : readNamedRecipes(fighter, { ego }),
-    ...(ego && !auto && readKeptTrust(fighter) ? { trust: readKeptTrust(fighter) } : {}),
+    ...(ego && !auto && starter?.trust == null && readKeptTrust(fighter) ? { trust: readKeptTrust(fighter) } : {}),
   };
 }
 
-export default function Expedition({ fighter, seed, auto, ego = false, chooseDeck, onEnter, onMap }) {
+export default function Expedition({ fighter, seed, auto, ego = false, chooseDeck, night: openNight = false, onEnter, onMap }) {
+  const [night, setNight] = useState(openNight && !auto && hasHearth(fighter)); // 2장 모닥불. 덱을 고르기 전 하룻밤
   const [checkpoint] = useState(() => auto ? null : openDeckCheckpoint(fighter, { ego }));
   const [saved] = useState(() => !auto && readDeckRun(fighter, { opening: true, ego }));
   const [choosing, setChoosing] = useState(!auto && (chooseDeck || !saved) && doctrinesFor(fighter).length > 0);
@@ -384,7 +386,13 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     onMute={value => { muted.current = value; }} onBack={() => setStudy(null)} />;
   if (practice) return <EarnedDeckPractice practice={practice} backdrop={stop.region.backdrop}
     initialMuted={muted.current} onMute={(value) => { muted.current = value; }} onBack={() => setPractice(null)} />;
-  if (choosing) return <>{saveNotice}<DoctrineSelection seed={seed} starterMeta={starterMeta} reroll={failed || finished} onSound={playCue} ego={ego} memory={memory} companion={companion} muted={muted.current} fighter={fighter} onChoose={beginDoctrine} onMap={onMap}
+  if (choosing && night) return <>{saveNotice}<CampNight fighter={fighter} seed={seed} reroll={failed || finished ? newRunSeed : null} meta={starterMeta} memory={memory} ego={ego}
+    replay={Boolean(saved && !failed && !finished)} muted={muted.current} onMute={value => { muted.current = value; }} onSound={playCue}
+    onSkip={() => setNight(false)} onDone={starter => {
+      setNight(false);
+      if (!(saved && !failed && !finished)) beginDoctrine(starter.doctrine, starter);
+    }} /></>;
+  if (choosing) return <>{saveNotice}<DoctrineSelection onNight={story ? () => setNight(true) : undefined} seed={seed} starterMeta={starterMeta} reroll={failed || finished} onSound={playCue} ego={ego} memory={memory} companion={companion} muted={muted.current} fighter={fighter} onChoose={beginDoctrine} onMap={onMap}
     onResume={saved && !failed && !finished ? () => {
       if (story) recordAlpha(ego, 'continue');
       enterRun();
@@ -449,7 +457,8 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     // A visitor's lamp invites this fighter to the hearth. It cannot
     // replace her first encounter with Yeon or the cart behind the gate.
     const start = atGate && (personalHistory || companion.kept.length > 0);
-    const base = ready && !personalHistory && !(atGate && run.gatePromise) ? stopCut(stop, ENEMIES[stop.enemy], meta, fighter) : null;
+    // 모닥불에서 약속까지 하고 왔어도 큰 문 앞의 첫 장면은 본다
+    const base = ready && !personalHistory && !(atGate && run.gatePromise && !run.night) ? stopCut(stop, ENEMIES[stop.enemy], meta, fighter) : null;
     const trace = story && traceFor(memory, stop.enemy);
     const cut = story ? memoryCut(base, memory, stop, index, meta, fighter) : base;
     const cutId = cutKey(run.seed, index, fighter, memory?.returns);
@@ -647,7 +656,7 @@ function LeaveRun({ onMap }) {
   </button>;
 }
 
-function DoctrineSelection({ seed, starterMeta, reroll, onSound, ego, memory, companion, muted, fighter, onChoose, onMap, onResume }) {
+function DoctrineSelection({ onNight, seed, starterMeta, reroll, onSound, ego, memory, companion, muted, fighter, onChoose, onMap, onResume }) {
   const doctrines = doctrinesFor(fighter);
   // A loss or a clear rolls the next seed once on entry. Inspecting another
   // weapon, returning to the first or confirming replacement cannot reroll it.
@@ -676,6 +685,7 @@ function DoctrineSelection({ seed, starterMeta, reroll, onSound, ego, memory, co
       </div>
       <div className="deck-choice-navigation">
         <ReturnBook {...{ fighter, memory, companion, muted }} />
+        {onNight && <button type="button" aria-label="2장 모닥불의 밤" onClick={onNight}>2장 모닥불</button>}
         {onResume && <button type="button" aria-label="저장된 원정 이어하기" onClick={onResume}>이어하기</button>}
         <LeaveRun onMap={onMap} />
       </div>
@@ -818,7 +828,7 @@ function Rewards({ wish, note, run, stop, finale, onChoose, muted = false, early
   const next = nextFieldPreparation(run);
   const advice = camp ? campAdvice(run, paths) : null;
   const upcoming = expeditionBattles(run.seed, run);
-  const untilCamp = camp ? null : fightsUntilCamp(upcoming, run.index + 1);
+  const untilCamp = camp ? null : fightsUntilCamp(upcoming, run.index + 1, run);
   const destination = camp ? upcoming[run.index + (earlyPaths ? 0 : 1)] : null;
   const boss = destination && fieldBriefing(destination);
   const [path, setPath] = useState(() => advice?.path ?? paths[0]);

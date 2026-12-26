@@ -1,0 +1,117 @@
+/* 처음 켠 사람의 첫 장면: 어둠 → 심장 → 눈 → 화살 → 문. 글은 크고 짧게, 누를 곳은 하나씩 */
+.welcome { position: fixed; inset: 0; overflow: hidden; background: #04060b; color: #fdf3df; font: 500 clamp(17px, 4.6vw, 21px)/1.55 'Noto Sans KR', sans-serif; word-break: keep-all; text-wrap: balance;
+  --lit: #ff7f78; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.welcome[data-fighter=liv] { --lit: #ffd67a; }
+.welcome > :is(section, .welcome-scene, .welcome-eyes) { box-sizing: border-box; position: absolute; inset: 0; width: 100%; height: 100%;
+  padding: max(56px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
+.welcome > section { display: grid; justify-items: center; align-content: space-evenly; gap: 12px; }
+.welcome button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+.welcome button:focus-visible { outline: 2px solid var(--lit); outline-offset: 3px; }
+.welcome-words { display: block; max-width: 22em; text-align: center; animation: welcome-say .7s ease-out both; }
+.welcome h1 { margin: 0; font: 700 clamp(21px, 6vw, 32px)/1.5 'Noto Serif KR', serif; outline: none; }
+.welcome p { margin: .4em 0 0; }
+.welcome-dark .welcome-words p { font: 700 clamp(18px, 5vw, 26px)/1.5 'Noto Serif KR', serif; animation: welcome-say .8s ease-out 1.1s both; }
+.welcome-guide { color: #a9f0dc; font-size: clamp(16px, 4.2vw, 19px); text-align: center; animation: welcome-say .6s ease-out 2s both; }
+.welcome-wake .welcome-guide, .welcome-way .welcome-guide { animation-delay: .2s; }
+.welcome-guide b { letter-spacing: .3em; color: var(--lit); }
+.welcome .welcome-leave { position: absolute; z-index: 9; top: max(6px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); min-height: 44px; padding: 4px 10px; font-size: 14px; color: #b9b3a6; text-decoration: underline; text-underline-offset: 4px; }
+
+/* 어둠 속의 두 사람. 가슴에서 불빛이 뛴다 (art/welcome-art.js) */
+.welcome-body, .welcome-water, .welcome-choices canvas { display: block; image-rendering: pixelated; }
+.welcome-hearts { display: grid; justify-items: center; gap: 4px; animation: welcome-say 1.2s ease-out 1.6s both; }
+.welcome-hearts button { display: grid; justify-items: center; gap: 2px; padding: 4px 18px; font-size: clamp(15px, 4vw, 18px); line-height: 1.4; }
+.welcome-hearts .welcome-body { height: min(25dvh, 56vw); }
+.welcome-hearts button:is(:hover, :active) .welcome-body { filter: brightness(1.5); }
+
+/* 두드려 깨우기: 두드릴 때마다 빛이 번져 몸이 드러난다 */
+.welcome-wake > :not(.welcome-beat) { position: relative; z-index: 2; }
+.welcome-wake h1 { text-shadow: 0 2px 6px #000; }
+.welcome .welcome-beat { position: relative; padding: 0; transition: scale .12s; }
+.welcome-beat .welcome-body { width: min(94vw, 66dvh); }
+.welcome-beat:active { scale: .975; }
+.welcome[data-beats='3'] .welcome-beat { animation: welcome-lift 1.5s ease-in both; }
+@keyframes welcome-lift { 40% { filter: brightness(1); } 100% { filter: brightness(2.6); scale: 1.1; } }
+
+/* 눈을 뜬다: 그 사람의 눈으로 웅덩이를 내려다본다 */
+.welcome .welcome-eyes { overflow: hidden; background: #0c1626; }
+.welcome-water { position: absolute; left: 50%; top: 40%; translate: -50% -50%; height: max(74dvh, 89vw); width: auto; max-width: none; }
+.welcome-eyes::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#04060b88, transparent 22%, transparent 52%, #04060bf2 82%); }
+.welcome-lid { position: absolute; z-index: 2; left: -20%; width: 140%; height: 56%; background: #04060b; animation: welcome-blink 2s ease-in-out both; }
+.welcome-lid:nth-of-type(1) { top: 0; border-radius: 0 0 50% 50% / 0 0 24% 24%; --go: -1; } .welcome-lid:nth-of-type(2) { bottom: 0; border-radius: 50% 50% 0 0 / 24% 24% 0 0; --go: 1; }
+@keyframes welcome-blink { 0%, 8% { translate: 0 0; } 34% { translate: 0 calc(var(--go) * 42%); } 48%, 55% { translate: 0 calc(var(--go) * 6%); } 100% { translate: 0 calc(var(--go) * 112%); } }
+.welcome-eyes .welcome-words { position: absolute; z-index: 3; left: 0; right: 0; bottom: 6%; max-width: none; padding: 0 20px; text-shadow: 0 2px 6px #000; }
+.welcome-eyes :is(b, strong, em, small) { display: block; }
+.welcome-eyes b { font: 700 clamp(19px, 5.2vw, 25px)/1.5 'Noto Serif KR', serif; }
+.welcome-eyes small { margin-top: .5em; font-size: clamp(16px, 4.2vw, 19px); color: #a9f0dc; }
+.welcome-eyes strong { font: 800 clamp(36px, 11vw, 64px)/1.25 'Noto Serif KR', serif; color: var(--lit); animation: welcome-stamp .5s cubic-bezier(.2, 1.6, .4, 1) .9s both; }
+.welcome-eyes em { font-style: normal; color: #e9d9bb; animation: welcome-say .6s ease-out 1.3s both; }
+
+/* 화살: 화면 전체가 단추다 */
+.welcome .welcome-scene { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; text-align: center; }
+.welcome-field { position: relative; display: grid; place-items: center; container-type: size; min-height: 0; margin: 0 -20px; transform-origin: 9% 62%; transition: filter .25s, scale .45s cubic-bezier(.2, .9, .3, 1); }
+.welcome-field::before { content: ''; position: absolute; width: max(115cqw, 170cqh); aspect-ratio: 16 / 9; top: calc(50% + min(38.89cqh, 21cqw)); transform: translateY(-83.7%); background: var(--gate) center / cover; image-rendering: pixelated; mask-image: linear-gradient(transparent, #000 19%, #000 85%, transparent); }
+.welcome-field::after { content: ''; position: absolute; z-index: -1; inset: auto 0 -30%; top: calc(50% + min(38.89cqh, 21cqw)); background: linear-gradient(transparent, #04060b 92%), var(--stone) 50% 0 / max(384px, 118cqw) auto; image-rendering: pixelated; filter: brightness(1.7); mask-image: linear-gradient(transparent, #000 22%); }
+.welcome-field > canvas { position: absolute; height: min(100cqh, 54cqw); image-rendering: pixelated; }
+.welcome-field .gate-rain { opacity: .45; }
+.welcome-freeze { position: absolute; inset: 0; background: radial-gradient(ellipse at 35% 55%, transparent 22%, #04060bd9 76%); opacity: 0; transition: opacity .3s; }
+.welcome-flash { position: absolute; inset: -20%; background: #fff; opacity: 0; }
+[data-state=held] .welcome-field { filter: saturate(.45) brightness(.95); scale: 1.55; }
+[data-state=caught] .welcome-field { scale: 1.3; }
+[data-state=held] .welcome-freeze { opacity: 1; }
+[data-state=caught] .welcome-field { animation: welcome-shake .34s steps(6); } [data-state=caught] .welcome-flash { animation: welcome-pop .3s ease-out; }
+@keyframes welcome-pop { from { opacity: .85; } }
+@keyframes welcome-shake { 0% { translate: -9px 4px; } 30% { translate: 8px -5px; } 60% { translate: -5px 3px; } 100% { translate: 0; } }
+.welcome-stamp { position: absolute; top: 24%; left: 0; right: 0; font: 800 clamp(30px, 9vw, 56px)/1.2 'Noto Serif KR', serif; color: #ffe08a; text-shadow: 0 3px 0 #5a2410, 0 0 18px #ffb84a; rotate: -5deg; animation: welcome-stamp .35s cubic-bezier(.2, 1.7, .4, 1) both; }
+@keyframes welcome-stamp { from { scale: 2; opacity: 0; } }
+.welcome-scene .welcome-words { position: relative; z-index: 2; min-height: 7.6em; max-width: none; margin: 0 -20px -30px; padding: 14px 20px 30px; background: linear-gradient(transparent, #04060b 18px); }
+.welcome-scene :is(b, q, small) { display: block; } .welcome-scene b { font: 700 clamp(20px, 5.6vw, 28px)/1.5 'Noto Serif KR', serif; }
+.welcome-scene q { quotes: none; color: var(--lit); font: 700 clamp(18px, 4.8vw, 24px)/1.5 'Noto Serif KR', serif; }
+.welcome-scene small { margin-top: .5em; font-size: clamp(16px, 4.2vw, 19px); color: #a9f0dc; }
+.welcome-scene small[data-now] { font-size: clamp(20px, 5.6vw, 26px); font-weight: 800; color: #fff; animation: welcome-now .5s ease-in-out infinite alternate; }
+@keyframes welcome-now { to { scale: 1.08; color: #ffe08a; } }
+
+/* 어떻게 도울까: 글이 아니라 그림을 누른다 */
+.welcome-way { background: radial-gradient(ellipse at 50% 50%, #17203a, #05070d 78%); }
+.welcome-way .welcome-words p { font-size: .95em; color: #e9d9bb; margin-bottom: .5em; }
+.welcome-choices { display: grid; gap: 14px; width: min(100%, 560px); }
+.welcome .welcome-choices button { position: relative; display: block; padding: 0; overflow: hidden; border: 2px solid #59677f; transition: opacity .4s, border-color .2s; text-align: left; }
+.welcome-choices canvas { width: 100%; height: clamp(92px, 19dvh, 190px); object-fit: cover; object-position: 50% 45%; }
+.welcome-choices button > span { display: block; padding: 7px 14px 9px; font-size: .92em; line-height: 1.4; background: #0b1220; border-top: 1px solid #2f3d56; text-wrap: wrap; }
+.welcome-choices b { display: block; font-size: 1.24em; color: #ffe6b2; } .welcome-choices small { float: right; margin: 0 0 0 8px; font-size: 15px; font-weight: 500; color: #a9f0dc; }
+.welcome .welcome-choices button:is(:hover, :active, [data-on]) { border-color: #9ff0df; }
+.welcome-choices[data-picked] button:not([data-on]) { opacity: .18; } .welcome-choices [data-on] { box-shadow: 0 0 26px #9ff0df77; }
+
+/* 똑, 똑… 똑. */
+.welcome-knock { background: radial-gradient(ellipse at 50% 45%, #2b2230, #04060b 72%); }
+.welcome-knocks { display: flex; gap: .35em; font: 800 clamp(48px, 16vw, 104px)/1.2 'Noto Serif KR', serif; color: #ffe6b2; }
+.welcome-knocks b { animation: welcome-stamp .22s ease-out both; } .welcome-knocks b:nth-child(2) { animation-delay: .22s; } .welcome-knocks b:nth-child(3) { animation-delay: .85s; }
+.welcome-knock .welcome-words { animation-delay: 1.5s; }
+.welcome .welcome-next { width: 100%; max-width: 520px; min-height: 60px; font-weight: 800; color: #2b1707; background: linear-gradient(#ffe0a0, #d99a54); border: 2px solid #ffe9bd; animation: welcome-say .6s ease-out 1.9s both; }
+@keyframes welcome-say { from { opacity: 0; translate: 0 10px; } }
+
+@media (orientation: landscape) {
+  .welcome-hearts { grid-template-columns: 1fr 1fr; gap: 4vw; align-items: end; } .welcome-hearts .welcome-body { height: min(46dvh, 30vw); }
+  .welcome-choices { grid-template-columns: 1fr 1fr; width: min(100%, 860px); }
+  .welcome-water { top: 50%; left: 36%; height: max(118dvh, 66vw); }
+  .welcome-eyes::after { background: linear-gradient(90deg, transparent 34%, #04060b 62%); }
+  .welcome-eyes .welcome-words { left: 60%; right: 0; bottom: 30%; text-align: left; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .welcome { font-size: 17px; } .welcome h1 { font-size: 22px; } .welcome-dark .welcome-words p { font-size: 18px; margin: 0; }
+  .welcome > section { gap: 2px; padding-top: 18px; padding-bottom: 10px; }
+  .welcome > .welcome-scene { padding: 4px 20px 8px; gap: 2px; }
+  .welcome-words { max-width: none; } .welcome-guide { font-size: 16px; }
+  .welcome-beat .welcome-body { width: auto; height: 62dvh; }
+  [data-state=held] .welcome-field { scale: 1.22; } [data-state=caught] .welcome-field { scale: 1.1; }
+  .welcome-field::before { top: calc(50% + min(42.78cqh, 19.44cqw)); } .welcome-field > canvas { height: min(110cqh, 50cqw); }
+  .welcome-stamp { top: 14%; } .welcome-scene .welcome-words { min-height: 4.9em; } .welcome-scene b { font-size: 19px; display: inline; } .welcome-scene q { font-size: 18px; display: inline; margin-right: 12px; } .welcome-scene small { margin-top: 2px; font-size: 16px; } .welcome-scene small[data-now] { font-size: 21px; }
+  .welcome-choices canvas { height: 36dvh; } .welcome-way .welcome-words p { margin: 0; }
+  .welcome-knocks { font-size: 24dvh; } .welcome .welcome-next { min-height: 50px; }
+}
+@media (max-height: 360px) and (orientation: landscape) { .welcome-hearts .welcome-body { height: 41dvh; } .welcome-choices canvas { height: 33dvh; } .welcome-choices button > span { padding: 4px 10px 5px; } .welcome { font-size: 15px; } .welcome h1 { font-size: 19px; } .welcome-way .welcome-words p { font-size: 14px; } .welcome-choices small { font-size: 13px; } }
+@media (max-width: 340px) and (orientation: portrait) { .welcome { font-size: 16px; } .welcome-choices small { font-size: 13px; } .welcome-choices button > span { padding: 5px 10px 6px; font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .welcome *, .welcome *::before { animation: none !important; transition: none !important; } .welcome-lid { display: none; } }
+
+/* 처음 켠 사람의 첫 화면, 첫 싸움의 단추 풀이 */
+.premiere-newcomer { word-break: keep-all; margin: 0 0 14px; font-size: 17px; line-height: 1.55; color: #f3e4c8; text-shadow: 0 1px 4px #000; }
+.first-clash .clash-acts button small { display: block; font-size: 12px; font-weight: 500; line-height: 1.3; opacity: .85; }

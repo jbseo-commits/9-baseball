@@ -290,8 +290,8 @@ export function stopSpoils(schedule, at, enemy = schedule[at]?.enemy, { compact 
 }
 
 /** Fights left before the next camp (숨 고르기), counting the current one; null once no camp is ahead. */
-export function fightsUntilCamp(schedule, at) {
-  for (let j = Math.max(0, at); j < schedule.length - 1; j += 1) if (schedule[j + 1]?.endOfAct) return j - at + 1;
+export function fightsUntilCamp(schedule, at, run) {
+  for (let j = Math.max(0, at); j < schedule.length - 1; j += 1) if (schedule[j + 1]?.endOfAct && !(run && campUsed(run, j))) return j - at + 1;
   return null;
 }
 
@@ -360,6 +360,26 @@ export function chooseEarlyCamp(run, index, choice) {
   return change ? { ...run, ...change } : run;
 }
 
+const nightCamp = schedule => schedule.findIndex((_, i) => campSlot(schedule, i));
+export const NIGHT_CAMPS = ['rest', 'upgrade', 'remove'];
+
+/**
+ * 2장 모닥불의 밤. 아직 안 다쳤으니 쉬면 1막의 야영을 아껴 두고, 단련과 덜어내기는 그 야영을 미리 쓴다.
+ * run.night는 이 원정이 모닥불에서 시작했다는 표시이자, 아직 가지 않은 엘리트의 야영을 미리 쓴 근거다.
+ */
+export function campAtNight(run, choice) {
+  if (run.night || run.index !== 0 || run.pending || !run.deck) return run;
+  if (choice?.rest) return { ...run, night: 'rest' };
+  const at = nightCamp(expeditionBattles(run.seed, run));
+  if (at < 0) return run;
+  const change = campChange(run, choice, campPaths(run), null);
+  const [action] = Object.keys(choice ?? {});
+  return change ? { ...run, ...change, night: action, camps: { ...run.camps, [at]: { when: 'early', action } } } : run;
+}
+
+/** 가까운 야영을 이미 썼는가. 지도와 보상 안내가 없는 야영을 약속하지 않게 한다. */
+export const campUsed = (run, at) => run.camps?.[at]?.when === 'early';
+
 // An elite can still grant growth and a relic after an early camp. When the
 // last decision settles, including on reload, go straight to the boss.
 function advancePastCamp(run) {
@@ -419,14 +439,17 @@ export function fieldTradeHeal(run, offer) {
   return Math.max(0, Math.min(TUNING.playerHp - run.hp, RUN_TUNING.tradeHeal));
 }
 
+/** 맞바꿀 수 있는 남는 기본 카드. 마지막 한 장과 정밀 받기 두 장은 남긴다. */
+export const spareCard = run => BASE_CARDS.find(kind =>
+  run.deck.filter(entry => entry === kind).length > (kind === 'precise' ? 2 : 1));
+
 // An optional sidegrade for the common tactic. Never reroll the three picks or
 // spend a trained card, the last copy of a shape, or either core precise guard.
 export function tacticTrade(run, offers) {
   if (!(run.draft >= 5) || !['hero', 'liv'].includes(run.fighter)) return null;
   const slot = offers.find(o => o.lane === 'tactic' && !o.entry && cardRarity(CARD_DEFS[o.kind]) === 'common');
   if (!slot) return null;
-  const spare = BASE_CARDS.find(kind =>
-    run.deck.filter(entry => entry === kind).length > (kind === 'precise' ? 2 : 1));
+  const spare = spareCard(run);
   if (!spare) return null;
   const taken = new Set([...run.deck.map(deckEntryKind), ...offers.map(o => o.kind)]);
   const pool = depthCardsFor(run.fighter).filter(kind =>
@@ -604,6 +627,9 @@ export function readNamedRecipes(fighter, { ego = false } = {}) {
 function validCamps(run, schedule) {
   if (!run.camps || typeof run.camps !== 'object' || Array.isArray(run.camps)) return undefined;
   const camps = {};
+  const night = nightCamp(schedule);
+  if (night > run.index && ['upgrade', 'remove'].includes(run.night)
+    && run.camps[night]?.when === 'early' && run.camps[night].action === run.night) camps[night] = { when: 'early', action: run.night };
   for (let i = 0; i <= run.index; i += 1) {
     if (!campSlot(schedule, i)) continue;
     const { when, action } = run.camps[i] ?? {};
@@ -652,7 +678,7 @@ export function readDeckRun(fighter, { opening = false, ego = false } = {}) {
       && !run.pending && !run.finished && !run.failed && fieldBriefing(schedule[run.index]) ? true : undefined;
     const camps = validCamps(run, schedule);
     if (run.gatePromise != null) run.gatePromise = restorePromise(run);
-    return advancePastCamp({ ...run, version: VERSION, deck, doctrine, draft, tree, relics, route, regions, camps,
+    return advancePastCamp({ ...run, night: NIGHT_CAMPS.includes(run.night) ? run.night : undefined, version: VERSION, deck, doctrine, draft, tree, relics, route, regions, camps,
       fieldPrep, relicPending, relicGrade: relicPending ? run.relicGrade : undefined, trust: ego ? validTrust(run.trust) : undefined,
       wish: ego && typeof run.wish === 'string' && deck.some(entry => deckEntryKind(entry) === run.wish) ? run.wish : undefined });
   } catch {

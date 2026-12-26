@@ -12,7 +12,7 @@ const mod = (name, kind) => [`${name} 예약`, (analysis) => analysis.mods.some(
 
 // The archer's loose clip releases on its first of three 100 ms cels.
 const socket = { at: 0, point: [33, 72] };
-const lowTrap = {
+export const lowTrap = {
   ...bellShot(6, 'drop'), zone: 6, ground: true,
   visual: { first: true, socket, pattern: {
     index: 0, zones: [6], travel: 'stamp', tell: 'archer-draw-low', tellSeconds: 0.48,

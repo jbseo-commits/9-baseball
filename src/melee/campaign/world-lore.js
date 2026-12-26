@@ -199,6 +199,16 @@ export function openingEntry(ego, hasSave) {
     return localStorage.getItem(gesture(ego)) === '1' ? 'roster' : 'intro-hand';
   } catch { return 'intro'; }
 }
+// 첫 장면만 보고 나간 사람은 아직 아무것도 배우지 못했다. 관문이나 원정의 기록이 남았거나, 스스로 해 봤다고 말한 사람만 아는 사람이다
+const RECORDS = ['deck-run', 'deck-recovery', 'deck-meta', 'hearth', 'gate-prologue', 'ego-prologue', 'expedition', 'trust', 'bell-trial'].map(k => storagePrefix + 'melee:' + k + ':');
+const KNOWN = storagePrefix + 'melee:known:v1';
+/** 아직 배우지 못한 사람인가. 읽을 수 없으면 원래 화면을 보인다. */
+export function isNewcomer() {
+  try { return localStorage.getItem(KNOWN) !== '1' && !Object.keys(localStorage).some(key => RECORDS.some(k => key.startsWith(k))); } catch { return false; }
+}
+export function rememberKnown() {
+  try { localStorage.setItem(KNOWN, '1'); } catch { /* 저장할 수 없으면 다음에도 환영한다 */ }
+}
 export function markIntroSeen(ego) {
   try {
     localStorage.setItem(INTRO, '1');

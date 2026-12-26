@@ -12,7 +12,7 @@ import { readRoute } from './campaign/route.js';
 import { readDeckRun } from './campaign/deck-run.js';
 import { canPlay, lockedEntry, PLAYABLE, playableSaves } from './campaign/launch-roster.js';
 import { afterPrologue } from './campaign/entry-route.js';
-import { openingEntry, markIntroSeen } from './campaign/world-lore.js';
+import { isNewcomer, openingEntry, markIntroSeen, rememberKnown } from './campaign/world-lore.js';
 import './ui/melee.css';
 import './ui/expedition.css';
 import './ui/campaign.css';
@@ -20,6 +20,7 @@ import './ui/campaign.css';
 import './ui/deck-run.css';
 import './ui/ink.css';
 
+const Welcome = lazy(() => import('./ui/Welcome.jsx'));
 const App = lazy(() => import('./ui/App.jsx'));
 const Campaign = lazy(() => import('./ui/Campaign.jsx'));
 const Expedition = lazy(() => import('./ui/Expedition.jsx'));
@@ -50,7 +51,7 @@ const finalFighter = params.get('finalDeck');
 const finalDeck = canPlay(finalFighter);
 const initialScreen = blocked ? 'roster' : params.get('trial') === '1' ? 'trial' : finalDeck ? 'final-deck' : ashComparison || Object.hasOwn(TECHNIQUE_DRILLS, requestedTechnique) ? 'technique-drill'
   : reviewLength ? 'exchange-review' : params.has('run') ? 'expedition' : requestedFight || params.has('map') ? 'map' : duel ? 'duel' : params.has('tutorial') ? 'tutorial-preview'
-    : params.get('learn') === '1' ? 'tutorial' : 'title';
+    : params.get('learn') === '1' ? 'tutorial' : params.get('learn') === '2' ? 'expedition' : 'title';
 
 function seed() {
   const value = params.get('seed');
@@ -75,8 +76,11 @@ function Entry() {
   const [fighter, setFighter] = useState(initialFighter);
   const [initialFight, setInitialFight] = useState(requestedFight);
   const [runSeed, setRunSeed] = useState(seed);
-  const [chooseDeck, setChooseDeck] = useState(params.get('run') === 'new');
+  const [chooseDeck, setChooseDeck] = useState(params.get('run') === 'new' || params.get('learn') === '2');
   const [mapReplay, setMapReplay] = useState(false);
+  const [night, setNight] = useState(params.get('learn') === '2'); // 2장 모닥불
+  // 처음 켠 사람: 저장도, 본 적도 없다. 주소에 모드가 적혀 있으면 누가 보내 준 길이니 원래 화면을 보인다
+  const [newcomer, setNewcomer] = useState(() => initialScreen === 'title' && !params.has('ego') && isNewcomer());
   function showTitle(mode) {
     // Clear a stale run/fight link when returning to the menu. Keep the
     // existing ?ego=1 contract for battles, refreshes and shared links.
@@ -85,6 +89,7 @@ function Entry() {
     url.searchParams.set('ego', mode ? '1' : '0');
     window.history.replaceState(window.history.state, '', url);
     setEgo(mode);
+    setNight(false);
     leave('title');
   }
   function leave(next) {
@@ -105,14 +110,27 @@ function Entry() {
       setScreen(replay ? 'title' : 'roster');
     }} />;
   }
+  if (screen === 'welcome') return <Welcome onLeave={() => { rememberKnown(); setNewcomer(false); setScreen('title'); }} onDone={(mode, id) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('ego', mode ? '1' : '0');
+    url.searchParams.set('learn', '1'); // 새로고침해도 튜토리얼에 머문다
+    url.searchParams.set('fighter', id);
+    window.history.replaceState(window.history.state, '', url);
+    setEgo(mode);
+    setFighter(id);
+    setNewcomer(false);
+    markIntroSeen(mode); // 환영이 첫 장면을 대신한다. 문 두드리는 소리에서 1장이 이어진다
+    setScreen('door');
+  }} />;
   if (screen === 'trial') return <NightTrial initialFighter={fighter} onBack={() => {
     showTitle(ego);
   }} />;
-  if (screen === 'title') return <Title ego={ego} onMode={showTitle} saves={savedSlots(ego)} onResume={(id) => {
+  if (screen === 'title') return <Title newcomer={newcomer} onWelcome={() => setScreen('welcome')} onKnown={() => { rememberKnown(); setNewcomer(false); }} ego={ego} onMode={showTitle} saves={savedSlots(ego)} onResume={(id) => {
     if (!canPlay(id) || !readDeckRun(id, { ego })) { leave('roster'); return; }
     setFighter(id);
     recordAlpha(ego, 'continue');
     enterDeckRun(id);
+    setNight(false);
     setChooseDeck(false);
     leave('expedition');
   }} onTrial={() => leave('trial')} onStart={() => setScreen(openingEntry(ego, Object.keys(savedSlots(ego)).length > 0))} onStory={() => setScreen('intro-replay')}>
@@ -121,11 +139,18 @@ function Entry() {
     </LoadBoundary>
   </Title>;
   // the deck expedition is the main road: a saved run continues, otherwise a new one opens on the deck choice
-  function startExpedition(fresh = !readDeckRun(fighter, { ego })) {
+  // 1장을 끝까지 했으면 큰 문으로 가기 전 하룻밤(2장)을 거친다
+  function startExpedition(fresh = !readDeckRun(fighter, { ego }), afterGate = false) {
     // A new deck can belong to a different fighter from the previous
     // checkpoint. Refreshing here must reopen the correct choice.
     if (!fresh) recordAlpha(ego, 'continue');
     enterDeckRun(fighter, fresh);
+    setNight(fresh && afterGate);
+    if (fresh && afterGate) {
+      const url = new URL(window.location.href); // 새로고침해도 같은 밤에서 깬다
+      url.searchParams.set('learn', '2');
+      window.history.replaceState(window.history.state, '', url);
+    }
     setRunSeed(seed());
     setChooseDeck(fresh);
     leave('expedition');
@@ -148,11 +173,11 @@ function Entry() {
   if (screen === 'door' || screen === 'tutorial' || screen === 'tutorial-preview') return <GateTutorial door={screen === 'door'} fighter={fighter} ego={ego} replay={screen === 'tutorial-preview'}
     onExit={screen !== 'tutorial-preview' && ego ? () => leave('roster') : undefined}
     exitLabel={screen !== 'tutorial-preview' ? '건너뛰고 원정' : '지도'}
-    onMap={(status) => (afterPrologue(status, screen === 'door' ? 'tutorial' : screen) === 'expedition' ? startExpedition() : leave('map'))} />;
+    onMap={(status) => (afterPrologue(status, screen === 'door' ? 'tutorial' : screen) === 'expedition' ? startExpedition(undefined, status === 'completed') : leave('map'))} />;
   if (screen === 'exchange-review') return <ExchangeReview length={reviewLength} fighter={fighter} initialRiposte={params.get('riposte')} />;
   if (screen === 'technique-drill') return <TechniqueDrill ash={ashComparison} kind={requestedTechnique} lane={params.get('branch')} />;
   if (screen === 'duel') return <App allowEgo fighter={fighter} auto={auto} onExit={() => leave('map')} />;
-  if (screen === 'expedition') return <Expedition ego={ego} fighter={fighter} seed={runSeed} auto={auto} chooseDeck={chooseDeck}
+  if (screen === 'expedition') return <Expedition ego={ego} fighter={fighter} seed={runSeed} auto={auto} chooseDeck={chooseDeck} night={night}
     onEnter={enterDeckRun} onMap={() => leave('roster')} />;
   return <>
     <div hidden={mapReplay}>

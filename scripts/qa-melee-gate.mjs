@@ -65,11 +65,13 @@ try {
       }
     }
     const deck = page.getByRole('button', { name: /이 덱으로/ }).first();
+    const night = page.locator('.camp-night[data-scene=pile]'); // 1장 뒤의 2장. 끝까지는 qa-melee-night이 본다
     async function reach(i) {
       const hand = control('[data-gate-practice="' + i + '"] .melee-hand button');
       const next = control('.gate-world-actions button:enabled');
       for (let step = 0; step < 14; step++) {
-        await hand.or(next).or(deck).first().waitFor();
+        await hand.or(next).or(deck).or(night).first().waitFor();
+        if (await night.isVisible()) { await page.getByRole('button', { name: '건너뛰고 덱 고르기' }).tap(); await deck.waitFor(); }
         if (await hand.isVisible() || await deck.isVisible()) return;
         await readGateLines(control('.gate-world'));
         const scene = await control('.gate-world').getAttribute('data-gate-scene');

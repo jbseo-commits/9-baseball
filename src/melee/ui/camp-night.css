@@ -1,0 +1,126 @@
+/* 2장 모닥불: 위(가로는 오른쪽)는 그림, 아래(왼쪽)는 말과 고르는 것. 한 장면은 한 화면에 담는다. */
+.camp-night {
+  --gold: #ffd98c; box-sizing: border-box; position: fixed; inset: 0; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr);
+  padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  color: #f6ead6; background: #0a0e17; font: 500 15px/1.5 'Noto Sans KR', sans-serif; word-break: keep-all; overflow-wrap: anywhere;
+}
+.night-view { position: absolute; inset: 0 0 auto; height: min(99vw, 46dvh); overflow: hidden; }
+/* 세로: 그림의 높이를 창에 맞추고 두 사람과 불이 있는 오른쪽을 보인다 */
+.night-view .return-shot { width: auto; height: 100%; inset: 0 0 auto auto; translate: 6% 0; }
+.night-view .return-tableau::after { background: none; }
+.night-archer { position: absolute; right: 9%; bottom: 13%; width: 21%; image-rendering: pixelated; filter: drop-shadow(3px 3px 0 #120b0c6e); }
+.night-view .return-tableau { position: absolute; inset: 0; width: 100%; height: 100%; }
+.night-view::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0a0e17a6, transparent 26%, transparent 74%, #0a0e17); }
+.camp-night > header { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.camp-night > header span { color: var(--gold); font-weight: 700; text-shadow: 0 1px 3px #000; }
+.camp-night > header small { margin-left: 6px; font-size: 12px; color: #d7c7a8; }
+.camp-night button { min-height: 44px; padding: 6px 14px; font: inherit; color: inherit; cursor: pointer; background: #0c121ee6; border: 1px solid #8f744a; }
+.camp-night > header button { font-size: 13px; }
+.camp-night button:is(:hover, :focus-visible) { border-color: var(--gold); }
+.camp-night button[aria-pressed=true] { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); background: #2c2117f2; }
+.camp-night button:disabled { opacity: .45; cursor: default; }
+.camp-night > section { position: relative; align-self: end; max-height: calc(100% - 20dvh); overflow: auto; background: linear-gradient(transparent, #0a0e17e0 26px); padding-top: 14px; scrollbar-width: thin; display: grid; gap: 10px; }
+.camp-night h1 { margin: 0; font: 800 clamp(22px, 6vw, 34px)/1.25 'Noto Serif KR', serif; color: #ffe6b2; text-shadow: 0 2px 5px #000; outline: none; }
+.night-lines { display: grid; gap: 8px; }
+.night-line { display: flex; align-items: flex-start; gap: 8px; }
+.night-line .story-voice { margin: 0; flex: 1; }
+.night-face { flex: none; width: 44px; height: 44px; object-fit: cover; object-position: 50% 12%; image-rendering: pixelated; border: 1px solid #8f744a; background: #121a28; }
+.night-thought, .night-note { margin: 0; }
+.night-thought { color: #cfe0ea; font-style: italic; }
+.night-note { color: #e2d3b8; font-size: 14px; min-height: 2.9em; }
+.night-actions { display: flex; gap: 8px; position: sticky; bottom: 0; background: #0a0e17; }
+.night-actions button { flex: 1; }
+.camp-night .night-actions .is-primary { flex: 2; color: #2b1707; font-weight: 800; background: linear-gradient(#ffe0a0, #d99a54); border-color: #ffe9bd; }
+.night-hand { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.night-hand li { display: grid; text-align: center; padding-bottom: 5px; background: #111927f2; border: 1px solid #6d5b40; animation: night-deal .22s ease-out backwards; }
+.night-hand li:nth-child(2) { animation-delay: .07s; }
+.night-hand li:nth-child(3) { animation-delay: .14s; }
+.night-hand .deck-choice-art { position: relative; display: block; width: 100%; height: clamp(54px, 11dvh, 96px); overflow: hidden; }
+.night-hand .deck-choice-art img { inset: 0; transform: none; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.night-hand b { font-size: 14px; } .night-hand small { font-size: 12px; color: #d1bf9c; }
+@keyframes night-deal { from { opacity: 0; translate: 0 12px; } }
+.night-count { margin: 0; display: flex; justify-content: space-between; font-size: 13px; color: #cdbd9e; }
+.night-count b { color: var(--gold); font-size: 16px; }
+.night-count [data-tired] b { color: #ff9d86; }
+.night-decks, .night-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.camp-night .night-decks button { position: relative; height: clamp(92px, 19dvh, 170px); padding: 0; overflow: hidden; }
+.night-decks b { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 6px 5px; font-size: 16px; background: linear-gradient(transparent, #080c14f2 55%); text-shadow: 0 1px 3px #000; }
+.night-decks .key-deck > img { object-position: 50% 22%; }
+.night-chain { margin: 0; padding: 6px 10px; background: #16110de0; border-left: 3px solid var(--gold); }
+.night-chain b { color: var(--gold); } .night-chain span { display: block; font-size: 12px; color: #d1bf9c; }
+.night-options button { text-align: left; }
+.night-options b, .night-options small { display: block; } .night-options small { color: var(--gold); font-size: 12px; }
+.camp-night[data-scene=rest] .night-options { grid-template-columns: repeat(3, 1fr); }
+.camp-night[data-scene=rest] .night-options button { padding: 6px 8px; }
+.night-deck { display: flex; flex-wrap: wrap; gap: 6px; }
+.camp-night .night-deck button { padding: 4px 10px; font-size: 13px; }
+.night-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.camp-night .deck-choice-card { display: grid; grid-template-rows: auto 1fr; padding: 0; text-align: center; }
+.camp-night .deck-choice-card .deck-choice-art { position: relative; display: block; width: 100%; height: clamp(50px, 11dvh, 92px); overflow: hidden; }
+.camp-night .deck-choice-card .deck-choice-art img { inset: 0; transform: none; width: 100%; height: 100%; object-fit: cover; }
+.camp-night .deck-choice-caption { padding: 5px 4px; display: grid; gap: 3px; align-content: start; font-size: 13px; }
+.camp-night .deck-choice-caption strong { font-size: 14px; }
+.camp-night .deck-choice-tags { display: grid; gap: 1px; }
+.camp-night .deck-choice-tags i { font: 500 12px/1.35 'Noto Sans KR', sans-serif; padding: 0; background: none; color: #e6c88f; }
+.night-sum { margin: 0; display: grid; gap: 4px; }
+.night-sum div { display: flex; gap: 12px; padding: 5px 0; border-bottom: 1px solid #6d5b4066; }
+.night-sum dt { width: 5em; color: #cdbd9e; } .night-sum dd { margin: 0; font-weight: 700; }
+
+@media (orientation: landscape) {
+  .night-view { inset: 0 0 0 auto; width: 62vw; height: 100%; }
+  .night-view .return-shot { height: max(100%, 34.9vw); inset: auto 0 0 auto; translate: 5% 0; }
+  .night-view::after { background: linear-gradient(90deg, #0a0e17 4%, #0a0e1799 22%, transparent 44%); }
+  .camp-night > section { width: min(52vw, 720px); max-height: 100%; background: none; padding-top: 0; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .camp-night { font-size: 14px; padding-top: 6px; padding-bottom: 8px; }
+  .camp-night > section { gap: 6px; }
+  .camp-night h1 { font-size: 20px; }
+  .night-note { font-size: 13px; line-height: 1.4; min-height: 0; }
+  .night-hand .deck-choice-art, .camp-night .deck-choice-card .deck-choice-art { height: 42px; }
+  .night-face, .night-line .voice-face { width: 34px; height: 34px; }
+  .night-actions button { min-height: 44px; }
+  .camp-night .night-decks button { height: 84px; }
+}
+@media (max-height: 600px) {
+  /* 낮은 화면: 고르기 시작하면 앞의 말은 접는다 */
+  .camp-night[data-scene=rest] section:has(.night-deck) .night-lines, .camp-night[data-scene=leave] .twin-pulse { display: none; }
+  .night-hand small { display: none; }
+  .night-chain span { display: inline; margin-left: 6px; }
+  .camp-night > section { gap: 6px; }
+  .night-note { min-height: 0; line-height: 1.4; font-size: 13px; }
+}
+@media (max-height: 360px) and (orientation: landscape) {
+  /* 가장 낮은 가로 화면: 제목을 장 이름 바로 밑으로 올리고, 고를 것들은 한 줄로 민다 */
+  .camp-night > header { grid-area: 1 / 1; }
+  .camp-night > section { grid-area: 1 / 1 / 3 / 2; margin-top: 30px; max-height: calc(100% - 30px); gap: 4px; }
+  .night-line .story-voice { padding-block: 3px; } .night-line { gap: 5px; } .night-lines { gap: 4px; }
+  .night-count { font-size: 12px; } .camp-night[data-scene=trade] .night-face { display: none; }
+  .camp-night .night-decks button { height: 62px; } .night-chain { padding: 2px 8px; } .night-chain span { display: none; }
+  .camp-night h1 { font-size: 18px; }
+  .night-deck { flex-wrap: nowrap; overflow-x: auto; } .camp-night .night-deck button { flex: none; }
+  .night-hand .deck-choice-art, .camp-night .deck-choice-card .deck-choice-art { height: 32px; }
+  .camp-night .deck-choice-tags i:nth-child(2) { display: none; }
+  .camp-night .deck-choice-tags i { font-size: 11px; }
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  .camp-night { font-size: 14px; }
+  .camp-night .night-decks button { height: 88px; }
+  .night-face { width: 34px; height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) { .night-hand li { animation: none; } }
+
+/* 과녁: 사수의 한마디. 세로는 두 사람 발밑, 가로는 카드 바로 위 */
+.range-hint { position: absolute; z-index: 7; pointer-events: none; display: flex; align-items: center; gap: 8px; box-sizing: border-box;
+  left: 50%; translate: -50% 0; bottom: 34%; width: min(94vw, 520px); padding: 6px 10px 6px 6px; background: #0a101be8; border: 1px solid #8f744a; color: #f6ead6;
+  font: 500 14px/1.45 var(--ui-font, 'Noto Sans KR', sans-serif); word-break: keep-all; }
+.range-hint img { flex: none; width: 40px; height: 40px; object-fit: cover; object-position: 50% 12%; image-rendering: pixelated; }
+.range-hint p { margin: 0; }
+.range-hint b { color: #ffd98c; margin-right: 7px; } .range-hint small { margin-left: 5px; font-weight: 400; color: #cdbd9e; }
+.range-hint em { display: block; font-style: normal; color: #a9f0dc; }
+.range-hint[data-playing] { display: none; }
+@media (orientation: landscape) {
+  .range-hint { left: max(8px, env(safe-area-inset-left)); translate: none; bottom: auto; top: 34%; width: min(21vw, 230px); display: block; font-size: clamp(12px, 1.7vw, 15px); }
+  .range-hint img { float: left; width: 30px; height: 30px; margin-right: 6px; }
+  .range-hint b { display: block; min-height: 30px; }
+}
