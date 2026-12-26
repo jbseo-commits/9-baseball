@@ -102,7 +102,7 @@ export function trustLine(rounds, fighter) {
   const who = fighter === 'liv' ? '리브' : '검사', sum = rounds.reduce((n, r) => n + r.delta, 0);
   const right = rounds.filter(r => r.decision.right), good = right.filter(r => r.order === r.decision.right);
   if (sum < -0.005) return good.length ? '한 번은 맞고, 한 번은 빗나갔어요. 신뢰가 내려갔지만 다시 쌓으면 돼요.' : '이번엔 말이 빗나갔어요. 신뢰가 내려갔지만 다시 쌓으면 돼요.';
-  if (sum <= 0.005) return good.length === right.length ? '맞는 말이었어요. 말을 안 듣고도 무사해서, 신뢰는 그대로예요.' : '이번엔 말이 빗나갔어요. 신뢰는 그대로예요. 화면 아래에 빛나는 말을 눌러 보세요.';
+  if (sum <= 0.005) return good.length === right.length ? '맞는 말이었어요. 말을 안 듣고도 무사해서, 신뢰는 그대로예요.' : '이번엔 말이 빗나갔어요. 신뢰는 그대로예요. 다음엔 빛나는 단추를 눌러 보세요.';
   if (good.some(r => r.decision.refused)) return `${who}가 말을 안 들었지만, 맞는 말이었어요. 그래서 신뢰가 올랐어요.`;
   return '맞는 말을 해 줘서 신뢰가 올랐어요. 신뢰가 오르면 말을 더 잘 들어요.';
 }
