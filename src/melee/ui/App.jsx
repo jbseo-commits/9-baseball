@@ -18,6 +18,7 @@ import { conceptModCost, conceptStatus } from '../engine/concept-play.js';
 import { DRAFT_DISCOUNT_NAMES } from '../engine/draft-combos.js';
 import { nextDrawPreview } from '../engine/battle.js';
 import { rageCountdown } from '../engine/encounter.js';
+import { EnemyRule } from './EnemyRule.jsx';
 import { nextCoverCost, strikeCost } from '../engine/plan.js';
 import { capstoneRule } from '../campaign/tech-trees.js';
 import { FOLLOWUP_ADVANCE, FOLLOWUP_OPENINGS, followupOption } from '../engine/followups.js';
@@ -1491,6 +1492,7 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
             <span>{contact.shot + 1}타 · {contact.ground ? '바닥' : ZONES[contact.zone].name}</span>
             <strong>{contact.finisher ? '일섬' : (contact.exact ?? contact.precise) ? '정밀 패링' : CONTACT_LABEL[contact.kind]}</strong>
           </div>}
+          {!practice && !result && !cutInPhase && <EnemyRule intent={(replay?.before ?? battle).intent} turn={battle.turn} playing={playing} place="floor" />}
           {planning && !practice && <OverheadIntent battle={battle} analysis={analysis} at={head} keepTipClear={false} />}
           {planning && chainHints?.[battle.turn - 1] && !selected && !drag && !inspectSource && !plan.covers.length && (
             <p className="melee-tip chain-tip"><b>{battle.turn}턴</b>　{battle.turn === 2 && !marks.length
@@ -1592,6 +1594,7 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
           <p>누가 옳았는지로 움직입니다. 맞는 말을 따르면 +15%, 맡기는 게 맞을 때 맡기면 +3%, 맞는 말을 거절하고 다치면 “네 말이 맞았다”며 +5%입니다. 틀린 말을 따르다 다치거나, 맡기면 안 될 때 맡겼다가 다치면 −20%입니다. 틀린 말을 거절하면 −5%입니다. 신뢰가 높을수록 지시를 따를 때 화살을 더 많이 듣습니다. 100%가 되면 그 전투 동안 모든 화살을 함께 보고, 다음 전투는 60%에서 다시 맞춰 갑니다.</p>
         </section>}
         <section className="tactic-order">
+          {battle.intent?.gimmick && <><h3>{battle.enemy.name} · {battle.intent.gimmick.name}</h3><p>{battle.intent.gimmick.text}</p><p>지금: {battle.intent.gimmick.note}{battle.intent.armor ? ` · 주는 피해 ×${battle.intent.armor}` : ''}</p></>}
           <h3>{battle.turn}턴 · 공격 순서</h3>
           <ol>{volleySlots(battle, analysis).map(({ zone, ground, red, mark, risk, damage, cut }, i) =>
             <li key={i} data-risk={cut ? 'cut' : risk ? 'hit' : 'clear'}>
@@ -1777,6 +1780,7 @@ function TopBar({ battle, hp, lessonComplete, forecast, deal, analysis, onDetail
           playing={playing} received={received} aim={aim} aimOrder={aimOrder} onPlace={onPlace} onAim={onAim} onDetails={onDetails} /> : <span className="melee-range-note">
           일반 {landedDamage(battle, false)} · 반격 {baseCounter(battle)}
         </span>}
+        <EnemyRule intent={battle.intent} turn={battle.turn} playing={playing} place="top" />
       </div>}
       <Hp side="enemy" name={battle.intent?.adapted ? battle.enemy.name + ' · 수 읽기' : battle.enemy.name} hp={hp.enemy} max={battle.enemy.maxHp} aim={battle.enemy.aim} deal={deal}
         phase={battle.encounter?.tier === 'boss' ? battle.enemy.phase : null} rage={rageCountdown(battle)} />

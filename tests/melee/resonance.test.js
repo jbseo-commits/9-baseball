@@ -125,10 +125,12 @@ it('the last boss reacts to a committed defense without repeating a spent specia
       run: { vow: '종줄의 검사', pressure: 2 } });
     const { state: next } = commitTurn(state, { ...emptyPlan(), covers: [{ zone: 4, source: 'c1' }] });
     const rule = kind === 'assist' ? 'precise' : 'evade';
-    expect(next.intent.adapted).toBe(true);
-    expect(next.intent.special.rule).toBe(rule);
-    const nextSpecial = encounterIntent({ ...next, turn: 5 });
-    expect(nextSpecial.special.rule).not.toBe(rule);
-    expect(nextSpecial.adapted).toBeUndefined();
+    // 등불 넷이 켜진 턴의 큰 공격은 방금 막은 방식의 반대를 묻는다
+    const lit = { ...next, enemy: { ...next.enemy, rule: { l: 4 } } }, special = encounterIntent(lit);
+    expect(special.adapted).toBe(true);
+    expect(special.special.rule).toBe(rule);
+    const plain = encounterIntent({ ...lit, enemy: { ...lit.enemy, answer: null } });
+    expect(plain.special).toBeTruthy();
+    expect(plain.adapted).toBeUndefined();
   }
 });

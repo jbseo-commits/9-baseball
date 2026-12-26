@@ -1,5 +1,4 @@
-import { BOSS_MOVES } from '../engine/boss-moves.js';
-import { ENCOUNTER_MOVES } from '../engine/encounter-moves.js';
+import { RULES, rulePackets } from '../engine/rules/index.js';
 import { ZONE_IDS, shapeCells } from '../engine/zones.js';
 import { ENEMIES } from './route.js';
 
@@ -13,10 +12,7 @@ const FIELD_CARDS = {
 export function fieldBriefing(stop) {
   const enemy = ENEMIES[stop?.enemy];
   if (!enemy) return null;
-  const boss = BOSS_MOVES[enemy.id];
-  const moves = (boss?.moves ?? ENCOUNTER_MOVES[enemy.id] ?? []).map(([, ...beats]) => beats);
-  const packets = [...moves, ...(boss?.specials.map(({ beats }) => beats) ?? [])];
-  const shots = packets.flat();
+  const moves = rulePackets(enemy.id), shots = moves.flat(), rule = RULES[enemy.id];
   const attacks = [];
   if (shots.some(({ kind }) => kind === 'ground')) attacks.push('ground');
   if (stop.act > 0 || shots.some(({ kind }) => kind === 'pierce')) attacks.push('pierce');
@@ -35,5 +31,5 @@ export function fieldBriefing(stop) {
     : rows >= crossable && rows > 0 ? 'row'
       : crossable > 1 ? 'split'
         : attacks.includes('pierce') ? 'pierce' : attacks[0] ?? 'row';
-  return { name: enemy.name, marks: attacks.map((id) => FIELD_CARDS[id].label), ...FIELD_CARDS[main] };
+  return { name: enemy.name, rule: rule && { name: rule.name, text: rule.text }, marks: attacks.map((id) => FIELD_CARDS[id].label), ...FIELD_CARDS[main] };
 }

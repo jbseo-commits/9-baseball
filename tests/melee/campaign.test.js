@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ENEMIES, REGIONS, emptyRoute, openEncounters, readRoute, saveRoute, winEncounter } from '../../src/melee/campaign/route.js';
-import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
+import { loadEncounter } from './plain-encounter.js';
 import { RUN_TUNING, TUNING, analysePlan, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 import { defenseBeats } from '../../src/melee/stage/defense-flow.js';

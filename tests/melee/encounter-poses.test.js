@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
+import { loadEncounter } from './plain-encounter.js';
 import { createBattle, commitTurn, emptyPlan } from '../../src/melee/engine/index.js';
 import { encounterIntent } from '../../src/melee/engine/encounter.js';
 import { shotMaterial } from '../../src/melee/stage/projectile-art.js';

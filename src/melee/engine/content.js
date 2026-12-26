@@ -336,16 +336,17 @@ export const deckEntryDef = (entry) => (isPlusEntry(entry)
 export const relicCounterBonus = (state) => (state.pilot?.relics?.includes('whetstone') ? 3 : 0);
 
 /** Damage of a landed hit in this battle: the shared arrow damage, an expedition's act pressure, the 가죽 덧댐 relic. */
-export function landedDamage(state, red) {
+/** power: 그 한 발만 더 세거나 약한 몫 (rules/) */
+export function landedDamage(state, red, power = 0) {
   const pilot = state.pilot;
   const extra = pilot ? (pilot.pressure ?? 0) * RUN_TUNING.pressureDamage - (pilot.relics?.includes('padding') ? 1 : 0) : 0;
   const hit = state.intent?.rally && !red ? RALLY.damage : hitDamage(state.distance, red, state.enemy.aim);
-  return Math.max(1, hit + extra);
+  return Math.max(1, hit + extra + power);
 }
 
-export function piercingGuardDamage(state) {
+export function piercingGuardDamage(state, power = 0) {
   const factor = state.pilot?.relics.includes('ashplate') ? RUN_TUNING.ashplateGuardFactor : TUNING.piercingGuardFactor;
-  return Math.ceil(landedDamage(state, true) * factor);
+  return Math.ceil(landedDamage(state, true, power) * factor);
 }
 
 // One attack's integer power is shared over its contacts. Round only after
@@ -355,11 +356,17 @@ export function splitPower(power, split) {
   return Math.floor(power / split.count) + Number(split.part < power % split.count);
 }
 
+/** 적이 드러났거나 숨은 턴의 배율 (rules/). 예측과 실제가 같은 값을 쓴다. */
+export const armored = (state, damage) => {
+  const armor = state.intent?.armor ?? 1;
+  return armor === 1 || damage <= 0 ? damage : Math.max(1, Math.round(damage * armor));
+};
+
 export function parryDamage(state, { counterBonus, preciseBonus }, { red, precise, finisher, split } = {}) {
   let base = finisher ? ARCHER.finisherDamage : (red ? ARCHER.redCounter : ARCHER.counter)[state.distance];
   if (!finisher && !red && state.intent?.rally) base = RALLY.counter;
   if (!finisher && !state.encounter && state.distance === 'far') base = Math.max(1, base - (state.enemy.aim ?? 0) * ARCHER.aimCounterCut);
-  return splitPower(base + counterBonus + (precise ? preciseBonus : 0) + relicCounterBonus(state), finisher ? null : split);
+  return splitPower(armored(state, base + counterBonus + (precise ? preciseBonus : 0) + relicCounterBonus(state)), finisher ? null : split);
 }
 
 const hitChance = (odds) => 1 - (odds.ground ? odds.evade : odds.guard);
@@ -367,8 +374,8 @@ const hitChance = (odds) => 1 - (odds.ground ? odds.evade : odds.guard);
 /** Expected player HP lost to this shot. A ward is spent on the first hit of the volley. */
 export function forecastDamage(state, odds, ward = 0) {
   const hit = odds.mitigated
-    ? piercingGuardDamage(state) - (odds.techPierce ?? 0) - (odds.conceptPierce ?? 0) - (odds.artPierce ?? 0)
-    : splitPower(landedDamage(state, odds.ground || odds.red), odds.split);
+    ? piercingGuardDamage(state, odds.power) - (odds.techPierce ?? 0) - (odds.conceptPierce ?? 0) - (odds.artPierce ?? 0)
+    : splitPower(landedDamage(state, odds.ground || odds.red, odds.power), odds.split);
   return hitChance(odds) * Math.max(0, hit - ward);
 }
 

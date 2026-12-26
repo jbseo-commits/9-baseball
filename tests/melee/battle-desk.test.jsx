@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { loadEncounter as plainEncounter } from './plain-encounter.js';
 import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -155,7 +156,7 @@ it.each([['hero', 'scorn'], ['hero', 'pride'], ['liv', 'fear'], ['liv', 'pride']
 );
 
 it('one 몸부터 지켜 on BELL-B01 triggers the two refusals with real card picks and no confirmation', async () => {
-  const root = await preview();
+  const root = await preview('hero', 2, { encounterAssets: await plainEncounter('BELL-B01') }); // 첫 턴을 안 맞고 넘기는 고정 공격
   cue.mockClear();
   expect(stageOptions).toHaveBeenLastCalledWith(expect.objectContaining({ sunset: false }));
   const guard = screen.getByRole('button', { name: '몸부터 지켜' });
@@ -265,8 +266,8 @@ it('keeps the orders off the scaled battle, explains the current motive and reme
   const previous = root.querySelector('.tactic-ego .ego-previous');
   expect(previous.textContent).toContain('1턴 · 몸부터 지켜');
   expect(previous.textContent).toContain('거부 · 오만');
-  expect(previous.querySelector('q').textContent).toContain('한 장이면 될 줄 알았다');
-  expect(previous.textContent).toMatch(/맞는 말은 ‘(몸부터 지켜|네가 정해|괜찮아, 쳐)’/); // 끝난 턴의 정답은 반드시 풀어 준다
+  expect(previous.querySelector('q').textContent).toMatch(/한 장이면 될 줄 알았다|내가 본 게 맞았군/);
+  expect(previous.textContent).toMatch(/맞는 말은 ‘(몸부터 지켜|네가 정해|맞더라도 쳐|괜찮아, 쳐)’/); // 끝난 턴의 정답은 반드시 풀어 준다
   expect(previous.querySelector('em').textContent).toMatch(/신뢰 .*· /);
 });
 
