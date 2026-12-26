@@ -1,7 +1,7 @@
-// The Pixi side of depth-layers-model.js: smooth light, air and focus blur around the pixel-art combat plane.
+// The Pixi side of depth-layers-model.js: light, air and near silhouettes around the pixel-art combat plane.
 // Behind the fighters: light shafts and fire blooms ride the far band (locked to the painted moon and fires) and the
-// horizon haze rides the atmosphere band. In front: the near plane, out-of-focus silhouettes at the screen's edges
-// and soft motes, which moves further than the fighters when the camera pans, zooms or shakes. Every texture is
+// horizon haze rides the atmosphere band. In front: the near plane, hard-edged pixel silhouettes at the screen's edges
+// and small square motes, which moves further than the fighters when the camera pans, zooms or shakes. Every texture is
 // baked once into a small canvas at half resolution and drawn with linear filtering, so the soft edges cost no
 // filter at run time. No layer takes pointer input. `?depth=0` turns the whole set off.
 import { Container, Sprite, Texture } from 'pixi.js';
@@ -9,14 +9,13 @@ import { makeCanvas } from './pixel-layer.js';
 import { flicker } from './ambient-model.js';
 import { bodyBox, overlaps, veilAlpha } from './parallax-model.js';
 import {
-  bloomsFor, breathe, defocusAt, depthPresetFor, hazeAt, motesFor, moteAt, nearInk, nearTransform, placeNear, rng, shaftQuad,
+  bloomsFor, breathe, depthPresetFor, hazeAt, motesFor, moteAt, nearInk, nearTransform, pixelSilhouette, placeNear, rng, shaftQuad,
 } from './depth-layers-model.js';
 
 const RES = 0.5; // baked textures are drawn at half the frame's resolution and scaled back up, smooth
 const OFF = 4000; // the shadow trick: shapes are drawn far off the canvas and only their blurred shadow lands on it
 
 const BLOOM = [[0, 1], [0.22, 0.52], [0.5, 0.17], [0.78, 0.04], [1, 0]];
-const BOKEH = [[0, 1], [0.45, 0.86], [0.75, 0.42], [1, 0]];
 
 const mixWhite = (c, t) => {
   const m = (v) => Math.round(v + (255 - v) * t);
@@ -63,7 +62,7 @@ function softFill(g, color, blur, path, stroke = 0) {
   g.restore();
 }
 
-// ---- near-plane silhouettes: rough shapes, they are seen only through the blur ----
+// ---- near-plane silhouettes: rough shapes, cut to whole pixels ----
 
 const SHAPE = {
   column(g, w, h) {
@@ -92,17 +91,19 @@ const SHAPE = {
     if (piece.lantern) { g.rect(w / 2 - 9, end + 2, 18, 5); g.rect(w / 2 - 8, end + 7, 16, 20); g.rect(w / 2 - 10, end + 27, 20, 4); }
   },
   rubble(g, w, h, piece, rand) {
-    // lumps of broken stone along the lower edge, none past the piece's own width
-    let x = 0;
-    while (true) {
-      const r = Math.min(8 + rand() * 12, h * 0.6);
+    // 깨진 돌: 모난 덩어리를 겹쳐 쌓는다. 어느 것도 제 너비를 넘지 않는다
+    for (let x = 0; ;) {
+      const r = Math.min(7 + rand() * 11, h * 0.55), top = h - r * (1 + rand() * 0.5);
       if (x + r * 2 > w) break;
-      const ry = r * (0.62 + rand() * 0.3);
-      g.moveTo(x + r * 2, h - ry * 0.7);
-      g.ellipse(x + r, h - ry * 0.7, r, ry, (rand() - 0.5) * 0.5, 0, Math.PI * 2);
-      x += r * (1.15 + rand() * 0.6);
+      g.moveTo(x, h);
+      g.lineTo(x + r * 0.15, top + r * (0.5 + rand() * 0.3));
+      g.lineTo(x + r * (0.5 + rand() * 0.3), top);
+      g.lineTo(x + r * (1.2 + rand() * 0.3), top + r * rand() * 0.25);
+      g.lineTo(x + r * 1.85, top + r * (0.6 + rand() * 0.3));
+      g.lineTo(x + r * 2, h);
+      g.closePath();
+      x += r * (1.1 + rand() * 0.6);
     }
-    g.rect(0, h - 8, w, 8);
   },
   grass(g, w, h, piece, rand) {
     for (let i = 0; i < 22; i++) {
@@ -156,42 +157,23 @@ function branch(g, w, h, rand) {
 
 const NEAR_PAD = 22;
 
+/** 앞 소품. 흐리지 않고 무대와 같은 크기의 도트로 자른다 (작가 확정 2026-12-26). 장면을 보는 쪽 가장자리만 빛을 받는다. */
 function nearTexture(piece, ink, key, flip, seed) {
-  const pad = NEAR_PAD;
-  const { w, h } = piece.box;
-  const blur = piece.kind === 'chain' ? 2.6 : 4;
-  const strokeW = piece.kind === 'chain' ? 5 : 0;
-  const place = (g) => {
-    g.translate(pad, pad);
-    if (flip) { g.translate(w, 0); g.scale(-1, 1); }
-  };
-  const shape = (g) => {
-    if (piece.kind === 'branch') branch(g, w, h, rng(seed));
-    else SHAPE[piece.kind](g, w, h, piece, rng(seed));
-  };
-  return bake(w + pad * 2, h + pad * 2, (g) => {
-    // a rim on the side that faces the scene (+x, mirrored pieces included), strongest at the height of the
-    // fighters and the lamps and fading toward the top and the floor, so it reads as caught light, not an outline
-    const rim = makeCanvas(g.canvas.width, g.canvas.height);
-    const rg = rim.getContext('2d');
-    rg.scale(RES, RES);
-    rg.save(); place(rg); rg.translate(3, -1.4);
-    softFill(rg, hex(mixWhite(key, 0.3), 0.82), blur * 0.7, shape, strokeW);
-    rg.restore();
-    rg.globalCompositeOperation = 'destination-in';
-    const fade = rg.createLinearGradient(0, 0, 0, h + pad * 2);
-    fade.addColorStop(0, 'rgba(0,0,0,0.25)');
-    fade.addColorStop(0.45, 'rgba(0,0,0,1)');
-    fade.addColorStop(0.75, 'rgba(0,0,0,0.7)');
-    fade.addColorStop(1, 'rgba(0,0,0,0.15)');
-    rg.fillStyle = fade;
-    rg.fillRect(0, 0, w + pad * 2, h + pad * 2);
-    g.drawImage(rim, 0, 0, w + pad * 2, h + pad * 2);
-    // then the dark body over it
-    g.save(); place(g);
-    softFill(g, hex(ink, 0.94), blur, shape, strokeW);
-    g.restore();
-  });
+  const pad = NEAR_PAD, { w, h } = piece.box, W = Math.ceil(w + pad * 2), H = Math.ceil(h + pad * 2);
+  const canvas = makeCanvas(W, H), g = canvas.getContext('2d');
+  g.translate(pad, pad);
+  if (flip) { g.translate(w, 0); g.scale(-1, 1); }
+  g.fillStyle = g.strokeStyle = '#fff';
+  g.beginPath();
+  if (piece.kind === 'branch') branch(g, w, h, rng(seed));
+  else SHAPE[piece.kind](g, w, h, piece, rng(seed));
+  if (piece.kind === 'chain') { g.lineWidth = 4; g.stroke(); } else g.fill();
+  const image = g.getImageData(0, 0, W, H);
+  pixelSilhouette(image.data, W, H, { ink, lit: mixWhite(key, .12), stone: ['column', 'pipe'].includes(piece.kind) ? w : 0, smooth: piece.kind === 'pipe', x0: pad, flip });
+  g.putImageData(image, 0, 0);
+  const texture = Texture.from(canvas);
+  texture.source.scaleMode = 'nearest';
+  return texture;
 }
 
 function shaftTexture(s, color) {
@@ -230,26 +212,6 @@ function radialTexture(r, color, stops) {
   });
 }
 
-/**
- * The backdrop out of focus: drawn down to a quarter and back up to half size (two smooth resamples read as a lens
- * blur, not as big pixels), then masked row by row so only the far painting above the horizon softens.
- */
-function defocusTexture(image, preset, W, H) {
-  const q = makeCanvas(Math.round(W / 4), Math.round(H / 4));
-  const qg = q.getContext('2d');
-  qg.imageSmoothingEnabled = true; qg.imageSmoothingQuality = 'high';
-  qg.drawImage(image, 0, 0, q.width, q.height);
-  return bake(W, H, (g) => {
-    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-    g.drawImage(q, 0, 0, W, H);
-    g.globalCompositeOperation = 'destination-in';
-    for (let y = 0; y < H; y += 2) {
-      g.fillStyle = `rgba(0,0,0,${defocusAt(preset, y + 1)})`;
-      g.fillRect(0, y, W, 2);
-    }
-  });
-}
-
 function hazeTexture(haze, color) {
   const top = haze.y - haze.up, h = haze.up + haze.down;
   const texture = bake(4, h, (g) => {
@@ -263,28 +225,18 @@ function hazeTexture(haze, color) {
 
 export class DepthLayers {
   /** The arena's depth layers, or null when it has no preset or they are switched off (`?depth=0`). */
-  static for(backdropKey, { W = 480, H = 270, enabled = true, reducedMotion = false, wide = 0, backdrop = null } = {}) {
+  static for(backdropKey, { W = 480, H = 270, enabled = true, reducedMotion = false, wide = 0 } = {}) {
     const preset = enabled ? depthPresetFor(backdropKey) : null;
-    return preset ? new DepthLayers(backdropKey, preset, { W, H, reducedMotion, wide, backdrop }) : null;
+    return preset ? new DepthLayers(backdropKey, preset, { W, H, reducedMotion, wide }) : null;
   }
 
-  constructor(key, preset, { W, H, reducedMotion, wide, backdrop }) {
+  constructor(key, preset, { W, H, reducedMotion, wide }) {
     this.key = key;
     this.preset = preset;
     this.W = W; this.H = H;
     this.reducedMotion = reducedMotion;
     this.textures = [];
     const keep = (t) => { this.textures.push(t); return t; };
-
-    // the far painting out of focus, right over the sharp one (the fighters' floor stays sharp)
-    this.defocus = null;
-    if (backdrop) {
-      try {
-        this.defocus = new Sprite(keep(defocusTexture(backdrop, preset, W, H)));
-        this.defocus.scale.set(1 / RES);
-        this.defocus.eventMode = 'none';
-      } catch { this.defocus = null; } // a backdrop the canvas cannot read keeps its sharp painting
-    }
 
     // behind the fighters, on the far band: shafts from the sky light, then blooms on the fires
     this.shafts = band();
@@ -321,11 +273,10 @@ export class DepthLayers {
       const flip = piece.edge === 'right' || (piece.edge !== 'left' && piece.at > 0.5);
       const texture = keep(nearTexture({ ...piece, box }, ink, preset.key, flip, key.length * 131 + i * 17));
       const sp = new Sprite(texture);
-      sp.scale.set(1 / RES);
       this.near.addChild(sp);
       return { piece, sp };
     });
-    this.moteTex = keep(radialTexture(16, 0xffffff, BOKEH));
+    this.moteTex = Texture.WHITE;
     this.layout({ x: 0, y: 0, w: W, h: H });
   }
 
@@ -341,7 +292,7 @@ export class DepthLayers {
     this.motes = motesFor(this.key, screen).map((m) => {
       const sp = new Sprite(this.moteTex);
       sp.anchor.set(0.5);
-      sp.scale.set(m.r / 16 / RES);
+      sp.width = sp.height = Math.max(1, Math.round(m.r / 5)); // 초점 나간 동그라미 대신 도트 티끌
       sp.tint = motes.color;
       sp.blendMode = 'add';
       this.near.addChild(sp);
@@ -372,7 +323,7 @@ export class DepthLayers {
     for (const { sp } of this.pieces) {
       if (sp.destroyed) continue;
       const b = sp.getBounds();
-      // the baked canvas has a soft margin: test the drawn shape, not its padding
+      // the canvas has a margin: test the drawn shape, not its padding
       const inset = { x: b.x + b.width * 0.12, y: b.y + b.height * 0.12, width: b.width * 0.76, height: b.height * 0.76 };
       sp.alpha = veilAlpha(sp.alpha, bodies.some((body) => overlaps(inset, body)), dt, { veil: 0.22 });
     }
@@ -381,7 +332,6 @@ export class DepthLayers {
   destroy() {
     for (const c of [this.shafts, this.blooms, this.near]) if (!c.destroyed) c.destroy({ children: true });
     if (!this.haze.destroyed) this.haze.destroy();
-    if (this.defocus && !this.defocus.destroyed) this.defocus.destroy();
     for (const t of this.textures) t.destroy(true);
     this.textures = [];
   }

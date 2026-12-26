@@ -2,12 +2,15 @@
 import React, { createContext, useEffect, useRef, useState } from 'react';
 import { WINDOW } from '../engine/timing.js';
 import { readCombatSettings, rememberCombatSetting } from './combat-settings.js';
+import { drawRings } from './pixel-ring.js';
 import './timing.css';
 
 /** 지금 전투가 손으로 패링하는 전투인가. 아니면 확률을 보여 준다. */
 export const TouchContext = createContext(false);
 
 const SHOW = .6; // 닿기 몇 초 전부터 고리가 보이나
+const DOT = 2, SIDE = 89; // 도트 하나는 화면 두 칸, 그림판은 가장 큰 고리가 들어가는 홀수
+const GOAL = 22; // 맞춰야 할 고리의 반지름
 const LEARNED = 5; // 이만큼 맞추면 안내를 거둔다
 const WORD = { hit: '패링!', early: '빨랐다', late: '늦었다', guard: '막음', open: '못 막음 · 카드 없는 곳' };
 
@@ -48,14 +51,21 @@ export function TimingRings({ stage, targets, passed, beat, onTap }) {
       el.style.transform = `translate(${p.x}px, ${p.y}px)`;
       el.style.setProperty('--ring', 1 + left / SHOW * 2.4);
       el.style.setProperty('--wide', 1 + WINDOW / SHOW * 2.4);
-      el.dataset.open = !shot.open && left <= WINDOW;
+      const now = !shot.open && left <= WINDOW, bare = '#ff5a4a';
+      el.dataset.open = now;
       el.dataset.bare = shot.open;
+      const near = GOAL * (1 + left / SHOW * 2.4) / DOT, ctx = el.firstChild.getContext?.('2d');
+      if (ctx) drawRings(ctx, SIDE, [
+        !shot.open && { r: GOAL * (1 + WINDOW / SHOW * 2.4) / DOT, color: '#c9a659', t: 1, dash: 3 },
+        { r: GOAL / DOT, color: shot.open ? bare : '#fff4c8' },
+        { r: near, color: shot.open ? bare : now ? '#ffd23f' : '#7fd8e8' },
+      ].filter(Boolean));
     };
     draw();
     return () => { cancelAnimationFrame(frame); window.removeEventListener('pointerdown', tap); window.removeEventListener('keydown', tap); };
   }, [stage]);
   return <>
-    <div ref={layer} className="timing-ring" aria-hidden="true"><i className="timing-goal" /><i className="timing-wide" /><i className="timing-close" /></div>
+    <div ref={layer} className="timing-ring" aria-hidden="true"><canvas width={SIDE} height={SIDE} /></div>
     {touches < LEARNED && <p className="timing-hint">고리가 겹칠 때 화면을 탭하면 패링 · 안 눌러도 막기는 한다</p>}
     {word && <b key={word.id} className={`timing-word is-${word.word}`} style={{ left: word.x, top: word.y }} role="status">{WORD[word.word]}</b>}
   </>;

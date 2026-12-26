@@ -254,7 +254,7 @@ export class Actor {
       this.rim = new Sprite();
       this.rim.anchor.copyFrom(this.sprite.anchor);
       this.rim.tint = art.rim;
-      this.rim.alpha = 0.30;
+      this.rim.alpha = 0.2;
       this.rim.position.set(-1, -1);
       this.view.addChild(this.rim);
     }
@@ -770,8 +770,8 @@ export class MeleeStage {
     // depth layers (option C, 가안): shafts from the sky light under the glows, smooth blooms over the painted fires,
     // horizon haze on the atmosphere band and an out-of-focus near plane over the fighters (`?depth=0` turns them off)
     this.depth = DepthLayers.for(backdropKey, { W, H, enabled: this.depthOn && !this.sunset, reducedMotion: this.reducedMotion,
-      wide: this.openStage ? SIDE : 0, backdrop: bgTex.source?.resource });
-    this.parallax.far.addChild(...[this.bg, this.depth?.defocus, this.parallax.farProps, this.ambient.scenery, ...(this.valueMass?.sprites ?? []), this.depth?.shafts,
+      wide: this.openStage ? SIDE : 0 });
+    this.parallax.far.addChild(...[this.bg, this.parallax.farProps, this.ambient.scenery, ...(this.valueMass?.sprites ?? []), this.depth?.shafts,
       this.bgFlash, this.ambient.glow, this.depth?.blooms, this.fogBack, this.ambient.streaks].filter(Boolean));
     if (this.depth) this.parallax.atmos.addChildAt(this.depth.haze, 0);
     this.valueMass?.tintBands(this.parallax);

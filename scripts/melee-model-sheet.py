@@ -108,9 +108,9 @@ def cards():
     book = json.loads(path.read_text())
     for name, n, box, focus in (
             ('hero-heroFocus', 18109, (330, 300, 1130, 900), None), ('hero-heroLunge', 18108, (300, 40, 1420, 880), None),
-            ('hero-ironSet', 18112, (1290, 270, 1550, 465), None), ('hero-oathEdge', 18112, (170, 250, 530, 520), None),
+            ('hero-ironSet', 18106, (560, 420, 1220, 915), None), ('hero-oathEdge', 18116, (280, 90, 1340, 885), None),
             ('liv-livCoil', 18111, (180, 350, 1580, 1400), None), ('liv-hookReap', 18110, (560, 240, 1440, 900), None),
-            ('liv-livBleed', 18113, (640, 945, 900, 1140), None)):
+            ('liv-livBleed', 18123, (520, 270, 1480, 990), None)):
         im = read(n).crop(box).resize((128, 96), Image.BOX)
         a = np.maximum(np.asarray(im), 4)
         q = Image.fromarray(a.astype(np.uint8)).quantize(60, Image.MEDIANCUT, dither=Image.NONE).convert('RGB')
