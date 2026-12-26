@@ -182,7 +182,7 @@ describe('축 · per-fighter axis', () => {
     for (const { id } of FIGHTERS) {
       expect(AXES[id]?.name).toBeTruthy();
       const own = depthCardsFor(id).map((kind) => CARD_DEFS[kind]);
-      expect(own).toHaveLength(['hero', 'liv'].includes(id) ? 8 : 6);
+      expect(own).toHaveLength(['hero', 'liv'].includes(id) ? (id === 'hero' ? 10 : 9) : 6);
       expect(own.some((def) => def.stack || def.stackOnParry || def.stackOnGuard || def.stackOnHit || def.stackOnLink)).toBe(true);
       expect(own.some((def) => def.spend)).toBe(true);
       expect(own.some((def) => def.strike)).toBe(true);
@@ -360,8 +360,8 @@ describe('depth rewards', () => {
     expect(found).toEqual(new Set(guardKinds));
   });
 
-  it('starts new runs on draft 6 and offers three distinct legal cards, 고급 or better at elites and bosses', () => {
-    expect(DRAFT_VERSION).toBe(6);
+  it('starts new runs on draft 7 and offers three distinct legal cards, 고급 or better at elites and bosses', () => {
+    expect(DRAFT_VERSION).toBe(7);
     for (const { id } of FIGHTERS) {
       for (const doctrine of doctrinesFor(id)) {
         for (const seed of [3, 9]) {
@@ -524,5 +524,60 @@ describe('저장 · 연출 · 봇', () => {
       return score > top.score ? { score, entry } : top;
     }, { score: -Infinity });
     expect(best.entry.a.depth?.strikeCards.map(({ kind }) => kind)).toEqual(['quickCut']);
+  });
+});
+
+describe('받은 영상의 장면으로 만든 카드', () => {
+  it('달빛 관통은 멀수록 세고 거리를 바꾸지 않는다', () => {
+    const dealt = distance => {
+      const state = fight(['heroMoon', 'assist', 'assist'], { fighter: 'hero', distance, targets: [shot(4)] });
+      const { state: next, events } = commitTurn(state, plan(state, ['heroMoon']));
+      expect(events.some(e => e.type === 'move')).toBe(false);
+      return events.find(e => e.type === 'strike').enemyDamage;
+    };
+    expect([dealt('far'), dealt('mid'), dealt('close')]).toEqual([14, 10, 6]);
+  });
+
+  it('맹세의 자물쇠는 검흔을 모두 써서 첫 피격만 줄인다', () => {
+    const hurt = stacks => {
+      const state = fight(['heroLock', 'assist', 'assist'], { fighter: 'hero', distance: 'close', targets: [shot(4), shot(0)] });
+      state.pilot.stacks = stacks;
+      const { state: next, events } = commitTurn(state, plan(state, ['heroLock']));
+      expect(next.pilot.stacks).toBe(0);
+      return events.filter(e => e.type === 'shot').map(e => e.playerDamage);
+    };
+    const [none, two] = [hurt(0), hurt(2)];
+    expect(none[1]).toBe(two[1]);
+    expect(none[1] - none[0]).toBe(3);
+    expect(two[1] - two[0]).toBe(9);
+  });
+
+  it('꽃비는 가시를 다음 턴 기력으로 바꾸고 셋까지만 준다', () => {
+    const next = stacks => {
+      const state = fight(['livPetal', 'assist', 'assist'], { fighter: 'liv', targets: [shot(4)] });
+      state.pilot.stacks = stacks;
+      const out = commitTurn(state, plan(state, ['livPetal'])).state;
+      expect(out.pilot.stacks).toBe(0);
+      return out.energy - TUNING.energy;
+    };
+    expect([next(0), next(2), next(5)]).toEqual([0, 2, 3]);
+  });
+
+  it('축을 쓰는 다른 카드와 한 턴에 함께 내지 못한다', () => {
+    for (const [fighter, mine, other] of [['hero', 'heroLock', 'heroRelease'], ['liv', 'livPetal', 'livReap']]) {
+      const state = fight([mine, other, 'assist'], { fighter, targets: [shot(4)] });
+      state.pilot.stacks = 2;
+      expect(analysePlan(state, plan(state, [mine])).valid).toBe(true);
+      expect(analysePlan(state, plan(state, [mine, other])).valid).toBe(false);
+    }
+  });
+
+  it('예전 원정의 보상에는 나오지 않는다', () => {
+    for (const [fighter, kinds] of [['hero', ['heroMoon', 'heroLock']], ['liv', ['livPetal']]]) {
+      for (const kind of kinds) {
+        expect(depthPool(fighter, 6).own).not.toContain(kind);
+        expect(depthPool(fighter, 7).own).toContain(kind);
+      }
+    }
   });
 });

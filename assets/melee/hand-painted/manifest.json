@@ -708,6 +708,39 @@
       "caption": "리브 / 끊긴 걸쇠 / CARD",
       "palette": 23,
       "look": 39
+    },
+    "heroMoon": {
+      "owner": "hero",
+      "file": "hero-heroMoon.png",
+      "focus": [
+        63,
+        45
+      ],
+      "caption": "검은 검사 / 달빛 관통 / CARD",
+      "palette": 60,
+      "look": 40
+    },
+    "heroLock": {
+      "owner": "hero",
+      "file": "hero-heroLock.png",
+      "focus": [
+        64,
+        44
+      ],
+      "caption": "검은 검사 / 맹세의 자물쇠 / CARD",
+      "palette": 60,
+      "look": 40
+    },
+    "livPetal": {
+      "owner": "liv",
+      "file": "liv-livPetal.png",
+      "focus": [
+        64,
+        44
+      ],
+      "caption": "리브 / 꽃비 / CARD",
+      "palette": 60,
+      "look": 40
     }
   }
 }

@@ -47,7 +47,9 @@ for (const id of ['hero', 'liv']) {
         const x = root.x + at(travel.land - .001).dx + (m.edges[0][0] - 80) * root.k;
         expect(x, move).toBeLessThan(218);
       }
-      expect(root.x + at(travel.land).dx + (mark.edges[0][0] - 80) * root.k).toBeCloseTo(target.x - 2);
+      // 달빛 관통은 반걸음만 딛고, 나머지 거리는 빛이 간다
+      if (move === 'heroMoon') expect(at(travel.land).dx).toBeLessThanOrEqual(14);
+      else expect(root.x + at(travel.land).dx + (mark.edges[0][0] - 80) * root.k).toBeCloseTo(target.x - 2);
       expect(at(travel.end)).toBeNull();
       const shape = pixels(id, travel);
       shapes.add(shape);
@@ -56,7 +58,7 @@ for (const id of ['hero', 'liv']) {
       expect(pixels(id, { ...travel, count: 3 })).not.toBe(shape);
       expect(pixels(id, travel, .5)).toBe(0);
     }
-    expect([cels.size, steps.size, shapes.size]).toEqual([7, 7, 7]);
+    expect([cels.size, steps.size, shapes.size]).toEqual([moves.length, moves.length, moves.length]);
     expect(pixels(id, { move: 'woundCut', wounds: 2 })).not.toBe(pixels(id, { move: 'woundCut', wounds: 0 }));
   });
 

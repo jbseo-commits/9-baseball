@@ -9,7 +9,8 @@ import { GENERIC_DEPTH, RARITIES, buildsAxis, cardRarity, depthCardsFor } from '
 // Draft 5 adds a starter strike and two defensive options. Older offers replay
 // against their original pools, even after opening a saved reward on a newer build.
 // Draft 6 adds the 화려한 막기 cards (since: 6) to the two fighters' own pools.
-export const DRAFT_VERSION = 6;
+// Draft 7 adds the cards made from the author's own scenes (since: 7).
+export const DRAFT_VERSION = 7;
 export const usesCardDraft = ({ draft }) => draft >= 1 && draft <= DRAFT_VERSION;
 export const usesDeckConcept = ({ draft }) => draft >= 2 && draft <= DRAFT_VERSION;
 export const usesFieldPreparation = ({ draft }) => draft >= 3 && draft <= DRAFT_VERSION;

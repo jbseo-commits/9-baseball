@@ -4,6 +4,7 @@ import { glowTexture } from './ambient-light.js';
 // Draw all the long strokes in the combat plane. They remain attached to the
 // actors through zoom, shake, letterboxing, and a change of orientation.
 const scarlet = { shadow: 0x150519, deep: 0x7b092f, fire: 0xff2048, edge: 0xff704a, hot: 0xffedb6 };
+const violet = { shadow: 0x0c0a22, deep: 0x33246e, fire: 0x7c5cff, edge: 0xb9a4ff, hot: 0xf6f0ff }; // 달빛 관통만 쓰는 색 (작가 확정 2026-12-26)
 const tide = { shadow: 0x031222, deep: 0x005c66, fire: 0x00ebbc, edge: 0x74ffc8, hot: 0xf2ffcd };
 const amber = { shadow: 0x160c03, deep: 0x7a4310, fire: 0xffa821, edge: 0xffd76a, hot: 0xfff6cf }; // 리브의 공격
 const unit = x => Math.min(1, Math.max(0, x));
@@ -183,7 +184,7 @@ export class BattleLight {
     }
     const { age, kind, strength, shade, gather, drive, light, fade } = frame;
     const { hook, sky, near } = this;
-    const pal = hook && kind !== 'support' ? amber : this.pal;
+    const pal = hook && kind !== 'support' ? amber : stage.cutPass?.move === 'heroMoon' && kind !== 'support' ? violet : this.pal;
     this.dark.tint = pal.shadow;
     const h = stage.hero, support = kind === 'support';
     const floor = support ? h.y : stage.archer.y;

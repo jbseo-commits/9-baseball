@@ -10,6 +10,7 @@ const ink = {
   guard: [0x328cff, 0xb5efff],
   parry: [0xff922c, 0xfff3a5],
   hero: [0xfe143e, 0xffbc71],
+  moon: [0x7c5cff, 0xe4dbff], // 달빛 관통
   liv: [0xffa821, 0xfff0bd], // 되돌리고 베는 빛. 막기는 위의 guard 색이다
 };
 
@@ -177,7 +178,7 @@ export class FieldLight {
     this.beat.age += dt * stage.speed;
     if (u >= 1) { this.beat = null; return; }
     const outgoing = kind === 'return';
-    const [color, edge] = ink[outgoing ? stage.heroArt.id : kind];
+    const [color, edge] = ink[!outgoing ? kind : stage.cutPass?.move === 'heroMoon' ? 'moon' : stage.heroArt.id];
     const floor = outgoing || kind === 'draw' ? a.y : h.y;
     const weight = power * (1 - u) ** 1.55 * (stage.phrase ? .69 : 1);
     this.shade.alpha += .51 * weight;

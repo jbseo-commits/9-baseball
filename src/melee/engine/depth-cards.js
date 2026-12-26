@@ -13,6 +13,7 @@
 //   stackOnCover N            a guard card: +N for each shot caught inside its own cells.
 //   tally {need, energy, stack}  막아 낸 수: paid once when the turn caught at least `need` shots (guard or parry).
 //   flourish                  the turn's 화려한 막기 is drawn in full (presentation only).
+//   sole                      its spend is the choice: no other spender may share the turn.
 //   spend {…}                 spent all at once by payoffs: strike / counter / shield per point, draw / energy capped.
 
 import { touchText } from './touch-text.js';
@@ -41,6 +42,8 @@ const STRIKE = (far, mid, close) => Object.freeze({ far, mid, close });
 const card = (name, rarity, cost, text, effect = {}) => ({ name, rarity, role: 'mod', cost, text, depth: true, ...effect });
 // 화려한 막기 카드 (가안 2026-12-23): 막기 성공이 축이 되는 가드와, 여러 발을 막아 낸 턴의 보상. 보상 버전 6부터 나온다.
 const FLOURISH = { flourish: true, since: 6 };
+// 받은 영상의 장면으로 만든 카드 (작가 확정 2026-12-26). 보상 버전 7부터 나온다. sole: 축을 쓰는 다른 카드와 함께 낼 수 없다
+const SCENE = { since: 7 };
 
 export const DEPTH_CARDS = Object.freeze({
   // 공용 12장: 어떤 전사의 덱에도 들어간다.
@@ -76,6 +79,9 @@ export const DEPTH_CARDS = Object.freeze({
     { ...FLOURISH, role: 'cover', shape: 'row', stackOnCover: 1 }), owner: 'hero' },
   heroSheathe: { ...card('칼 돌려 거두기', 'uncommon', 0, '이번 턴 두 발 이상 막으면 검흔 +1 · 다음 턴 기력 +2',
     { ...FLOURISH, tally: { need: 2, stack: 1, energy: 2 } }), owner: 'hero' },
+  heroMoon: { ...card('달빛 관통', 'uncommon', 2, '제자리에서 꿰뚫는 베기 · 원 14 / 중 10 / 밀착 6', { ...SCENE, strike: STRIKE(14, 10, 6) }), owner: 'hero' },
+  heroLock: { ...card('맹세의 자물쇠', 'uncommon', 1, '이번 턴 첫 피격 피해 −3 · 검흔을 모두 써서 1마다 −3 더 · 검흔을 쓰는 카드는 한 턴에 하나',
+    { ...SCENE, shield: 3, spend: { shield: 3 }, sole: true }), owner: 'hero' },
 
   // 카르나 · 화력: 받아낸 충격을 강반격에 싣는다.
   karnaStoke: { ...card('풀무질', 'common', 0, '이번 턴 패링 반격 +2 · 패링할 때마다 화력 +2', { counterBonus: 2, stackOnParry: 2 }), owner: 'karna' },
@@ -123,6 +129,8 @@ export const DEPTH_CARDS = Object.freeze({
     { ...FLOURISH, role: 'cover', shape: 'cross', stackOnCover: 1 }), owner: 'liv' },
   livFurl: { ...card('낫 돌려 거두기', 'uncommon', 0, '이번 턴 두 발 이상 막으면 가시 +2 · 다음 턴 기력 +1',
     { ...FLOURISH, tally: { need: 2, stack: 2, energy: 1 } }), owner: 'liv' },
+  livPetal: { ...card('꽃비', 'uncommon', 0, '가시를 모두 써서 1마다 다음 턴 기력 +1 (최대 3) · 가시를 쓰는 카드는 한 턴에 하나',
+    { ...SCENE, spend: { energy: 1 }, sole: true }), owner: 'liv' },
 });
 
 const GAIN_FIELDS = ['stack', 'stackOnParry', 'stackOnGuard', 'stackOnHit', 'stackOnLink', 'stackOnCover', 'tally'];
