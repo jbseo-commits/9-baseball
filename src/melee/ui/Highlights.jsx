@@ -35,13 +35,18 @@ export function useHighlights({ fighter, enabled }) {
     } catch { /* Media failures must never block a turn. */ }
 
     let ended = false;
-    return () => {
+    // truth: 손으로 패링한 턴의 실제 결과. 모두 맞춘 턴으로 준비해 두고, 끝난 뒤 실제 결과로 다시 매긴다
+    return (truth) => {
       if (ended || round !== session.current) return;
       ended = true;
       if (capture) {
-        capture.finish();
+        if (truth) moment = highlightMoment(truth);
+        capture.finish(!!truth && !(moment?.rank > round.rank), truth && moment);
         round.active = null;
-        round.best = Promise.all([round.best, capture.done]).then(([old, candidate]) => {
+        const real = truth && moment;
+        round.best = Promise.all([round.best, capture.done]).then(([old, shot]) => {
+          // 녹화가 먼저 끝났더라도 이름과 등급은 실제 결과를 따른다
+          const candidate = shot && truth ? real && { ...shot, ...real } : shot;
           if (!candidate || old?.rank >= candidate.rank) return old;
           round.rank = candidate.rank;
           return candidate;
@@ -49,11 +54,11 @@ export function useHighlights({ fighter, enabled }) {
       }
       // An earned set piece can be viewed in the next planning pause. For
       // ordinary exchanges wait for the result. Never replace a better turn.
-      const endedFight = ['won', 'lost'].includes(exchange.state.phase);
-      if (!round.best || !(endedFight || (capture && moment.keepsake))) return;
+      const endedFight = ['won', 'lost'].includes((truth?.state ?? exchange.state).phase);
+      if (!round.best || !(endedFight || (capture && moment?.keepsake))) return;
       const time = Date.now();
       round.best.then(async best => {
-        if (!best || (!endedFight && best.turn !== moment.turn)) return;
+        if (!best || (!endedFight && best.turn !== moment?.turn)) return;
         const clip = { ...best, time, ego:!!exchange.order };
         recordAlpha(clip.ego, clip.movie ? 'movie' : 'still', fighter);
         if (session.current === round) setHighlight(clip);

@@ -31,7 +31,7 @@ export default function ExchangeReview({ length: initialLength, fighter, initial
   const useTrainedDeck = nine && trainedDeck;
   const lengths = fighter === 'hero' ? [...EXCHANGE_LENGTHS, NINE_ZONE_REVIEW_LENGTH] : EXCHANGE_LENGTHS;
   if (fight && assets) {
-    return <App encounterAssets={{ ...assets, encounter: buildExchangeReview(assets.encounter, length, riposte ?? undefined) }}
+    return <App touchParry={false} encounterAssets={{ ...assets, encounter: buildExchangeReview(assets.encounter, length, riposte ?? undefined) }}
       fighter={fighter} startDistance={riposte ? 'close' : distance} seedInput={18}
       expeditionDeck={riposte ? RIPOSTE_REVIEW_DECK : useTrainedDeck ? NINE_ZONE_REVIEW_DECK : EXCHANGE_REVIEW_DECK}
       prepareBattle={useTrainedDeck ? prepareNineZoneReview : undefined}

@@ -4,10 +4,10 @@ const CLOSE = { crossRiposte: '엇칼 반격', ironPoint: '철야 찌르기', em
 export const FOLLOWUP_ADVANCE = { shieldRush: 'shield-rush', scarfBreak: 'scarf-break' };
 export const FOLLOWUP_OPENINGS = {
   shieldHold: { shape: 'row', discount: 1, text: '첫 가로 가드 기력 −1' },
-  shadowStep: { connect: 0.15, text: 'CONNECT 패링 +15%p' },
+  shadowStep: { connect: 0.15, text: 'CONNECT를 맞추면 반격 +3' },
   scarfBreak: { shape: 'point', discount: 1, text: '첫 한 부위 가드 기력 −1' },
   haftBrace: { shape: 'cross', discount: 1, text: '첫 십자 가드 기력 −1' },
-  hookBind: { shape: 'cross', parry: 0.20, text: '첫 십자 가드 패링 +20%p' },
+  hookBind: { shape: 'cross', parry: 0.20, text: '첫 십자 가드를 맞추면 반격 +4' },
 };
 
 export function followupOption(state, kind) {

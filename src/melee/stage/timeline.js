@@ -227,7 +227,9 @@ function groupedBrace(cue, t, zone, beat, next) {
   if (accent) cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.rhythm === 'close' });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, sprint = false, grandWin = false, cinema = false, drawnCuts = [], filmTechniques = [], slip = false, guardFilms, finisherFilm, spin, empower, leapThrust = false } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, sprint = false, grandWin = false, cinema = false, drawnCuts = [], filmTechniques = [], slip = false, guardFilms, finisherFilm, spin, empower, leapThrust = false, lead = 0 } = {}) {
+  // 손으로 맞춘 패링은 모두 화려하게, 안 누르고 막은 것은 담백하게 그린다. 규칙이 보는 정밀(precise)은 event에 그대로 남는다
+  events = events.map(e => e.showy == null ? e : { ...e, precise: e.showy, exact: e.precise });
   const cues = [];
   const freezes = [];
   const slows = [];
@@ -371,7 +373,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
         if (!reducedMotion && cutChain) cue(hit - 0.16, 'afterimage', { actor: 'hero', count: 4, shade: true });
       }
       if (e.kind === 'hit') cue(hit, 'pose', { actor: 'hero', pose: contactPose(impactKind, e.zone), ...(!reducedMotion && impactKind === 'hit' && bracedHit(e) && { brace: true }) });
-      cue(hit, 'contact', { shot: e.index, zone: e.zone, kind: e.kind, red: e.red, precise: e.precise, finisher: e.finisher, deflect: sideDeflect(e, distance),
+      cue(hit, 'contact', { shot: e.index, zone: e.zone, kind: e.kind, red: e.red, precise: e.precise, ...(e.exact != null && { exact: e.exact }), finisher: e.finisher, deflect: sideDeflect(e, distance),
         playerDamage: e.playerDamage ?? 0, pierceGuard: !!e.pierceGuard,
         ...(e.playerDamage > 0 && e.playerHp === 0 && { lethal: true }),
         ...(e.ground && { ground: true }),
@@ -820,6 +822,15 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
   if (leapThrust && !reducedMotion && defenseFlow && distance === 'close' && !events.some(e => e.type === 'followup')) {
     t += climax({ cues, freezes, slows }, { shots: events.filter(e => e.type === 'shot').length, tone: cutChain === 'liv' ? 'gold' : true });
   }
+  if (lead) { // 타이밍 패링: 첫 화살이 오기 전에 자세를 읽을 틈을 준다
+    for (const c of cues) c.t = round(c.t + lead);
+    for (const f of [...freezes, ...slows]) f.t = round(f.t + lead);
+    t += lead;
+    for (const type of ['phase', 'camera']) { const first = cues.find(c => c.type === type); if (first) first.t = 0; }
+    slows.push({ t: 0, d: lead, k: 1 });
+    // 막은 줄 모르고 지나간다는 반응(2026-12-26)에 막는 자세를 0.5초쯤 붙들어 둔다
+    for (const c of cues) if (c.type === 'contact' && c.kind === 'guard') slows.push({ t: c.t, d: .3, k: .6 });
+  }
   // 준비 카드를 낸 턴의 시작: 빛기둥 속에서 무기를 든다 (작가 확정 2026-12-25). 나머지는 통째로 그만큼 뒤로 간다
   if (empower && !reducedMotion) {
     const { span, quick } = empower; // 처음 한 번은 전부, 다음부터 짧게
@@ -1067,7 +1078,7 @@ function volleyBeats(cue, freeze, shake, slows, start, shots, distance, finisher
     else if (catches(shot) || shot.pierceGuard) stageWard(cue, previousWard, zone, Math.max(launch, releaseWardAt), lastContact, beat, exchangeMoves);
     previousWard = catches(shot) ? zone : null;
     if (!move) cue(lastContact, 'pose', { actor: 'hero', pose: take?.[0] ?? contactPose(impactKind, zone), ...(!reducedMotion && !take && impactKind === 'hit' && bracedHit(shot) && { brace: true }) });
-    cue(lastContact, 'contact', { shot: shot.index, zone, kind: shot.kind, red: shot.red, precise: shot.precise, finisher: shot.finisher, deflect: sideDeflect(shot, distance),
+    cue(lastContact, 'contact', { shot: shot.index, zone, kind: shot.kind, red: shot.red, precise: shot.precise, ...(shot.exact != null && { exact: shot.exact }), finisher: shot.finisher, deflect: sideDeflect(shot, distance),
       playerDamage: shot.playerDamage ?? 0, pierceGuard: !!shot.pierceGuard,
       ...(shot.playerDamage > 0 && shot.playerHp === 0 && { lethal: true }),
       ...(shot.ground && { ground: true }),

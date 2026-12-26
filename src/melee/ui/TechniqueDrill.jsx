@@ -35,7 +35,7 @@ function SingleTechnique({ kind, lane }) {
   if (fighting) {
     const deck = ['precise', lesson.card, lesson.card, `${kind}+`, ...(tech ? [tech.support] : [])];
     const run = { techniqueIndex: 3, ...(tech ? { tech, openingCards: ['precise', lesson.card, lesson.card] } : {}) };
-    return <App encounterAssets={assets} fighter={card.owner} startDistance={lesson.distance} seedInput={18}
+    return <App touchParry={false} encounterAssets={assets} fighter={card.owner} startDistance={lesson.distance} seedInput={18}
       expeditionDeck={deck} runMods={run} onExit={() => setFighting(false)} exitLabel="훈련 설명" />;
   }
   return <main className="melee-campaign campaign-expedition deck-drill" style={{ '--arena': `url(${backdrops[arena]})` }}>
@@ -76,7 +76,7 @@ function AshComparison() {
 
   if (fighting) {
     const back = () => setFighting(false);
-    return <App {...ashDrillLoadout(tech)} encounterAssets={assets} prepareBattle={prepareAshDrill}
+    return <App touchParry={false} {...ashDrillLoadout(tech)} encounterAssets={assets} prepareBattle={prepareAshDrill}
       retry={false} onExit={back} onRoute={back} exitLabel="완성기 비교" resultRouteLabel="완성기 비교" />;
   }
   return <main className="melee-campaign ash-comparison">
