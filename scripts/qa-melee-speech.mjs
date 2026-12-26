@@ -98,7 +98,7 @@ async function refusal(fast) {
     const order = page.getByRole('button',{name:'몸부터 지켜',exact:true});
     await order.waitFor();
     const speed = page.locator('button[title="전투 속도 전환"]').first();
-    if (!fast) await speed.evaluate(el => el.click());
+    if (fast) await speed.evaluate(el => el.click()); // 에고도 ×1로 시작한다
     assert.equal(await speed.getAttribute('aria-pressed'),String(fast));
     await page.evaluate(() => {
       const watcher = new MutationObserver(() => {

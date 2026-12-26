@@ -323,6 +323,6 @@ dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: 
 .order-lesson .lesson-order { flex-direction: column; gap: 2px; }
 .order-lesson .lesson-order .order-pose { width: 100%; height: clamp(46px, 8.6dvh, 74px); background-position: calc(50% + 14px) 0; mask-image: linear-gradient(#000 78%, transparent); }
 .order-lesson .lesson-order .order-pose[data-order=free] { width: 74px; background-position: 50% 6%; mask-image: radial-gradient(#000 52%, transparent 72%); }
-/* 낮은 가로 화면의 대화창은 말할 자리도 빠듯하다. 자세는 전투 단추에서 본다 */
-@media (max-height: 540px) { .order-lesson .lesson-order .order-pose { display: none; } }
+/* 낮은 화면의 대화창은 말할 자리도 빠듯하고, 뒤의 종까지 가린다. 자세는 전투 단추에서 본다 */
+@media (max-height: 600px) { .order-lesson .lesson-order .order-pose { display: none; } }
 .order-lesson .lesson-order .order-pose[data-fighter=liv][data-order=hold] { background-position-y: -21px; }
