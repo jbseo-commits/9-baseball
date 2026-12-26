@@ -96,6 +96,6 @@ export default function EgoOrders({ onRules, plea, opening, waiting, fighter, en
       </button>)}
     </div>}
     {onRules && !waiting && !round && <button type="button" className="ego-rules" onClick={onRules} disabled={playing}>지시 설명</button>}
-    <span className="ego-duration">{next ?? (united ? (round ? '이번 한 턴 동안' : '전투가 끝날 때까지') : '바꿀 때까지 유지')}</span>
+    <span className="ego-duration">{next ? <>다음<span className="turn-word"> 턴</span>{next.slice(4)}</> : (united ? (round ? '이번 한 턴 동안' : '전투가 끝날 때까지') : '바꿀 때까지 유지')}</span>
   </aside>;
 }

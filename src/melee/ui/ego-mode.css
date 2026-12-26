@@ -439,11 +439,19 @@
   .ego-bar .order-pose { position: absolute; inset: 0; background-position: -10px 0; mask-image: linear-gradient(90deg, #000 30%, transparent 72%); }
   .ego-bar .order-pose[data-order=free] { right: 42%; background-position: 50% 14%; mask-image: linear-gradient(90deg, #000 55%, transparent); }
 }
-/* 단추가 좁은 가로 화면: 그림을 왼쪽으로 더 물려 글과 겹치지 않게 한다 */
+/* 단추가 좁은 가로 화면: 그림은 말 왼쪽 칸에만 두고, 설명은 그 아래 줄을 혼자 쓴다. 글이 그림 위에 얹히지 않는다 */
+@media (orientation: landscape) and (max-width: 960px) {
+  .ego-bar .ego-orders button { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) auto; align-items: center; padding: 0 6px 4px 0; column-gap: 3px; }
+  .ego-bar .order-pose, .ego-bar .order-pose[data-order=free] { position: static; align-self: stretch; mask-image: linear-gradient(90deg, #000 78%, transparent); }
+  .ego-bar .order-pose { background-position: -28px -6px; }
+  .ego-bar .ego-orders small { grid-column: 1 / -1; line-height: 1.2; }
+}
 @media (orientation: landscape) and (max-width: 780px) {
-  .ego-bar .order-pose { background-position: -26px -2px; mask-image: linear-gradient(90deg, #000 18%, transparent 56%); }
-  .ego-bar .order-pose[data-order=free] { right: 58%; mask-image: linear-gradient(90deg, #000 40%, transparent); }
+  .ego-duration .turn-word { display: none; }
+  .ego-bar .order-pose[data-order=hold][data-fighter=hero] { background-position-x: -39px; }
+  .ego-bar .order-pose[data-order=press] { background-position: -43px -10px; }
 }
 /* 리브의 막기는 자루를 가로로 든 자세라 무기가 허리에 있다. 그만큼 위로 올린다 */
 @media (orientation: portrait) { .ego-bar .order-pose[data-fighter=liv][data-order=hold] { background-position-y: -21px; } }
 @media (orientation: landscape) { .ego-bar .order-pose[data-fighter=liv][data-order=hold] { background-position-y: -20px; } }
+@media (orientation: landscape) and (max-width: 960px) { .ego-bar .order-pose[data-fighter=liv][data-order=hold] { max-width: 40px; } }
