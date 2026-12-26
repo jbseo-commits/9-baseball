@@ -460,9 +460,9 @@
   .melee-root.is-playing[data-orders]:not(.is-gate-practice) .melee-tools {
     position: fixed; left: calc(8px + env(safe-area-inset-left)); right: auto; top: auto; bottom: max(6px, env(safe-area-inset-bottom)); transform: none;
   }
-  .ego-picks { padding-left: 216px; justify-content: start; }
+  .melee-root.is-playing[data-orders]:not(.is-gate-practice) .ego-picks { padding-left: 216px; justify-content: start; }
 }
 @media (orientation: landscape) and (max-width: 780px) {
-  .ego-picks { grid-template-columns: minmax(0, 1fr); }
-  .ego-picks header { display: none; } /* 어떤 지시였는지는 오른쪽 칸에 나온다 */
+  .melee-root.is-playing[data-orders]:not(.is-gate-practice) .ego-picks { grid-template-columns: minmax(0, 1fr); }
+  .melee-root.is-playing[data-orders]:not(.is-gate-practice) .ego-picks header { display: none; } /* 어떤 지시였는지는 오른쪽 칸에 나온다 */
 }
