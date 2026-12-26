@@ -694,7 +694,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
             cue(t, 'sfx', { id: 'charge' });
             cue(t + cut.travel.wind, 'fx', { fx: 'dashDust', at: 'heroFeet' });
           }
-          cue(t + cut.travel.wind, 'afterimage', { actor: 'hero', count: cut.power === 3 ? 3 : 2 });
+          cue(t + cut.travel.wind, 'afterimage', { actor: 'hero', count: cut.power === 3 ? 3 : 2, ...(cutChain === 'liv' && { tone: true }) }); // 리브의 잔상은 금빛
         }
         for (const { at, ...frame } of cut.poses) cue(t + at, 'pose', { actor: 'hero', ...frame });
         cue(strike - .091, 'sfx', { id: 'slash' });
@@ -723,6 +723,8 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       } else {
         t = heroBusyUntil = strikeBeats(cue, freeze, shake, t, e, reducedMotion);
       }
+    } else if (e.type === 'shade') {
+      t = heroBusyUntil = shadeBeats(cue, shake, Math.max(t, heroBusyUntil) + .04, e, reducedMotion);
     } else if (e.type === 'exhaust') {
       cue(Math.max(t, heroBusyUntil), 'label', { text: `소모 ${e.kinds.length}장`, tone: 'red', at: 'hero' });
     } else if (e.type === 'bind') {
@@ -1442,6 +1444,21 @@ function filmTechnique(cues, from, start, end, kind, tone) {
   }
   cues.push({ t: round(start), type: 'pose', actor: 'hero', pose: 'hero-finisher-ready', reel: kind, beat: 'wind', fit: round(strike - start) },
     { t: strike, type: 'pose', actor: 'hero', pose: 'hero-finisher-cut', reel: kind, beat: 'cut', fit: round(Math.max(.24, end - strike - .1)) });
+}
+
+/** 붉은 그림자: 주인공이 제자리에 돌아온 뒤, 분신 셋이 한 박자씩 늦게 같은 적을 꿰뚫고 지나간다. */
+function shadeBeats(cue, shake, t, e, reducedMotion) {
+  if (reducedMotion) { enemyStruck(cue, shake, t + .1, e, 'archer-hit'); return t + .55; }
+  cue(t, 'shades');
+  cue(t, 'sfx', { id: 'whoosh' });
+  for (const at of [t + .2, t + .3]) {
+    cue(at, 'sfx', { id: 'slash' });
+    cue(at, 'pose', { actor: 'archer', pose: 'archer-hit' });
+    cue(at, 'whiteout', { actor: 'archer', color: 0xff5a62, dur: .06, alpha: .3 });
+    cue(at, 'knock', { actor: 'archer', dx: 7, dur: .2, shape: 'recoil' });
+  }
+  enemyStruck(cue, shake, t + .4, e, 'archer-hit', { heavy: true, brace: true, drawnArc: true });
+  return t + .95;
 }
 
 function doctrineBeats(cue, freeze, shake, t, e, art, motion) {

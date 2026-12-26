@@ -33,7 +33,7 @@ export function paintedCard(id, kind, mode) {
 
 // These paintings already show her. A second figure in front would be the same person twice.
 const FIGURES = new Set(['hero-heroFocus', 'hero-heroLunge', 'hero-ironPoint', 'hero-ironSet', 'hero-oathEdge',
-  'hero-heroMoon', 'hero-heroLock', 'liv-livPetal', 'liv-livCoil', 'liv-hookReap', 'liv-livBleed', ...Object.keys(basics.cards)]);
+  'hero-heroMoon', 'hero-heroLock', 'liv-livPetal', 'hero-heroShade', 'liv-livStorm', 'liv-livStake', 'liv-livCoil', 'liv-hookReap', 'liv-livBleed', ...Object.keys(basics.cards)]);
 export const showsFighter = (id, kind, mode) => !mode && FIGURES.has(id + '-' + kind);
 
 // A hand on a sideways phone shows less than half the height of a plate. Each card names the band to keep.

@@ -555,6 +555,7 @@ const cuts = {
   livSweep: [9, -.77, 'hook'],
   livReap: [7, .65, 'hook'],
   livHarvest: [10, -.98, 'hook'],
+  livStorm: [11, .9, 'hook'],
   'scarfBreak-breach':  [5.5, .03, 'point'],
   'scarfBreak-tempo':   [4, -.22, 'split'],
   'ironPoint-rip':      [6, .24, 'point'],

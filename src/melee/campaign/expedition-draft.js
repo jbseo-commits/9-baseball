@@ -10,7 +10,8 @@ import { GENERIC_DEPTH, RARITIES, buildsAxis, cardRarity, depthCardsFor } from '
 // against their original pools, even after opening a saved reward on a newer build.
 // Draft 6 adds the 화려한 막기 cards (since: 6) to the two fighters' own pools.
 // Draft 7 adds the cards made from the author's own scenes (since: 7).
-export const DRAFT_VERSION = 7;
+// Draft 8 adds the second three (since: 8).
+export const DRAFT_VERSION = 8;
 export const usesCardDraft = ({ draft }) => draft >= 1 && draft <= DRAFT_VERSION;
 export const usesDeckConcept = ({ draft }) => draft >= 2 && draft <= DRAFT_VERSION;
 export const usesFieldPreparation = ({ draft }) => draft >= 3 && draft <= DRAFT_VERSION;
@@ -178,7 +179,7 @@ function depthDraftRewards(run, signature, alternate, tier) {
   const hasStrike = run.deck.some((entry) => deckEntryDef(entry).strike);
   const live = (kind) => {
     const def = CARD_DEFS[kind];
-    if (def.combo === 'linkedStrike' && !hasStrike) return false;
+    if ((def.combo === 'linkedStrike' || def.echo || def.strikeNext) && !hasStrike) return false;
     return building || !def.spend || buildsAxis(def);
   };
   const own = pool.own.filter(live);

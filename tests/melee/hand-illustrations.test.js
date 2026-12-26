@@ -58,7 +58,7 @@ it('selects eight distinct mastery scenes from live tree data, without changing 
 it('keeps each native plate opaque, within the palette and separate even in grayscale', () => {
   const files = Object.values(records);
   const pictures = new Set();
-  expect(files).toHaveLength(67);
+  expect(files).toHaveLength(70);
   expect(readdirSync(dir).filter(path => path.endsWith('.png')).sort()).toEqual(files.map(f => f.file).sort());
   for (const { file, palette, focus } of files) {
     const { width, height, data } = decodePNG(readFileSync(dir + file));

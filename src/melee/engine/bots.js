@@ -148,7 +148,8 @@ function depthValue(state, a, contactCount, risk) {
   const stack = payoff ? DEPTH_WORTH.stack : 0;
   const parries = a.shots.slice(0, contactCount).reduce((n, o) => n + o.parry, 0);
   const guards = a.shots.slice(0, contactCount).reduce((n, o) => n + (o.ground ? 0 : o.guard - o.parry), 0);
-  let ev = depth.strikeCards.length ? armored(state, depth.strike + depth.woundStrike * hits) : 0;
+  let ev = depth.strikeCards.length ? armored(state, depth.strike + depth.woundStrike * hits + depth.blockStrike * (parries + guards)) * (1 + depth.echo) : 0;
+  ev += depth.strikeNext && Object.values(state.cards).some(({ kind }) => CARD_DEFS[kind]?.strike) ? depth.strikeNext * .5 : 0;
   ev -= risk * depth.hpCost;
   ev += DEPTH_WORTH.card * depth.draw + DEPTH_WORTH.energy * (depth.energy + Math.min(depth.woundEnergy, hits));
   ev += stack * (depth.gain.flat + depth.gain.parry * parries + depth.gain.guard * guards + depth.gain.hit * hits);

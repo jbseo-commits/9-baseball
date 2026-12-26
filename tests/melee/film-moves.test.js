@@ -17,8 +17,8 @@ it('has every drawing the new moves ask for, clean of the painted light', () => 
     expect(clip.row, name).toBe('flow');
     for (const f of clip.frames) expect(kit.flowKeys.has('flow:' + f.i), name).toBe(true);
   }
-  // 빛, 먼지, 잔상이 몸을 가린 장은 담지 않는다: 찌르기 72~100, 내리꽂기 97~127, 물러나기 60~115
-  for (const [reel, from, to] of [[6, 72, 100], [7, 97, 127], [8, 60, 115]]) for (let n = from; n <= to; n++) expect(data.film[reel * 288 + n - 1]).toBe(-1);
+  // 빛, 먼지, 잔상이 몸을 가린 장은 담지 않는다: 찌르기 72~100, 내리꽂기 97~127, 물러나기 105~115 (그 앞의 분신은 붉은 그림자 카드가 쓴다)
+  for (const [reel, from, to] of [[6, 72, 100], [7, 97, 127], [8, 105, 115]]) for (let n = from; n <= to; n++) expect(data.film[reel * 288 + n - 1]).toBe(-1);
 });
 
 it('keeps the length of the wind-ups it replaces, so no turn changes its beat', () => {
@@ -109,7 +109,7 @@ it('runs Liv into range on the sent film: crouch, a full stride, a skid, all in 
 it('cuts with the six sent card films, and never draws a second arc over the painted one', async () => {
   const liv = (await loadFlow(castArt('liv'))).art;
   expect(art.drawnCuts).toEqual(['cleave', 'heroRelease', 'edgeBurst', 'heroOath', 'heroMoon', 'spin-crimson', 'spin-lunar']);
-  expect(liv.drawnCuts).toEqual(['cleave', 'livReap', 'livHarvest', 'woundCut', 'edgeBurst', 'spin-wreath', 'spin-whirl']);
+  expect(liv.drawnCuts).toEqual(['cleave', 'livReap', 'livHarvest', 'woundCut', 'edgeBurst', 'livStorm', 'spin-wreath', 'spin-whirl']);
   for (const [who, a] of [['hero', art], ['liv', liv]]) for (const move of a.drawnCuts.filter(m => !m.startsWith('spin-'))) {
     for (const beat of ['wind', 'wind-quick', 'cut']) expect(a.clip(`hero-reel-${move}-${beat}`).row, move).toBe('flow');
     expect(a.posesByName[`hero-reel-${move}-cut`].phase).toBe('strike');

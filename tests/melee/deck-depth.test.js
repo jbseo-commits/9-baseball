@@ -182,7 +182,7 @@ describe('축 · per-fighter axis', () => {
     for (const { id } of FIGHTERS) {
       expect(AXES[id]?.name).toBeTruthy();
       const own = depthCardsFor(id).map((kind) => CARD_DEFS[kind]);
-      expect(own).toHaveLength(['hero', 'liv'].includes(id) ? (id === 'hero' ? 10 : 9) : 6);
+      expect(own).toHaveLength(['hero', 'liv'].includes(id) ? 11 : 6);
       expect(own.some((def) => def.stack || def.stackOnParry || def.stackOnGuard || def.stackOnHit || def.stackOnLink)).toBe(true);
       expect(own.some((def) => def.spend)).toBe(true);
       expect(own.some((def) => def.strike)).toBe(true);
@@ -360,8 +360,8 @@ describe('depth rewards', () => {
     expect(found).toEqual(new Set(guardKinds));
   });
 
-  it('starts new runs on draft 7 and offers three distinct legal cards, 고급 or better at elites and bosses', () => {
-    expect(DRAFT_VERSION).toBe(7);
+  it('starts new runs on draft 8 and offers three distinct legal cards, 고급 or better at elites and bosses', () => {
+    expect(DRAFT_VERSION).toBe(8);
     for (const { id } of FIGHTERS) {
       for (const doctrine of doctrinesFor(id)) {
         for (const seed of [3, 9]) {
@@ -579,5 +579,76 @@ describe('받은 영상의 장면으로 만든 카드', () => {
         expect(depthPool(fighter, 7).own).toContain(kind);
       }
     }
+  });
+});
+
+describe('새 카드 2단계', () => {
+  const strike = events => events.find(e => e.type === 'strike'), shade = events => events.find(e => e.type === 'shade');
+
+  it('붉은 그림자는 이번 턴의 베기를 절반 피해로 한 번 더 넣고 사라진다', () => {
+    const play = (mods, extra = {}) => {
+      const state = fight(['heroShade', 'quickCut', 'cleave'], { fighter: 'hero', distance: 'close', targets: [shot(4)], ...extra });
+      state.energy = 5;
+      return commitTurn(state, plan(state, mods));
+    };
+    const { events, state } = play(['heroShade', 'quickCut']);
+    expect([strike(events).enemyDamage, shade(events).enemyDamage]).toEqual([12, 6]);
+    expect(state.enemy.hp).toBe(200 - 18);
+    expect(shade(play(['heroShade', 'cleave']).events).enemyDamage).toBe(15);
+    expect(shade(play(['heroShade']).events)).toBeUndefined();
+    // 베기로 쓰러졌으면 분신은 나오지 않고, 분신이 쓰러뜨리면 이긴다
+    expect(shade(play(['heroShade', 'quickCut'], { enemyHp: 12 }).events)).toBeUndefined();
+    const last = play(['heroShade', 'quickCut'], { enemyHp: 15 });
+    expect(shade(last.events)).toMatchObject({ enemyDamage: 3, enemyHp: 0 });
+    expect(last.state.phase).toBe('won');
+  });
+
+  it('금빛 회오리는 막은 화살마다 5씩 더한다', () => {
+    const play = covers => {
+      const state = fight(['livStorm', 'cut', 'assist'], { fighter: 'liv', distance: 'close', targets: [shot(4), shot(1), shot(0)] });
+      state.energy = 5;
+      return strike(commitTurn(state, plan(state, ['livStorm'], covers.map(([kind, zone]) => ({ source: uid(state, kind), zone })))).events).enemyDamage;
+    };
+    expect(play([])).toBe(12);
+    expect(play([['cut', 4]])).toBe(22);
+    expect(play([['cut', 4], ['assist', 0]])).toBe(27);
+  });
+
+  it('사슬 말뚝은 다음 턴의 베기만 세게 하고, 안 쓰면 사라진다', () => {
+    const start = fight(['livStake', 'assist', 'assist'], { fighter: 'liv', distance: 'close', targets: [shot(4)] });
+    const next = commitTurn(start, plan(start, ['livStake'])).state;
+    expect([next.pilot.stacks, next.pilot.strikeBoost]).toEqual([1, 10]);
+    const idle = commitTurn(next, plan(next)).state;
+    expect(idle.pilot.strikeBoost).toBeUndefined();
+    const card = next.hand[0];
+    next.cards[card] = { ...next.cards[card], kind: 'quickCut' };
+    const cut = commitTurn(next, { covers: [], mods: [card], move: false, finisher: false });
+    expect(strike(cut.events).enemyDamage).toBe(22);
+    expect(cut.state.pilot.strikeBoost).toBeUndefined();
+  });
+
+  it('베기가 없는 덱에는 그림자와 말뚝을 권하지 않는다', () => {
+    const offered = (fighter, deck) => {
+      const kinds = new Set();
+      for (let seed = 1; seed <= 160; seed++) {
+        const run = { ...createRun(fighter, seed, null, doctrinesFor(fighter)[0].id), index: 5, pending: true };
+        for (const { kind } of rewardOptions({ ...run, deck: deck ?? run.deck }, expeditionBattles(seed, run)[5])) kinds.add(kind);
+      }
+      return kinds;
+    };
+    const bare = ['precise', 'precise', 'wide', 'cut', 'assist', 'assist', 'stance', 'heavy'];
+    expect(offered('hero', bare).has('heroShade')).toBe(false);
+    expect(offered('liv', bare).has('livStake')).toBe(false);
+    expect(offered('hero', [...bare, 'quickCut']).has('heroShade')).toBe(true);
+    expect(offered('liv', [...bare, 'quickCut']).has('livStake')).toBe(true);
+  });
+
+  it('분신은 벤 뒤에 따라 들어오고 피해 숫자를 따로 띄운다', () => {
+    const cues = compileTurn([{ type: 'strike', name: '짧은 베기', kinds: ['quickCut'], enemyDamage: 12, playerHp: 80, enemyHp: 60, heavy: false },
+      { type: 'shade', kind: 'quickCut', enemyDamage: 6, playerHp: 80, enemyHp: 54 }], { overlap: true, cutChain: 'hero', cutFighter: 'hero' }).cues;
+    const numbers = cues.filter(c => c.type === 'number' && c.actor === 'archer');
+    expect(numbers.map(c => c.value)).toEqual([12, 6]);
+    expect(cues.find(c => c.type === 'shades').t).toBeGreaterThan(numbers[0].t);
+    expect(numbers[1].t).toBeGreaterThan(cues.find(c => c.type === 'shades').t);
   });
 });

@@ -42,6 +42,8 @@ const cuts = {
       [46, 39, 19], [35, 17, 20], [19, 47, 6, 7, 2, 0, 32], [6, 6, 12, 0]),
     livReap: move(2, [4, 45, 17, 20], 30, [9, 8, 5, 4],
       [16, 47, 19], [8, 17, 20], [19, 5, 18, 33, 34, 35, 32], [7, 2, 6, -14]),
+    livStorm: move(5.5, [8, 19, 21, 17, 45], 46, [23, 3, 43, 2, 4],
+      [2, 44, 46], [19, 17, 45], [23, 3, 41, 40, 2, 0, 16], [21, 5, 18, 10]),
     livHarvest: move(6, [8, 19, 21, 17, 45], 7, [23, 3, 43, 2, 4],
       [29, 44, 46], [19, 17, 45], [23, 3, 41, 42, 2, 0, 16], [23, 4, 18, 12]),
   },
@@ -51,7 +53,7 @@ const cuts = {
 // sound. These cels clear the last opening and the final two load cels.
 const bridge = {
   hero: { quickCut: 5, woundCut: 32, edgeBurst: 33, cleave: 15, heroLunge: 16, heroMoon: 4, heroRelease: 8, heroOath: 31 },
-  liv: { quickCut: 10, woundCut: 8, edgeBurst: 31, cleave: 2, livSweep: 38, livReap: 26, livHarvest: 44 },
+  liv: { quickCut: 10, woundCut: 8, edgeBurst: 31, cleave: 2, livSweep: 38, livReap: 26, livHarvest: 44, livStorm: 4 },
 };
 
 // A back view takes up the lateral change before turning to face left.
@@ -87,14 +89,14 @@ export function cutDrawings(id) {
 function intent(kind) {
   if (kind === 'quickCut') return 'quick';
   if (kind === 'livSweep' || kind === 'woundCut') return 'low';
-  if (['cleave', 'heroOath', 'livHarvest'].includes(kind)) return 'heavy';
+  if (['cleave', 'heroOath', 'livHarvest', 'livStorm'].includes(kind)) return 'heavy';
   return 'drive';
 }
 
 const SPIN_WIND = .33; // 이어 그린 준비 동작에 필요한 시간(초)
 export const REEL_CUTS = Object.freeze({
   hero: ['cleave', 'quickCut', 'heroLunge', 'edgeBurst', 'woundCut', 'heroRelease', 'heroOath', 'heroMoon'],
-  liv: ['cleave', 'quickCut', 'livSweep', 'edgeBurst', 'woundCut', 'livReap', 'livHarvest'],
+  liv: ['cleave', 'quickCut', 'livSweep', 'edgeBurst', 'woundCut', 'livReap', 'livHarvest', 'livStorm'],
 });
 
 export function cutScore(id, event, reduced) {

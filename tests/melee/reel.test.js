@@ -68,7 +68,7 @@ it.each(['hero', 'liv'])('%s: 베기 카드가 모두 이어 그린 동작을 �
     expect(reelPose(drawn, wind[0])).toBe(`hero-reel-${cut.travel.move}-wind`);
     expect(cut.poses.every(p => FIGHTER_ART[id].masteryMotion ? battleArt(FIGHTER_ART[id]).known(p.pose) : true)).toBe(true); // ?reel=0
   }
-  expect(REEL_CUTS[id]).toHaveLength(id === 'hero' ? 8 : 7); // 베기 카드가 모두 제 동작을 갖는다
+  expect(REEL_CUTS[id]).toHaveLength(8); // 베기 카드가 모두 제 동작을 갖는다
   expect(cutScore(id, { kinds: ['cleave'], heavy: true, enemyDamage: 20 }, true).poses.some(p => p.reel)).toBe(false);
   const contacts = new Set();
   for (const card of REEL_CUTS[id]) {

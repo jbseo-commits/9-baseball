@@ -9,6 +9,7 @@ const sum = (cards, read) => cards.reduce((total, card) => total + (read(card.de
 export function planDepth(state, covers, mods, links, errors) {
   const cards = [...covers, ...mods].filter(({ def }) => def.depth || usesAxis(def));
   const pilot = state.pilot;
+  const boost = pilot?.strikeBoost ?? 0; // 지난 턴에 박아 둔 말뚝
   if (!cards.length) return null;
   const stacks = pilot?.stacks ?? 0;
   const spenders = cards.filter(({ def }) => def.spend);
@@ -19,13 +20,17 @@ export function planDepth(state, covers, mods, links, errors) {
   const hpCost = sum(cards, (def) => def.hpCost);
   if (hpCost && state.player.hp <= hpCost) errors.push(`체력이 부족합니다 · ${hpCost} 필요`);
   const strike = strikers.length
-    ? sum(strikers, (def) => def.strike[state.distance]) + (strikers.length ? spent * per('strike') : 0) : 0;
+    ? sum(strikers, (def) => def.strike[state.distance]) + spent * per('strike') + boost : 0;
   return {
     stacks,
     spent,
     strike,
     // heavy: how the cut is drawn (a spent card or a big close-range blow swings overhead), never its damage
     strikeCards: strikers.map(({ source, kind, def }) => ({ source, kind, name: def.name, heavy: !!def.exhaust || def.strike.close >= 16 })),
+    boost: strikers.length ? boost : 0,
+    blockStrike: strikers.length ? sum(cards, (def) => def.strikeOnBlock) : 0,
+    echo: Math.max(0, ...cards.map(({ def }) => def.echo ?? 0)),
+    strikeNext: sum(cards, (def) => def.strikeNext),
     woundStrike: strikers.length ? sum(cards, (def) => def.woundStrike) : 0,
     hpCost,
     counter: spent * per('counter'),
@@ -61,8 +66,8 @@ const caughtStacks = (depth, events) => events.filter((event) => event.type === 
   && (event.kind === 'parry' || event.kind === 'guard' || event.pierceGuard))
   .reduce((n, { zone }) => n + depth.catches.reduce((m, { cells, stack }) => m + (cells.includes(zone) ? stack : 0), 0), 0);
 
-/** The strike's damage once the volley is over: base plus 위험 베기 for every hit the hero took. */
-export const strikeDamage = (depth, hits) => depth.strike + depth.woundStrike * hits;
+/** The strike's damage once the volley is over: base plus 위험 베기 for every hit the hero took and 회오리 for every shot caught. */
+export const strikeDamage = (depth, hits, blocks = 0) => depth.strike + depth.woundStrike * hits + depth.blockStrike * blocks;
 
 /** Axis, next turn's hand and energy. Called once per committed turn after the volley and follow-up. */
 export function settleDepth(state, analysis, events) {
@@ -70,6 +75,9 @@ export function settleDepth(state, analysis, events) {
   const pilot = state.pilot;
   if (!pilot) return;
   const { hits, parries, guards } = volleyContacts(events);
+  // 말뚝의 힘은 한 턴만 남는다
+  delete pilot.strikeBoost;
+  if (depth?.strikeNext) pilot.strikeBoost = depth.strikeNext;
   let energy = 0;
   let draw = 0;
   if (depth) {

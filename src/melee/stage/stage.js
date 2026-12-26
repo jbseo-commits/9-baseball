@@ -737,6 +737,7 @@ export class MeleeStage {
     this.shadows = new Graphics();
     this.overlay = new Graphics();
     this.ghostLayer = new Container();
+    this.shadeLayer = new Container(); // 붉은 그림자의 분신
     this.ghostBack = new Container(); // afterimages that pass behind the archer
     this.fxBack = new PixelLayer(W, H, { lightK: 0.9 });
     this.fx = new PixelLayer(W, H);
@@ -791,6 +792,7 @@ export class MeleeStage {
     placeLayer(this.world, this.ghostBack, WORLD_LAYER.GHOST_BACK);
     placeLayer(this.world, this.archer.view, WORLD_LAYER.ENEMY);
     placeLayer(this.world, this.ghostLayer, WORLD_LAYER.GHOST_FRONT);
+    placeLayer(this.world, this.shadeLayer, WORLD_LAYER.SHADES);
     placeLayer(this.world, this.hero.view, WORLD_LAYER.HERO);
     placeLayer(this.world, this.fx.colorSprite, WORLD_LAYER.FX_FRONT);
     placeLayer(this.world, this.fx.lightSprite, WORLD_LAYER.FX_FRONT_LIGHT);
@@ -1764,7 +1766,7 @@ export class MeleeStage {
     this.screenFx.stopAll();
     this.impactFx.stopAll();
     this.bodyContact = null;
-    for (const l of [this.ghostLayer, this.ghostBack]) l.removeChildren().forEach((c) => c.destroy());
+    for (const l of [this.ghostLayer, this.ghostBack, this.shadeLayer]) l.removeChildren().forEach((c) => c.destroy({ children: true }));
     this.ghosts = [];
     this.clearTransient();
     // a battle that just ended keeps its last picture (the hero may stand past the fallen archer)
@@ -2185,10 +2187,49 @@ export class MeleeStage {
         this.ghosts.push({ s, life, max: life, peak: shade ? .62 : color ? .42 : .24 });
       }
     }
+    for (const { s, run } of this.ghosts) {
+      if (!run) continue;
+      run.age += dt; // 달려가 닿는 데 0.2초, 그대로 뚫고 지나가며 사라진다
+      const u = clamp(run.age / .2);
+      s.position.x = lerp(run.from, run.to, u * u) + (run.past - run.to) * clamp((run.age - .2) / .3);
+      s.visible = run.age >= 0;
+      if (run.stab && run.age >= .13) { // 닿기 직전에 칼을 내지른다
+        run.stab();
+        run.stab = null;
+      }
+    }
     for (const g of this.ghosts) { g.life -= dt; g.s.alpha = Math.max(0, Math.min(1, g.life / g.max)) * g.peak; }
     const dead = this.ghosts.filter((g) => g.life <= 0);
-    for (const g of dead) g.s.destroy();
+    for (const g of dead) g.s.destroy({ children: true });
     this.ghosts = this.ghosts.filter((g) => g.life > 0);
+  }
+
+  /** 붉은 그림자: 분신 셋이 주인공 자리에서 뛰어나와 찌르며 적을 지나간다. 칼빛이 없는 자세를 써야 사람으로 읽힌다. */
+  sendShades() {
+    const h = this.hero, to = this.archerPoint('chest').x;
+    const drawing = (pose, at) => {
+      const clip = h.art.known?.(pose) ? h.art.clip(pose) : null, key = clip ? `${clip.row}:${clip.frames[Math.min(at, clip.frames.length - 1)].i}` : h.drawnKey;
+      return { flat: h.whites.get(key) ?? h.white.texture, lit: h.textures.get(key) ?? h.sprite.texture, anchor: h.anchors.size ? h.anchorOf(key) : [h.sprite.anchor.x, h.sprite.anchor.y] };
+    };
+    const run = drawing('hero-reel-woundCut-wind', 6), stab = drawing('hero-reel-woundCut-cut', 1);
+    for (let i = 0; i < 3; i++) {
+      const s = new Container();
+      s.position.copyFrom(h.view.position);
+      s.scale.copyFrom(h.sprite.scale);
+      s.alpha = 0;
+      // 붉은 바탕 위에 갑옷의 밝은 곳만 얹는다. 한 색으로 칠하면 덩어리로 보인다
+      const flat = new Sprite(run.flat), lit = new Sprite(run.lit);
+      flat.tint = [0xb3142f, 0x8a1028, 0x620c22][i];
+      lit.tint = 0xff4a58;
+      lit.blendMode = 'add';
+      lit.alpha = .6;
+      const wear = d => { flat.texture = d.flat; lit.texture = d.lit; for (const p of [flat, lit]) p.anchor.set(...d.anchor); };
+      wear(run);
+      s.addChild(flat, lit);
+      this.shadeLayer.addChild(s);
+      // 먼저 나온 분신이 가장 멀리 간다. 적을 뚫고 나가 셋이 줄지어 선다
+      this.ghosts.push({ s, life: .78, max: .3, peak: 1, run: { age: -i * .1, from: h.view.x - 20, to: to - 50, past: to + 128 - i * 42, stab: () => wear(stab) } });
+    }
   }
 
   /** Afterimages laid along a straight dash, oldest (start) fading first. */
@@ -2834,6 +2875,9 @@ export class MeleeStage {
         return;
       case 'cutPass':
         if (!this.reducedMotion) this.cutPass = { ...c, ...(!c.chain && this.reelCut(c.move)), start: at, target: this.archerPoint('chest') };
+        return;
+      case 'shades':
+        this.sendShades();
         return;
       case 'afterimage':
         this.ghostCount = c.count;

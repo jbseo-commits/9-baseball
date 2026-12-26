@@ -14,7 +14,7 @@ const MOVES = {
   hero: { quickCut: M('light', 'hit'), heroLunge: M('mid', 'fold'), woundCut: M('mid', 'fold'), edgeBurst: M('mid', 'sway'),
     heroRelease: M('mid', 'sway'), heroMoon: M('mid', 'fold'), cleave: M('heavy', 'stumble'), heroOath: M('heavy', 'stumble') },
   liv: { quickCut: M('light', 'hit'), livSweep: M('mid', 'buckle'), woundCut: M('mid', 'buckle'), edgeBurst: M('mid', 'stumble'),
-    livReap: M('mid', 'sway'), cleave: M('heavy', 'stumble'), livHarvest: M('heavy', 'fold') },
+    livReap: M('mid', 'sway'), cleave: M('heavy', 'stumble'), livHarvest: M('heavy', 'fold'), livStorm: M('heavy', 'sway') },
 };
 export const SLAM = 'chainSlam';
 // 박자(배우 시계의 초). 짧은 베기는 몰아치고 큰 베기는 준비를 길게 끈다. 가운데가 작가가 준 빠른 GIF의 박자다.

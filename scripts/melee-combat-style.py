@@ -2,6 +2,8 @@
 
 python3 scripts/melee-combat-style.py backdrops   지역 배경의 색을 노을 관문처럼 160가지로 정리한다. 구도와 색감은 그대로다
 python3 scripts/melee-combat-style.py arcs        검은 검사의 초기 동작(첫 영상)의 큰 흰 초승달만 붉은 칼빛으로 바꾼다. 칼날, 옷자락, 사슬, 달빛은 건드리지 않는다
+python3 scripts/melee-combat-style.py scenes      동작 자료를 다시 묶은 뒤, 기본 카드가 가리키는 그림 번호를 맞춘다
+python3 scripts/melee-combat-style.py compare <예전 reel 폴더>   다시 묶기 전후로 예전 동작의 그림이 달라졌는지 대조한다
 두 번 돌려도 결과가 달라지지 않는다.
 """
 import json
@@ -97,6 +99,49 @@ def arcs():
     print('붉게 바꾼 장면', int(n), int(m))
 
 
+def reels():
+    import re
+    src = (A.parent.parent / 'src/melee/art/film-moves.js').read_text()
+    return {k: int(v) for k, v in re.findall(r'(\w+): (\d+)', re.search(r'const REELS = \{(.*?)\}', src, re.S).group(1))}
+
+
+def scenes():
+    path = A / 'repertoire/cards/scenes.json'
+    raw = path.read_text()
+    book, reel = json.loads(raw), reels()
+    film = {f: json.loads((A / f'reel/{f}-flow.json').read_text())['film'] for f in ('hero', 'liv')}
+    for key, card in book['cards'].items():
+        name, n = card['film']
+        card['art'] = film[key.split('-')[0]][reel[name] * 288 + n - 1]
+    path.write_text(json.dumps(book, ensure_ascii=False, indent=2) + ('\n' if raw.endswith('\n') else ''))
+
+
+def compare(old):
+    """크게 달라진 장이 있으면 알려 준다. 도트 하나의 색 차이 40, 한 장에 90점까지는 색 맞춤의 오차로 본다."""
+    def cells(folder, who):
+        book = json.loads((folder / f'{who}-flow.json').read_text())
+        im = np.asarray(Image.open(folder / f'{who}-flow.webp').convert('RGBA')).astype(int)
+        out = {}
+        for a, v in zip(book['art'], book['v']):
+            if len(a) == 6:
+                x, y, l, t, w, h = a
+                c = np.zeros((180, 180, 4), int)
+                c[t:t + h, l:l + w] = im[y:y + h, x:x + w]
+                out[v] = c
+        return out, book
+    bad = 0
+    for who in ('hero', 'liv'):
+        (a, first), (b, last) = cells(Path(old), who), cells(A / 'reel', who)
+        lost = [v for v in first['v'] if last['film'][v] < 0]
+        off = [(int((np.abs(a[v] - b[v]).max(2) > 40).sum()), v // 288, v % 288 + 1) for v in a if v in b]
+        far = sorted(x for x in off if x[0] > 90)
+        bad += len(lost) + len(far)
+        print(who, '대조', len(off), '빠진 장', len(lost), '달라진 장', len(far), far[-6:])
+    return bad
+
+
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['compare']:
+        sys.exit(1 if compare(sys.argv[2]) else 0)
     for job in sys.argv[1:] or ['backdrops', 'arcs']:
-        {'backdrops': backdrops, 'arcs': arcs}[job]()
+        {'backdrops': backdrops, 'arcs': arcs, 'scenes': scenes}[job]()

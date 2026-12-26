@@ -53,6 +53,9 @@ export const FILM_MOVES = {
       // 맹세의 자물쇠: 무릎을 꿇고 사슬로 몸을 잠근다. 턴을 여는 장면이다
       'hero-lock': ['gate', [[142, 50], [145, 50], [148, 60], [150, 60], [153, 80], [156, 80], [159, 120], [164, 120], [145, 80]]],
       'hero-lock-quick': ['gate', [[148, 50], [150, 50], [156, 70], [159, 120], [164, 90]]],
+      // 붉은 그림자: 뒤로 물러서며 분신 셋을 세운다. 턴을 여는 장면이고, 분신은 벤 뒤에 따라 벤다 (stage.js의 shades)
+      'hero-shades': ['retreat', [[58, 60], [62, 70], [66, 70], [70, 70], [75, 80], [82, 110], [90, 110], [96, 80], [100, 80]]],
+      'hero-shades-quick': ['retreat', [[62, 60], [68, 60], [75, 80], [86, 120], [100, 70]]],
       // 칼 돌려막기 카드: 붉은 원을 그리며 돈다
       'hero-reel-whirl-film': ['charge', [[43, 70], [45, 75], [47, 75], [49, 70], [51, 70]]],
       'hero-reel-whirl-film-quick': ['charge', [[45, 80], [47, 80], [49, 80]]],
@@ -168,7 +171,7 @@ export const FILM_MOVES = {
       'hero-reel-heroOath-cut': { edge: [135, 150], grip: [119, 122], phase: 'strike' },
     },
     drawn: ['cleave', 'heroRelease', 'edgeBurst', 'heroOath', 'heroMoon'],
-    rites: { heroLock: 'hero-lock' }, // 턴을 여는 카드의 장면
+    rites: { heroLock: 'hero-lock', heroShade: 'hero-shades' }, // 턴을 여는 카드의 장면
     techniques: ['heavy', 'scarfBreak', 'ironPoint'],
     finishers: [{ name: 'lance', reach: 84 }, { name: 'eclipse', reach: 82, moon: true }], // 보통 적, 보스 (컷신과 같은 상징)
     spins: [{ name: 'spin-crimson' }, { name: 'spin-lunar', moon: true }],
@@ -262,6 +265,13 @@ export const FILM_MOVES = {
       // 꽃비: 크게 내려베고, 꽃잎이 쏟아지는 가운데 천천히 일어선다. 턴을 여는 장면이다
       'hero-petal': ['bloom', [[159, 60], [160, 60], [162, 80], [164, 70], [170, 80], [173, 80], [176, 80], [179, 90], [182, 90]]],
       'hero-petal-quick': ['bloom', [[159, 50], [160, 50], [162, 70], [170, 70], [176, 70], [182, 80]]],
+      // 사슬 말뚝: 낫을 하늘로 들었다가 땅에 박고, 사슬이 사방으로 뻗는다
+      'hero-stake': ['crash', [[96, 80], [97, 70], [99, 60], [100, 60], [102, 80], [104, 110], [108, 110], [112, 90], [118, 80]]],
+      'hero-stake-quick': ['crash', [[97, 60], [100, 60], [102, 70], [104, 100], [112, 90]]],
+      // 금빛 회오리: 사슬 고리 속에서 돌아 오르다 한 점으로 터뜨린다
+      'hero-reel-livStorm-wind': ['storm', [[71, 48], [73, 48], [75, 48], [77, 48], [79, 48], [82, 48], [85, 48], [88, 48], [91, 48], [94, 48], [97, 60]]],
+      'hero-reel-livStorm-wind-quick': ['storm', [[85, 46], [91, 47], [97, 47]]],
+      'hero-reel-livStorm-cut': ['storm', [[112, 90], [114, 70], [116, 100], [130, 60], [135, 60]]],
       // 낫 돌려막기 카드: 가시 고리 속에서 돌고, 덩굴을 바닥에 깔며 거둔다
       'hero-reel-whirl-film': ['dance', [[44, 70], [47, 75], [50, 75], [53, 75], [56, 70]]],
       'hero-reel-whirl-film-quick': ['dance', [[44, 80], [50, 80], [56, 80]]],
@@ -317,6 +327,9 @@ export const FILM_MOVES = {
       'hero-reel-hookReap-cut': { edge: [155, 75], grip: [115, 62], phase: 'strike' },
       'hero-reel-hookBind-wind': { edge: [165, 38], grip: [125, 50], phase: 'load' },
       'hero-reel-hookBind-cut': { edge: [165, 60], grip: [115, 90], phase: 'strike' },
+      'hero-reel-livStorm-wind': { edge: [150, 60], grip: [100, 60], phase: 'load' },
+      'hero-reel-livStorm-wind-quick': { edge: [150, 60], grip: [100, 60], phase: 'load' },
+      'hero-reel-livStorm-cut': { edge: [128, 74], grip: [92, 92], phase: 'strike' },
       'hero-reel-livReap-wind': { edge: [40, 23], grip: [85, 45], phase: 'load' },
       'hero-reel-livReap-wind-quick': { edge: [40, 23], grip: [85, 45], phase: 'load' },
       'hero-reel-livReap-cut': { edge: [163, 72], grip: [118, 75], phase: 'strike' },
@@ -327,8 +340,8 @@ export const FILM_MOVES = {
       'hero-reel-cleave-wind-quick': { edge: [157, 98], grip: [120, 98], phase: 'load' },
       'hero-reel-cleave-cut': { edge: [150, 140], grip: [112, 120], phase: 'strike' },
     },
-    drawn: ['cleave', 'livReap', 'livHarvest', 'woundCut', 'edgeBurst'],
-    rites: { livPetal: 'hero-petal' },
+    drawn: ['cleave', 'livReap', 'livHarvest', 'woundCut', 'edgeBurst', 'livStorm'],
+    rites: { livPetal: 'hero-petal', livStake: 'hero-stake' },
     techniques: ['heavy', 'hookReap', 'hookBind'],
     finishers: [{ name: 'petal', reach: 82 }, { name: 'anchor', reach: 84 }],
     spins: [{ name: 'spin-wreath' }, { name: 'spin-whirl' }],

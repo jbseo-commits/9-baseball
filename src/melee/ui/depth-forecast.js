@@ -13,8 +13,10 @@ export function depthLines(battle, depth, live = Infinity) {
   const axis = axisFor(battle)?.name ?? '축';
   const lines = [];
   if (depth.strikeCards.length) {
-    lines.push({ key: 'strike', tone: 'deal', text: `베기 ${depth.strike}${depth.woundStrike ? ` · 맞을 때마다 +${depth.woundStrike}` : ''}` });
+    lines.push({ key: 'strike', tone: 'deal', text: `베기 ${depth.strike}${depth.woundStrike ? ` · 맞을 때마다 +${depth.woundStrike}` : ''}${depth.blockStrike ? ` · 막을 때마다 +${depth.blockStrike}` : ''}${depth.boost ? ` · 말뚝 +${depth.boost} 포함` : ''}` });
   }
+  if (depth.echo) lines.push({ key: 'echo', ...(depth.strikeCards.length ? { tone: 'deal', text: '분신이 절반 피해로 한 번 더' } : { tone: 'cost', text: '따라 벨 베기가 없다 · 베기와 함께 내야 한다' }) });
+  if (depth.strikeNext) lines.push({ key: 'stake', text: `다음 턴 첫 베기 +${depth.strikeNext}` });
   if (depth.hpCost) lines.push({ key: 'pay', tone: 'cost', text: `체력 −${depth.hpCost}` });
   if (depth.shield) lines.push({ key: 'shield', text: `이번 턴 첫 피격 피해 −${depth.shield}` });
   const next = [depth.draw && `손패 +${depth.draw}`, depth.energy && `기력 +${depth.energy}`].filter(Boolean);

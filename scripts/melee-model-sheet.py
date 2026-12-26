@@ -133,7 +133,10 @@ def film_cards(folder):
     book = json.loads(path.read_text())
     for kind, owner, film, n, box, name in (('heroMoon', 'hero', 18045, 107, (0, 30, 288, 246), '검은 검사 / 달빛 관통'),
                                             ('heroLock', 'hero', 18079, 160, (24, 60, 264, 240), '검은 검사 / 맹세의 자물쇠'),
-                                            ('livPetal', 'liv', 18081, 168, (10, 60, 278, 261), '리브 / 꽃비')):
+                                            ('livPetal', 'liv', 18081, 168, (10, 60, 278, 261), '리브 / 꽃비'),
+                                            ('heroShade', 'hero', 18032, 82, (30, 66, 288, 260), '검은 검사 / 붉은 그림자'),
+                                            ('livStorm', 'liv', 18044, 88, (10, 30, 282, 234), '리브 / 금빛 회오리'),
+                                            ('livStake', 'liv', 18053, 102, (14, 66, 282, 267), '리브 / 사슬 말뚝')):
         im = Image.open(Path(folder) / f's{film}/{n:03d}.png').convert('RGB')
         k = im.width / 288
         im = im.crop([round(v * k) for v in box]).resize((128, 96), Image.BOX)

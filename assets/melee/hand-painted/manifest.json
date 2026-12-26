@@ -741,6 +741,39 @@
       "caption": "리브 / 꽃비 / CARD",
       "palette": 60,
       "look": 40
+    },
+    "heroShade": {
+      "owner": "hero",
+      "file": "hero-heroShade.png",
+      "focus": [
+        63,
+        36
+      ],
+      "caption": "검은 검사 / 붉은 그림자 / CARD",
+      "palette": 60,
+      "look": 40
+    },
+    "livStorm": {
+      "owner": "liv",
+      "file": "liv-livStorm.png",
+      "focus": [
+        66,
+        43
+      ],
+      "caption": "리브 / 금빛 회오리 / CARD",
+      "palette": 60,
+      "look": 40
+    },
+    "livStake": {
+      "owner": "liv",
+      "file": "liv-livStake.png",
+      "focus": [
+        64,
+        44
+      ],
+      "caption": "리브 / 사슬 말뚝 / CARD",
+      "palette": 60,
+      "look": 40
     }
   }
 }

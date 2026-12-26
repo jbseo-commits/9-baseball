@@ -12,6 +12,8 @@ export function winningStrikes(events = []) {
       if (damage > 0) strikes.push({ name, damage });
     } else if (e.type === 'strike' && e.enemyDamage > 0) {
       strikes.push({ name: e.name, damage: e.enemyDamage });
+    } else if (e.type === 'shade') {
+      strikes.push({ name: '붉은 그림자', damage: e.enemyDamage });
     } else if (e.type === 'followup' && e.enemyDamage > 0) {
       strikes.push({ name: e.mastery?.name ?? e.name, damage: e.enemyDamage });
     }

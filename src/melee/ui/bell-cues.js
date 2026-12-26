@@ -21,6 +21,7 @@ const cues = {
   heroSheathe: '두 발 방어 → 검흔 · 기력 +2', livFurl: '두 발 방어 → 가시 +2 · 기력',
   ironNerve: '첫 피격 완화 · 축 축적',
   heroLock: '검흔 모두 → 첫 피격 완화', livPetal: '가시 모두 → 다음 턴 기력',
+  heroShade: '베기와 함께 → 절반 피해로 한 번 더', livStorm: '막은 화살마다 베기 +5', livStake: '가시 +1 · 다음 턴 첫 베기 +10',
   // the other doctrines' lead cards name what they set up, not only their trigger
   kilnBank: '밀착 가드 → 잔열 · 재연마 강타 기력 −1·반격 +7', cinderHammer: '반격 +7 · 잔열이면 기력 −1·반격 +7',
   ashCatch: '두 높이 방어 → 자루 받침 · 다음 십자 기력 −1', haftWeave: '연결 방어 → 다음 십자 기력 −1·뽑기',

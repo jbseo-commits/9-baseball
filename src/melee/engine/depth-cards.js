@@ -13,6 +13,9 @@
 //   stackOnCover N            a guard card: +N for each shot caught inside its own cells.
 //   tally {need, energy, stack}  막아 낸 수: paid once when the turn caught at least `need` shots (guard or parry).
 //   flourish                  the turn's 화려한 막기 is drawn in full (presentation only).
+//   strikeOnBlock N           베기: +N strike damage for each shot caught this turn (guard or parry).
+//   echo K                    the turn's whole 베기 lands once more for K of what it dealt (needs a strike this turn).
+//   strikeNext N              next turn's first 베기 hits N harder; lost if that turn has none.
 //   sole                      its spend is the choice: no other spender may share the turn.
 //   spend {…}                 spent all at once by payoffs: strike / counter / shield per point, draw / energy capped.
 
@@ -44,6 +47,8 @@ const card = (name, rarity, cost, text, effect = {}) => ({ name, rarity, role: '
 const FLOURISH = { flourish: true, since: 6 };
 // 받은 영상의 장면으로 만든 카드 (작가 확정 2026-12-26). 보상 버전 7부터 나온다. sole: 축을 쓰는 다른 카드와 함께 낼 수 없다
 const SCENE = { since: 7 };
+// 2단계 (작가 확정 2026-12-26). 보상 버전 8부터 나온다
+const SCENE2 = { since: 8 };
 
 export const DEPTH_CARDS = Object.freeze({
   // 공용 12장: 어떤 전사의 덱에도 들어간다.
@@ -82,6 +87,8 @@ export const DEPTH_CARDS = Object.freeze({
   heroMoon: { ...card('달빛 관통', 'uncommon', 2, '제자리에서 꿰뚫는 베기 · 원 14 / 중 10 / 밀착 6', { ...SCENE, strike: STRIKE(14, 10, 6) }), owner: 'hero' },
   heroLock: { ...card('맹세의 자물쇠', 'uncommon', 1, '이번 턴 첫 피격 피해 −3 · 검흔을 모두 써서 1마다 −3 더 · 검흔을 쓰는 카드는 한 턴에 하나',
     { ...SCENE, shield: 3, spend: { shield: 3 }, sole: true }), owner: 'hero' },
+  heroShade: { ...card('붉은 그림자', 'rare', 1, '소모 · 베기와 함께 낸다 · 이번 턴의 베기를 분신이 절반 피해로 따라 벤다',
+    { ...SCENE2, exhaust: true, echo: .5 }), owner: 'hero' },
 
   // 카르나 · 화력: 받아낸 충격을 강반격에 싣는다.
   karnaStoke: { ...card('풀무질', 'common', 0, '이번 턴 패링 반격 +2 · 패링할 때마다 화력 +2', { counterBonus: 2, stackOnParry: 2 }), owner: 'karna' },
@@ -131,6 +138,9 @@ export const DEPTH_CARDS = Object.freeze({
     { ...FLOURISH, tally: { need: 2, stack: 2, energy: 1 } }), owner: 'liv' },
   livPetal: { ...card('꽃비', 'uncommon', 0, '가시를 모두 써서 1마다 다음 턴 기력 +1 (최대 3) · 가시를 쓰는 카드는 한 턴에 하나',
     { ...SCENE, spend: { energy: 1 }, sole: true }), owner: 'liv' },
+  livStorm: { ...card('금빛 회오리', 'rare', 2, '소모 · 베기 · 원 4 / 중 8 / 밀착 12 · 이번 턴 막은 화살마다 +5 (가드·패링)',
+    { ...SCENE2, exhaust: true, strike: STRIKE(4, 8, 12), strikeOnBlock: 5 }), owner: 'liv' },
+  livStake: { ...card('사슬 말뚝', 'uncommon', 1, '가시 +1 · 다음 턴 첫 베기 +10', { ...SCENE2, stack: 1, strikeNext: 10 }), owner: 'liv' },
 });
 
 const GAIN_FIELDS = ['stack', 'stackOnParry', 'stackOnGuard', 'stackOnHit', 'stackOnLink', 'stackOnCover', 'tally'];
@@ -171,7 +181,7 @@ export function depthRoles(def) {
   if (!def?.depth) return [];
   return [
     def.role === 'cover' && '방어',
-    def.strike && '베기',
+    (def.strike || def.echo || def.strikeNext) && '베기',
     (def.hpCost || def.woundStrike || def.woundEnergy || def.stackOnHit) && '위험',
     def.draw && '뽑기',
     (def.energyNext || def.energyNow || def.tally?.energy || def.spend?.energy) && '기력',

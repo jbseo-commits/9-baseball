@@ -1535,6 +1535,8 @@ function Battle({ touchParry = true, range, drill, onDrill, trust: startTrust = 
               </button>}
             {planning && axis && <span className="melee-axis" title={axis.text} aria-label={`${axis.name} ${axis.stacks}`}>
               {axis.name} <b>{axis.stacks}</b></span>}
+            {planning && battle.pilot?.strikeBoost > 0 && <span className="melee-axis" title="이번 턴에 베기를 내지 않으면 사라진다" aria-label={`말뚝, 이번 턴 첫 베기 ${battle.pilot.strikeBoost} 증가`}>
+              말뚝 <b>+{battle.pilot.strikeBoost}</b></span>}
             {playing && <>
               <button type="button" onClick={skipTurn}>넘기기</button>
               <button type="button" className="pause-battle" aria-haspopup="dialog"

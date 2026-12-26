@@ -420,9 +420,9 @@ export function commitTurn(state, plan, timing = null) {
 
   // 베기 lands once the volley is over, if the hero is still standing. A boss's first phase stops at half.
   if (depth?.strike != null && depth.strikeCards.length && !result && !phaseChanged) {
-    const { hits } = volleyContacts(events);
+    const { hits, parries, guards } = volleyContacts(events), blocks = parries + guards;
     const floor = s.encounter?.tier === 'boss' && s.enemy.phase === 1 ? Math.floor(s.enemy.maxHp / 2) : 0;
-    const enemyDamage = Math.max(0, Math.min(s.enemy.hp - floor, armored(s, strikeDamage(depth, hits))));
+    const enemyDamage = Math.max(0, Math.min(s.enemy.hp - floor, armored(s, strikeDamage(depth, hits, blocks))));
     s.enemy.hp -= enemyDamage;
     s.stats.damageDealt += enemyDamage;
     s.stats.strikes = (s.stats.strikes ?? 0) + 1;
@@ -430,6 +430,15 @@ export function commitTurn(state, plan, timing = null) {
     if (s.enemy.hp === 0) result = 'won';
     events.push({ type: 'strike', kinds: depth.strikeCards.map(({ kind }) => kind), name: depth.strikeCards.map(({ name }) => name).join(' · '),
       wounds: depth.woundStrike ? hits : 0, heavy: depth.strikeCards.some(({ heavy }) => heavy), enemyDamage, playerHp: s.player.hp, enemyHp: s.enemy.hp });
+    // 붉은 그림자: 남은 적을 분신이 한 번 더 벤다
+    if (depth.echo && !result && !phaseChanged) {
+      const again = Math.max(0, Math.min(s.enemy.hp - floor, Math.floor(armored(s, strikeDamage(depth, hits, blocks)) * depth.echo)));
+      s.enemy.hp -= again;
+      s.stats.damageDealt += again;
+      phaseChanged = floor > 0 && again > 0 && s.enemy.hp === floor;
+      if (s.enemy.hp === 0) result = 'won';
+      if (again) events.push({ type: 'shade', kind: depth.strikeCards.at(-1).kind, enemyDamage: again, playerHp: s.player.hp, enemyHp: s.enemy.hp });
+    }
   }
 
   // The action was reserved before the attack. Resolve it once, after the actual contacts in this volley.
