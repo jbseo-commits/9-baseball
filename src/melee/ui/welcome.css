@@ -31,8 +31,6 @@
 .welcome-beat:active { scale: .975; }
 .welcome[data-beats='3'] .welcome-beat { animation: welcome-lift 1.5s ease-in both; }
 @keyframes welcome-lift { 40% { filter: brightness(1); } 100% { filter: brightness(2.6); scale: 1.1; } }
-.welcome-ring { position: absolute; width: 70px; height: 70px; margin: -35px; border: 4px solid var(--lit); border-radius: 50%; animation: welcome-ring .7s ease-out both; pointer-events: none; }
-@keyframes welcome-ring { from { scale: .2; } to { scale: 4.6; opacity: 0; } }
 
 /* 눈을 뜬다: 그 사람의 눈으로 웅덩이를 내려다본다 */
 .welcome .welcome-eyes { overflow: hidden; background: #0c1626; }
@@ -112,7 +110,7 @@
 }
 @media (max-height: 360px) and (orientation: landscape) { .welcome-hearts .welcome-body { height: 41dvh; } .welcome-choices canvas { height: 33dvh; } .welcome-choices button > span { padding: 4px 10px 5px; } .welcome { font-size: 15px; } .welcome h1 { font-size: 19px; } .welcome-way .welcome-words p { font-size: 14px; } .welcome-choices small { font-size: 13px; } }
 @media (max-width: 340px) and (orientation: portrait) { .welcome { font-size: 16px; } .welcome-choices small { font-size: 13px; } .welcome-choices button > span { padding: 5px 10px 6px; font-size: 14px; } }
-@media (prefers-reduced-motion: reduce) { .welcome *, .welcome *::before { animation: none !important; transition: none !important; } .welcome-ring, .welcome-lid { display: none; } }
+@media (prefers-reduced-motion: reduce) { .welcome *, .welcome *::before { animation: none !important; transition: none !important; } .welcome-lid { display: none; } }
 
 /* 처음 켠 사람의 첫 화면, 첫 싸움의 단추 풀이 */
 .premiere-newcomer { word-break: keep-all; margin: 0 0 14px; font-size: 17px; line-height: 1.55; color: #f3e4c8; text-shadow: 0 1px 4px #000; }

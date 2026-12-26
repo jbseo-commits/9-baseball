@@ -5,6 +5,7 @@ import livFallen from '../../../assets/melee/key-art/liv-lose.webp';
 import stoneUrl from '../../../assets/melee/prologue/vault-stone.png';
 import gateUrl from '../../../assets/melee/bg-gate.webp';
 import gripUrl from '../../../assets/melee/prologue/voice-grip.png';
+import { ringCells } from '../ui/pixel-ring.js';
 import { MOODS, moodSheet } from './key-art.js';
 
 export const MINT = [159, 240, 223]; // 맥박에서 '나'의 색과 같다 (ui/TwinPulse.jsx)
@@ -51,6 +52,11 @@ export function paintBody(g, { w, h, chest, tint, tempo, dots }, { t, beats = 0,
     px[i + 3] = 255;
   }
   g.clearRect(0, 0, w, h); g.putImageData(out, 0, 0);
+  // 두드린 자리에서 번지는 도트 고리 (docs/melee/MODEL-SHEET.ko.md: 고리도 같은 크기의 도트로 그린다)
+  if (since != null && since < .7) for (const [r, late] of [[since * 210, 0], [(since - .12) * 210, 1]]) if (r > 3) {
+    g.fillStyle = late ? '#5b2a35' : `rgb(${tint.map(c => Math.round(c * (1 - since))).join()})`;
+    for (const [x, y] of ringCells(Math.round(r), late ? 1 : 2, since > .4 ? 5 : 0)) g.fillRect(chest[0] + x, chest[1] + y, 1, 1);
+  }
   // 가슴에서 떠오르는 불티
   const n = faint ? 3 : 7 + beats * 5;
   for (let i = 0; i < n; i++) {

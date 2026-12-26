@@ -173,8 +173,7 @@ export default function Welcome({ onDone, onLeave }) {
     {step === 'wake' && <section className="welcome-wake">
       <div className="welcome-words" aria-live="polite" key={beats}><h1 ref={lead} tabIndex={-1}>{WAKE[beats]}</h1></div>
       <button type="button" data-heart={heart.id} className="welcome-beat" aria-label="심장을 두드린다" onClick={thump}>
-        <Painted art={bodies[heart.id]} size={BODIES[heart.id]} className="welcome-body" paint={(g, art, t) => paintBody(g, art, { t, beats, since: ago(hit.current), faint: !beats })} />
-        {beats > 0 && <i key={beats} className="welcome-ring" style={{ left: BODIES[heart.id].chest[0] / BODIES[heart.id].w * 100 + '%', top: BODIES[heart.id].chest[1] / BODIES[heart.id].h * 100 + '%' }} />}</button>
+        <Painted art={bodies[heart.id]} size={BODIES[heart.id]} className="welcome-body" paint={(g, art, t) => paintBody(g, art, { t, beats, since: ago(hit.current), faint: !beats })} /></button>
       <small className="welcome-guide">심장을 두드려 깨워 주세요 <b>{'●'.repeat(beats)}{'○'.repeat(3 - beats)}</b></small>
     </section>}
     {step === 'eyes' && <button type="button" className="welcome-eyes" data-touched={touched || undefined} aria-label={touched ? '고개를 든다' : '물을 건드린다'} onClick={dip}>
