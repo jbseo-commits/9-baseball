@@ -17,8 +17,8 @@ export const NAIL = {
   },
   'NAIL-N03': {
     name: '쐐기 틈', text: '지난 턴 카드를 놓은 자리에 쐐기를 박아 관통한다.',
-    plan: ({ m }) => m.c == null ? { move: '쐐기발', beats: [s(6), a(4)], note: '놓은 자리를 다음에 뚫는다', fx: 'nail' }
-      : { move: '쐐기 박기', beats: [p(m.c), s(m.c === 6 ? 8 : 6)], tone: 'threat', marks: [m.c], note: `놓았던 ${word(m.c)}를 뚫는다`, fx: 'nail' },
+    plan: ({ n, m }) => m.c == null ? { move: '쐐기발', beats: [g(6), a(4)], note: '놓은 자리를 다음에 뚫는다', fx: 'nail' }
+      : { move: '쐐기 박기', beats: [p(m.c), n % 2 ? g(m.c === 6 ? 8 : 6) : s(m.c === 6 ? 8 : 6)], tone: 'threat', marks: [m.c], note: `놓았던 ${word(m.c)}를 뚫는다`, fx: 'nail' },
     learn: (_, r) => ({ c: r.centers[0] ?? null }),
   },
   'NAIL-N04': {

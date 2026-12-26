@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
+import { loadEncounter } from './plain-encounter.js';
 import { createGatePractice, gatePracticeTasks, reviewGatePractice } from '../../src/melee/campaign/gate-prologue.js';
 import { ENEMIES, REGIONS } from '../../src/melee/campaign/route.js';
 import { encounterIntent } from '../../src/melee/engine/encounter.js';

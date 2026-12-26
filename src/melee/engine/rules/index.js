@@ -16,6 +16,23 @@ export const ruleOf = state => state.encounter?.rule ? RULES[state.encounter.id]
 
 const context = (state, turn = state.turn, distance = state.distance) => ({ n: turn, d: distance, phase: state.enemy.phase ?? 1, m: state.enemy.rule ?? {}, answer: state.enemy.answer, dice: dice(state) });
 
+/** 지도에서 미리 알려 줄 공격들: 규칙을 몇 턴 굴려 본 박자 묶음 (전투의 뽑기와는 무관하다) */
+export function rulePackets(id) {
+  const rule = RULES[id];
+  if (!rule) return [];
+  const boss = id.includes('-B'), out = [];
+  for (const phase of boss ? [1, 2] : [1]) for (const d of ['far', 'mid', 'close']) {
+    let m = {};
+    for (let n = 1; n <= 6; n++) {
+      const ctx = { n, d, phase, m, answer: null, dice: dice({ seed: 1, encounter: { id } }) }, plan = rule.plan(ctx);
+      if (plan.tone !== 'open') out.push(plan.beats);
+      const { push, bind, heal, ...memory } = rule.learn(ctx, { hits: [], parries: [], guards: [], evaded: false, perfect: false, dealt: 6, broken: false, covered: [], centers: [], moved: false, move: null });
+      m = memory;
+    }
+  }
+  return out;
+}
+
 export const planRule = state => ruleOf(state)?.plan(context(state)) ?? null;
 
 /** 한 턴에 있었던 일. 규칙은 이것만 보고 배운다. */

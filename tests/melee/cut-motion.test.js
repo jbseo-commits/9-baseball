@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
 import { battleArt } from '../../src/melee/art/repertoire.js';
-import { loadEncounter } from '../../src/melee/art/encounter-assets.js';
+import { loadEncounter } from './plain-encounter.js';
 import { cardDefOf, commitTurn, createBattle, emptyPlan } from '../../src/melee/engine/index.js';
 import { ClipClock } from '../../src/melee/stage/clip-clock.js';
 import { cutScore, cutOffset } from '../../src/melee/stage/cut-motion.js';
