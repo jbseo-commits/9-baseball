@@ -65,6 +65,11 @@ it.each(['hero','liv'])('the return book plays only the endings %s has actually 
   tap('다음 장면');
   expect(screen.getByText(fighter==='liv'?/갈고리 자루로/:/칼자루로/)).toBeTruthy();
   tap('다음 장면');
+  if (fighter === 'hero') {
+    expect(screen.getByText('해 질 녘의 관문.')).toBeTruthy();
+    expect(document.querySelector('.key-dusk').dataset.fighter).toBe('hero');
+    tap('다음 장면');
+  }
   expect(screen.getByText(fighter==='liv'?/나루의 영혼이 풀려난다.*손을 내민다/:/칼을 집어넣고/)).toBeTruthy();
   const read = () => document.querySelector('.journey-cut canvas[data-touch]')?.dataset.touch;
   expect(read()).toBe(fighter === 'liv' ? 'landing' : 'hand');
@@ -78,6 +83,10 @@ it.each(['hero','liv'])('the return book plays only the endings %s has actually 
   if (fighter === 'liv') {
     expect(screen.getByText(/들리죠/)).toBeTruthy();
     tap('다음 장면');
+    expect(screen.getByText(/뒤를 돌아보지 않는다/)).toBeTruthy();
+    expect(document.querySelector('.key-dusk').dataset.fighter).toBe('liv');
+    tap('다음 장면');
+    expect(screen.getByText(/까닭 모를 눈물/)).toBeTruthy();
     expect(document.querySelector('.cut-last-boat .order-recall')).toBeTruthy();
     expect(screen.getByText(/누구의 것이었을까/)).toBeTruthy();
   }

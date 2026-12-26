@@ -1,0 +1,67 @@
+/* 작가가 준 원화의 자리 (KeyArt.jsx). 도트가 뭉개지지 않게 가장 가까운 점으로 늘린다. */
+.key-figure, .key-deck, .key-petals { position: absolute; inset: 0; display: block; pointer-events: none; }
+.key-figure, .key-petals { --petal: #e0283c; }
+:is(.key-figure, .key-deck)[data-fighter='liv'] .key-petals { --petal: #ffc94a; }
+.key-figure[data-view='lose'] .key-petals { --petal: #8d8a94; } /* 꽃잎 대신 재 */
+.journey-cut .key-dusk { position: absolute; inset: 0 0 0 41%; overflow: hidden; pointer-events: none; z-index: -1; }
+.key-dusk > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+.key-dusk::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #0a101a, #0a101ae0 5%, transparent 24%); }
+.key-figure > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; image-rendering: pixelated; filter: drop-shadow(0 7px 7px #050911a6); transform-origin: 50% 40%; }
+.key-petals { overflow: hidden; }
+.key-petals i { position: absolute; top: -4%; left: var(--x); width: var(--s); height: calc(var(--s) * .6); background: var(--petal); opacity: 0; rotate: var(--r); }
+.key-deck { overflow: hidden; }
+.key-deck > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 35%; }
+.melee-root .melee-hp-face.mood-face { display: block; background-size: 600% 100%; background-repeat: no-repeat; image-rendering: pixelated; }
+@media (prefers-reduced-motion: no-preference) {
+  .key-figure > img { animation: key-in .35s ease-out both, key-near 9s ease-out .35s both; }
+  .key-figure[data-view='back'] > img { animation: key-turn .7s cubic-bezier(.2, .8, .3, 1) both; }
+  .key-deck > img { animation: key-fade .4s ease-out both, key-near 12s ease-out both; }
+  .key-dusk > img { animation: key-fade .8s ease-out both, key-near 16s ease-out both; }
+  .key-petals i { animation: key-fall var(--d) linear var(--w) infinite; }
+  .key-figure[data-view='lose'] .key-petals i { animation-duration: calc(var(--d) * 1.8); }
+  .mood-face:not([data-mood='calm']) { animation: mood-pop .16s ease-out; }
+}
+@keyframes key-in { from { opacity: 0; translate: -10px 0; } }
+@keyframes key-fade { from { opacity: 0; } }
+@keyframes key-near { from { scale: 1; } to { scale: 1.05; } }
+@keyframes key-turn { 0% { opacity: 0; scale: .97; } 25% { opacity: 1; } 100% { scale: 1.08; } }
+@keyframes key-fall { 0% { opacity: 0; transform: none; } 12% { opacity: .85; } 80% { opacity: .7; } 100% { opacity: 0; transform: translate(-90px, 105vh) rotate(300deg); } }
+@keyframes mood-pop { 0% { scale: 1.18; } }
+
+/* 캐릭터 선택 */
+.premiere-portrait .key-figure { inset: 4% 2% 7%; }
+.premiere-roster[data-leaving] .premiere-details, .premiere-roster[data-leaving] .premiere-options { opacity: .35; transition: opacity .3s; }
+
+/* 덱 선택: 왼쪽 큰 자리(세로 화면은 위쪽) */
+.deck-run.deck-doctrines .deck-run-heading .key-deck {
+  inset: auto; left: max(0px, (100% - 1560px)/2); top: 0; width: min(38vw, 780px); height: 100dvh; z-index: -1;
+  -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent); mask-image: linear-gradient(90deg, #000 72%, transparent);
+}
+@media (min-width: 560px) and (max-width: 744px) { .deck-run.deck-doctrines .deck-run-heading .key-deck { width: 28vw; } }
+@media (max-width: 559px) {
+  .deck-run.deck-doctrines .deck-run-heading .key-deck { width: 100%; height: 34dvh; left: 0;
+    -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+  .key-deck > img { object-position: 50% 26%; }
+}
+
+/* 이겼을 때와 쓰러졌을 때. 무대에도 같은 인물이 서 있으니 무대를 어둠으로 덮는다 */
+
+.melee-root > .melee-result:has(.result-figure) { background: linear-gradient(90deg, #0d0e1af5 30%, #0d0e1ad9 62%, #0d0e1ab0); }
+.melee-root > .melee-result.r-lost .result-figure > img { filter: brightness(.86) saturate(.8) drop-shadow(0 7px 7px #050911a6); }
+.melee-root > .melee-result .result-figure { inset: auto; left: 2vw; bottom: 0; width: min(42vw, 92vh); height: 92vh; }
+.melee-root > .melee-result:has(.result-figure) { padding-left: 38vw; }
+@media (orientation: landscape) { .melee-root > .melee-result.r-lost .result-figure { width: min(35vw, 86vh); } }
+@media (orientation: portrait) {
+  .melee-root > .melee-result .result-figure { left: 50%; translate: -50% 0; top: 4vh; bottom: auto; width: 100vw; height: 40vh; }
+  .melee-root > .melee-result:has(.result-figure) { padding-left: 0; padding-top: 44vh; }
+  .melee-root > .melee-result.r-lost .result-figure { height: 26vh; }
+  .melee-root > .melee-result.r-lost:has(.result-figure) { padding-top: 32vh; }
+}
+/* 검은 검사의 뒤돌아보는 원화는 상반신이라 아래를 어둠에 잇는다 */
+.premiere-portrait .key-figure[data-fighter='hero'][data-view='back'] { bottom: 0; }
+.key-figure[data-fighter='hero'][data-view='back'] > img { -webkit-mask-image: linear-gradient(#000 76%, transparent 98%); mask-image: linear-gradient(#000 76%, transparent 98%); }
+.premiere-roster[data-leaving] .premiere-view { visibility: hidden; }
+@media (max-aspect-ratio: 6/5), (max-width: 510px) {
+  .journey-cut .key-dusk { inset: 0 0 auto; height: var(--scene-h); }
+  .key-dusk::after { background: linear-gradient(0deg, #0a101a, transparent 16%); }
+}

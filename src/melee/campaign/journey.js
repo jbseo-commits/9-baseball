@@ -78,7 +78,8 @@ export const FIGHTER_EPILOGUES = {
 };
 
 // What letting go costs her. The count to three answers the memory at the gate.
-export const LIV_FORGETS = '나루를 보내 준 대가로, 리브는 나루를 잊었다. 이제는 셋을 세어도 뒤를 돌아보지 않는다. 까닭 모를 눈물이 흐른다.';
+// 노을의 배에서 앞만 보는 장면(dusk)과, 빈 배에서 우는 장면(forget)으로 나누어 보인다.
+export const LIV_FORGETS = ['나루를 보내 준 대가로, 리브는 나루를 잊었다. 이제는 셋을 세어도 뒤를 돌아보지 않는다.', '까닭 모를 눈물이 흐른다.'];
 export const LIV_TESTIMONY = { ...AFTER_ENDING, lines: [AFTER_ENDING.lines[0],
   '연이 지도를 펼친다. 곁에는 리브가 남긴 기록이 있다. 정작 리브는 거기 적힌 이름을 기억하지 못한다. 이번에는 종을 묶은 자를 찾으러 간다.'] };
 
@@ -91,6 +92,13 @@ export function journeyEnding(clears, fighterId, bond, path) {
     : path?.lastUnited ? 'together' : path?.answer;
   const scene = voice ? { ...ending, gesture, voices:{ ...ending.voices, [cut]:[[fighterId === 'liv' ? '리브' : '검은 검사', voice]] } } : ending;
   return bond ? { ...scene, lines:[bond.returnLine, ...scene.lines] } : scene;
+}
+
+// 검은 검사는 노을 지는 열린 문 앞에 먼저 선다(dusk). 칼은 그다음 장면에서 집어넣는다. 문장은 그대로이고 나누는 자리만 다르다.
+function atTheGate(own, rest, fighterId) {
+  const gate = '해 질 녘의 관문.';
+  if (fighterId !== 'hero' || !rest[0].startsWith(gate)) return [own, ...rest];
+  return [gate, own, rest[0].slice(gate.length).trim(), ...rest.slice(1)];
 }
 
 function baseEnding(clears, fighterId) {
@@ -115,8 +123,8 @@ function baseEnding(clears, fighterId) {
     ...(fighterId === 'liv' && { forget: [['리브', '이 물건은 누구의 것이었을까. 버릴 수가 없네.']] }),
   };
   return { ...ending, ...(fighterId === 'hero' || fighterId === 'liv' ? { voices } : {}),
-    lines: [ending.lines[0], ending.lines[1].replace('칼자루로', hand), own, ...ending.lines.slice(2),
-      ...(fighterId === 'liv' ? [LIV_FORGETS] : [])] };
+    lines: [ending.lines[0], ending.lines[1].replace('칼자루로', hand), ...atTheGate(own, ending.lines.slice(2), fighterId),
+      ...(fighterId === 'liv' ? LIV_FORGETS : [])] };
 }
 
 // Only a live player and this fighter heard the last exchange. It does

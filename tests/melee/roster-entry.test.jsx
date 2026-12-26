@@ -1,11 +1,18 @@
 // @vitest-environment happy-dom
 import React from 'react';
-import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Roster } from '../../src/melee/ui/Premiere.jsx';
 import { fighterFor } from '../../src/melee/engine/index.js';
 
-afterEach(cleanup);
+beforeEach(() => { vi.useFakeTimers(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); });
+
+// 인물이 뒤돌아보고 나서 떠난다
+const leaveBy = name => {
+  fireEvent.click(screen.getByRole('button', { name }));
+  act(() => { vi.advanceTimersByTime(750); });
+};
 
 function renderRoster(props) {
   const handlers = { onSelect: vi.fn(), onBack: vi.fn(), onMap: vi.fn(), onExpedition: vi.fn(), onPrologue: vi.fn() };
@@ -15,7 +22,7 @@ function renderRoster(props) {
 
 it('sends a returning player into the deck expedition, not the practice map', () => {
   const h = renderRoster({ canContinue: true });
-  fireEvent.click(screen.getByRole('button', { name: /원정 출전/ }));
+  leaveBy(/원정 출전/);
   expect(h.onExpedition).toHaveBeenCalledTimes(1);
   expect(h.onMap).not.toHaveBeenCalled();
   // the practice map stays one tap away for returning players
@@ -25,7 +32,7 @@ it('sends a returning player into the deck expedition, not the practice map', ()
 
 it('offers to continue a saved expedition', () => {
   const h = renderRoster({ canContinue: true, savedRun: true });
-  fireEvent.click(screen.getByRole('button', { name: /원정 이어하기/ }));
+  leaveBy(/원정 이어하기/);
   expect(h.onExpedition).toHaveBeenCalledTimes(1);
 });
 
@@ -43,9 +50,9 @@ it('keeps the starting cards available behind a disclosure and resets it for ano
 
 it('starts with the prologue for a new player and lets them skip straight into the expedition', () => {
   const h = renderRoster({ canContinue: false });
-  fireEvent.click(screen.getByRole('button', { name: /프롤로그 시작/ }));
+  leaveBy(/프롤로그 시작/);
   expect(h.onPrologue).toHaveBeenCalledTimes(1);
-  fireEvent.click(screen.getByRole('button', { name: '바로 원정' }));
+  leaveBy('바로 원정');
   expect(h.onExpedition).toHaveBeenCalledTimes(1);
   expect(h.onMap).not.toHaveBeenCalled();
 });
@@ -68,8 +75,8 @@ it.each([false, true])('offers the Ego lesson before and after a save (saved=%s)
   const h = renderRoster({ ego: true, canContinue: saved, mapAvailable: true, savedRun: saved });
   fireEvent.click(screen.getByRole('button', { name: '연습·도전' }));
   expect(h.onMap).toHaveBeenCalledOnce();
-  fireEvent.click(screen.getByRole('button', { name: /에고 튜토리얼/ }));
+  leaveBy(/에고 튜토리얼/);
   expect(h.onPrologue).toHaveBeenCalledOnce();
-  fireEvent.click(screen.getByRole('button', { name: saved ? /원정 이어하기/ : /바로 원정/ }));
+  leaveBy(saved ? /원정 이어하기/ : /바로 원정/);
   expect(h.onExpedition).toHaveBeenCalledOnce();
 });

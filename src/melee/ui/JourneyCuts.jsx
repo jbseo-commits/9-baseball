@@ -9,6 +9,7 @@ import GateRain from './GateRain.jsx';
 import { touchTimings } from '../art/first-touch.js';
 import { FirstTouch } from './FirstTouch.jsx';
 import { ListeningPlace } from './ListeningPlace.jsx';
+import { DuskScene } from './KeyArt.jsx';
 import './journey-cuts.css';
 
 // Match the original narrative beats, including a possible independent bond prelude.
@@ -17,7 +18,7 @@ export function journeyShots({ failed, clears, fighter, bond }) {
   if (failed) return ['fall', 'wake'];
   const intro = bond ? ['promise'] : [];
   if (clears > 3) return [...intro, 'distant', 'map'];
-  if (clears === 3) return [...intro, 'advance', 'reply', fighter === 'liv' ? 'landing' : 'hand', 'bread', 'together', ...(fighter === 'liv' ? ['forget'] : [])];
+  if (clears === 3) return [...intro, 'advance', 'reply', ...(fighter === 'hero' ? ['dusk'] : []), fighter === 'liv' ? 'landing' : 'hand', 'bread', 'together', ...(fighter === 'liv' ? ['dusk', 'forget'] : [])];
   return [...intro, 'bridge', clears === 2 ? 'knock' : 'name', 'wake'];
 }
 
@@ -26,7 +27,7 @@ const direction = {
   promise: ['camp', 'speak', 'cloth'], distant: ['causeway', 'stand', 'rope'],
   map: ['camp', 'speak', 'cloth'], advance: ['causeway', 'stand', 'cloth'],
   knock: ['causeway', 'stand', 'doorKnock'], reply: ['causeway', 'stand', 'doorKnock'],
-  forget: ['sunset', 'stand', 'water'], landing: ['causeway', 'rise', 'water'], bread: ['sunset', 'speak', 'cloth'],
+  forget: ['sunset', 'stand', 'water'], dusk: ['sunset', 'stand', 'cloth'], landing: ['causeway', 'rise', 'water'], bread: ['sunset', 'speak', 'cloth'],
   hand: ['sunset', 'stand', 'cloth'], together: ['sunset', 'wait', 'doorOpen'],
   bridge: ['causeway', 'stand', 'rope'], name: ['causeway', 'stand', 'breath'],
 };
@@ -50,6 +51,7 @@ function Scene({ id, fighter, field, enemy, onSound, gesture }) {
   if (['reply','hand','landing','bread','together'].includes(id) && (fighter === 'hero' || fighter === 'liv')) {
     return <FirstTouch gesture={gesture} shot={id} fighter={fighter} onSound={onSound} />;
   }
+  if (id === 'dusk') return <DuskScene fighter={fighter} />;
   // The same empty boat she once kept looking back at.
   if (id === 'forget') return <div className="cut-last-boat"><ListeningPlace liv fallback={null} /></div>;
   const together = ['map', 'together', 'promise'].includes(id);

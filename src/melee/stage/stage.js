@@ -2756,6 +2756,7 @@ export class MeleeStage {
         return;
       }
       case 'blackout':
+        this.onCue(c);
         if (this.script) this.blackout?.start(t + c.wind - frozenBefore(this.script, t + c.wind), c.wind);
         return;
       case 'zoom':
