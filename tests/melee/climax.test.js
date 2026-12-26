@@ -2,6 +2,7 @@ import { beforeAll, expect, it } from 'vitest';
 import { castArt } from '../../src/melee/art/cast.js';
 import { loadFlow } from '../../src/melee/art/flow.js';
 import { reelPose } from '../../src/melee/art/reel.js';
+import { DARK_FILMS, darkFrame, darkSpan, darkness } from '../../src/melee/stage/blackout.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
 
 const arts = {};
@@ -46,4 +47,48 @@ it('can end the fight on the thrust', () => {
   const cut = cues.find(c => c.reel === 'climax' && c.beat === 'cut');
   expect(cues.find(c => c.pose === 'archer-down').t).toBeGreaterThan(cut.t);
   expect(cues.find(c => c.pose === 'hero-victory').t).toBeGreaterThan(cut.t);
+});
+
+it('plays every frame of the sent film after the hit, and covers the stage for all of it', () => {
+  for (const film of Object.values(DARK_FILMS)) {
+    const { cut, out } = darkSpan(film), wind = .56;
+    expect(cut).toBeLessThan(1.6); // 보상이라도 오래 붙들지 않는다
+    expect(darkFrame(film, -wind, wind)).toBe(film.first);
+    expect(darkFrame(film, 0, wind)).toBe(film.hit);
+    const shown = new Set(Array.from({ length: 400 }, (_, i) => darkFrame(film, i / 200, wind)));
+    for (let n = film.hit; n <= film.end; n++) expect(shown.has(n)).toBe(true);
+    for (let age = -wind + .06; age <= cut; age += .02) expect(darkness(film, age, wind)).toBe(1);
+    expect(darkness(film, -wind - .1, wind)).toBeCloseTo(0, 5);
+    expect(darkness(film, cut + out, wind)).toBeCloseTo(0, 5);
+  }
+});
+
+it('waits for the film without moving the hit or the damage, and starts it with any lead or readying card', () => {
+  for (const who of ['hero', 'liv']) {
+    const events = volley([0, 1, 2].map(i => shot(i, 'parry'))), dark = darkSpan(DARK_FILMS[who]);
+    const old = run(who, events), now = run(who, events, { darkFilm: dark });
+    const hit = s => s.cues.findLast(c => c.type === 'number' && c.actor === 'archer');
+    expect([hit(now).t, hit(now).value]).toEqual([hit(old).t, hit(old).value]);
+    expect(now.duration).toBeGreaterThanOrEqual(hit(now).t + dark.cut + dark.out);
+    expect(now.duration - old.duration).toBeLessThan(1.4);
+    for (const extra of [{}, { lead: .7 }, { lead: .7, empower: { span: .4, quick: true } }]) {
+      const s = run(who, events, { darkFilm: dark, ...extra }), c = s.cues.find(c => c.type === 'blackout');
+      expect(c.t + c.wind).toBeCloseTo(hit(s).t, 2); // 앞에 무엇이 끼어도 찌르는 장과 피해가 함께 온다
+    }
+    expect(run(who, events, { darkFilm: dark, reducedMotion: true }).cues.some(c => c.type === 'blackout')).toBe(false);
+    expect(run(who, volley([shot(0, 'parry'), shot(1, 'guard'), shot(2, 'guard')]), { darkFilm: dark }).cues.some(c => c.type === 'blackout')).toBe(false);
+  }
+});
+
+it('lets the enemy fall inside the film and stands ready before the stage comes back', () => {
+  for (const who of ['hero', 'liv']) {
+    const dark = darkSpan(DARK_FILMS[who]);
+    const s = run(who, [...volley([shot(0, 'parry'), shot(1, 'parry'), shot(2, 'parry', { enemyHp: 0 })]), { type: 'end', result: 'won' }], { darkFilm: dark });
+    const film = s.cues.find(c => c.type === 'blackout'), hit = film.t + film.wind, lifted = hit + dark.cut;
+    expect(s.cues.find(c => c.pose === 'archer-down').t).toBeLessThan(lifted);
+    const hero = s.cues.filter(c => c.type === 'pose' && c.actor === 'hero' && c.t > hit + .01);
+    expect(hero[0].pose).toBe('hero-ready');
+    expect(hero[0].t).toBeLessThan(lifted);
+    expect(s.cues.find(c => c.pose === 'hero-victory').t).toBeGreaterThan(lifted);
+  }
 });

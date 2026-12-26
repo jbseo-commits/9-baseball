@@ -227,7 +227,7 @@ function groupedBrace(cue, t, zone, beat, next) {
   if (accent) cue(t, 'fx', { fx: 'guardSkid', at: 'heroFeet', heavy: beat.rhythm === 'close' });
 }
 
-export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, sprint = false, grandWin = false, cinema = false, drawnCuts = [], filmTechniques = [], slip = false, guardFilms, finisherFilm, spin, empower, leapThrust = false, lead = 0 } = {}) {
+export function compileTurn(events, { reducedMotion = false, finisherCutIn = true, defenseFlow = true, exchangeMoves, whirl, cutChain, liveDefense, doctrineArt = false, masteryMotion, cutFighter, drawnParry = false, tech, overlap = false, bellCut = false, plunge = false, sprint = false, grandWin = false, cinema = false, drawnCuts = [], filmTechniques = [], slip = false, guardFilms, finisherFilm, spin, empower, leapThrust = false, darkFilm = null, lead = 0 } = {}) {
   // 손으로 맞춘 패링은 모두 화려하게, 안 누르고 막은 것은 담백하게 그린다. 규칙이 보는 정밀(precise)은 event에 그대로 남는다
   events = events.map(e => e.showy == null ? e : { ...e, precise: e.showy, exact: e.precise });
   const cues = [];
@@ -820,7 +820,7 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
     }
   }
   if (leapThrust && !reducedMotion && defenseFlow && distance === 'close' && !events.some(e => e.type === 'followup')) {
-    t += climax({ cues, freezes, slows }, { shots: events.filter(e => e.type === 'shot').length, tone: cutChain === 'liv' ? 'gold' : true });
+    t += climax({ cues, freezes, slows }, { shots: events.filter(e => e.type === 'shot').length, tone: cutChain === 'liv' ? 'gold' : true, dark: darkFilm });
   }
   if (lead) { // 타이밍 패링: 첫 화살이 오기 전에 자세를 읽을 틈을 준다
     for (const c of cues) c.t = round(c.t + lead);
