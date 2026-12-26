@@ -51,13 +51,20 @@ export const REEL = {
     learn: ({ m }, r) => m.loose ? {} : m.stuck && r.evaded ? { loose: true } : { stuck: true },
   },
   'REEL-E03': {
-    name: '태엽', text: '세 번 감으면 네 발이 한꺼번에 풀린다. 감는 동안 패링하면 태엽이 멈춘다.',
+    name: '태엽', text: '세 번 감으면 네 발이 한꺼번에 풀린다. 감는 동안 두 턴을 패링하면 태엽이 부러진다.',
     plan: ({ m }) => {
+      if (m.snapped) return { move: '부러진 태엽', ...open(7, '태엽을 갈아 끼운다'), gauge: [0, 3], fx: 'gear' };
       const w = m.w ?? 0;
-      return w < 2 ? { move: `태엽 ${w + 1}번`, beats: w ? [s(7), a(3)] : [s(7), a(5)], gauge: [w + 1, 3], note: '패링하면 감기가 멈춘다', fx: 'gear' }
+      return w < 2 ? { move: `태엽 ${w + 1}번`, beats: w ? [s(7), a(3)] : [s(7), a(5)], gauge: [w + 1, 3], note: m.jam ? '한 번 더 패링하면 부러진다' : '두 번 패링하면 부러진다', fx: 'gear' }
         : { move: '태엽 풀기', beats: [burst([7, 3, 5, 1], { power: -3 })], fixed: true, break: 'precise', tone: 'threat', gauge: [3, 3], note: '네 발이 한꺼번에', fx: 'gear' };
     },
-    learn: ({ m }, r) => ({ w: (m.w ?? 0) === 2 ? 0 : r.parries.length ? m.w ?? 0 : (m.w ?? 0) + 1 }),
+    learn: ({ m }, r) => {
+      const w = m.w ?? 0;
+      if (m.snapped) return {};
+      if (w === 2) return { snapped: r.broken };
+      const jam = (m.jam ?? 0) + (r.parries.length ? 1 : 0);
+      return jam > 1 ? { snapped: true } : { w: w + 1, jam };
+    },
   },
   'REEL-B01': {
     name: '쌍실', text: '왼 실패가 던진 것은 다음 턴 오른 실패가 거둔다. 패링으로 쳐 낸 실은 돌아오지 않는다.',

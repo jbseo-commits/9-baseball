@@ -1,5 +1,5 @@
 // 굴절 채굴조: 빛은 갈라지고 꺾인다
-import { a, beside, burst, clamp, g, native, open, p, s, shards, words } from './kit.js';
+import { a, beside, burst, calm, clamp, g, native, open, p, s, shards, words } from './kit.js';
 
 export const GLASS = {
   'GLASS-N01': {
@@ -53,19 +53,23 @@ export const GLASS = {
   },
   'GLASS-E03': {
     name: '거울 방패', text: '떨어져서 주는 피해는 거울이 거의 절반 튕긴다. 붙으면 거울이 비출 자리가 없다.',
-    plan: ({ n, d }) => ({ ...(n % 3 === 0 ? { move: '유리 바닥선', beats: [g(6), s(5), a(1)], break: 'evade', tone: 'threat' } : n % 3 === 1 ? { move: '편광', beats: [s(5), a(1)] } : { move: '편광 관통', beats: [p(5), a(8)] }),
+    plan: ({ n, d, m }) => m.dazed ? { move: '눈부신 방패병', ...open(5, '제 빛에 눈이 멀었다'), fx: 'shell' } : ({ ...(n % 3 === 0 ? { move: '유리 바닥선', beats: [g(6), s(5), a(1)], break: 'evade', tone: 'threat' } : n % 3 === 1 ? { move: '편광', beats: [s(5), a(1)] } : { move: '편광 관통', beats: [p(5), a(8)] }),
       armor: d === 'close' ? 1.25 : .6, note: d === 'close' ? '거울 안쪽이다' : '멀어서 피해가 준다', fx: 'shell' }),
-    learn: () => ({}),
+    learn: ({ m }, r) => ({ dazed: !m.dazed && r.broken }),
   },
   'GLASS-B01': {
-    name: '프리즘', text: '빛이 턴마다 갈래를 늘린다. 패링할 때마다 프리즘이 하나씩 꺼진다.',
+    name: '프리즘', text: '빛이 턴마다 갈래를 늘린다. 패링할 때마다 프리즘이 하나씩 꺼지고, 모두 끄면 틈이 난다.',
     plan: ({ n, m, phase, dice }) => {
       if (m.dark) return { move: '꺼진 프리즘', ...open(4, '프리즘이 모두 꺼졌다'), gauge: [0, 4] };
-      const l = m.l ?? 1, z = dice.spread(n, 4, phase === 1 ? [0, 1, 2, 3, 5] : [1, 3, 5, 6, 7, 8]), gauge = [l, 4], fx = 'glass';
+      const l = m.l ?? 2, z = dice.spread(n, 4, phase === 1 ? [0, 1, 2, 3, 5] : [1, 3, 5, 6, 7, 8]), gauge = [l, 4], fx = 'glass';
       if (l > 3) return { move: phase === 1 ? '세 면 반사' : '수렴점 균열', beats: phase === 1 ? [s(5), shards([1, 3, 7, 0], 5)] : [p(4), shards([0, 2, 6, 8], 5)], break: phase === 1 ? 'connect' : 'precise', tone: 'threat', gauge, fx, note: '끊으면 모두 꺼진다' };
-      return { move: ['', '두 줄 반사', '깨진 격자', '흩어진 빛'][l], gauge, fx, note: '패링하면 하나 꺼진다',
+      return { move: ['', '두 줄 반사', '깨진 격자', '흩어진 빛'][l], gauge, fx, note: '다 막으면 안 는다 · 패링하면 꺼진다',
         beats: l === 1 ? [s(z[0]), a(4)] : l === 2 ? [shards(z.slice(0, 2), 4), phase === 2 ? p(4) : a(4)] : [shards(z.slice(0, 3), 4), s(4), ...(phase === 2 ? [p(1)] : [])] };
     },
-    learn: ({ m, phase }, r) => m.dark ? { l: phase } : r.broken ? { dark: true } : (m.l ?? 1) > 3 ? { l: 2 } : { l: clamp((m.l ?? 1) + 1 - Math.min(2, r.parries.length), 1, 4) },
+    learn: ({ m }, r) => {
+      if (m.dark) return { l: 2 };
+      const l = m.l ?? 2, next = l > 3 ? 2 : clamp(l + 1 - calm(r), 0, 4);
+      return r.broken || !next ? { dark: true } : { l: next };
+    },
   },
 };

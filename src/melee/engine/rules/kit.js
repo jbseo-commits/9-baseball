@@ -29,6 +29,9 @@ export const words = list => [...new Set(list)].map(word).join(', ');
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const uniq = list => [...new Set(list)];
 
+/** 쌓이는 눈금을 되돌리는 힘: 패링 하나에 한 칸, 패링이 없어도 모두 막으면 한 칸. 패링이 유일한 답이 되지 않게 한다 */
+export const calm = r => Math.min(3, r.parries.length || (r.perfect ? 1 : 0));
+
 /** 열린 틈: 약한 한 발만 오고, 내가 준 피해는 1.5배다 */
 export const open = (zone, note, more = {}) => ({ beats: [s(zone, -4)], tone: 'open', armor: 1.5, note, ...more });
 

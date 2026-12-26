@@ -12,7 +12,7 @@ export const NAIL = {
   },
   'NAIL-N02': {
     name: '가짜 먼저', text: '첫 발은 간지러운 가짜, 한 박자 늦은 둘째가 진짜다.',
-    plan: ({ n, dice }) => { const [fake, real] = dice.spread(n, 2); return { move: '헛찌르기', beats: [burst([fake, real], { gaps: .5, power: [-5, 5] }), a(dice.at(n, [1, 3, 5, 7].filter(z => z !== real && z !== fake)))], marks: [real], note: `진짜는 ${word(real)}`, fx: 'nail' }; },
+    plan: ({ n, dice }) => { const [fake, real] = dice.spread(n, 2); return { move: '헛찌르기', beats: [burst([fake, real], { gaps: .5, power: [-5, 4] }), ...(n % 2 ? [] : [a(dice.at(n, [1, 3, 5, 7].filter(z => z !== real && z !== fake)), -2)])], marks: [real], note: `진짜는 ${word(real)}`, fx: 'nail' }; },
     learn: () => ({}),
   },
   'NAIL-N03': {
@@ -33,7 +33,7 @@ export const NAIL = {
   'NAIL-E01': {
     name: '두 홈', text: '멀면 윗홈에서 느리고 무거운 한 발, 붙으면 아랫홈에서 빠른 세 발이 나온다.',
     plan: ({ n, d, m }) => m.jam ? { move: '걸린 홈', ...open(1, '못이 홈에 걸렸다') }
-      : d === 'far' ? { move: '윗홈', beats: [native(0, 5)], note: '느리고 무겁다', fx: 'nail' }
+      : d === 'far' ? n % 2 ? { move: '윗홈', beats: [native(0, 5)], tone: 'threat', note: '느리고 무겁다', fx: 'nail' } : { move: '홈 긁기', beats: [native(1), a(1)], note: '다음 턴 다시 윗홈', fx: 'nail' }
         : d === 'close' ? { move: '아랫홈', beats: [burst([7, 7, 4], { gaps: .14, power: -2 })], tone: 'threat', break: 'precise', note: '빠른 세 발', fx: 'nail' }
           : { move: '홈 바꾸기', beats: n % 2 ? [native(0), s(7)] : [native(1), a(1)], note: '멀면 무겁고 붙으면 빠르다', fx: 'nail' },
     learn: (_, r) => ({ jam: r.broken }),

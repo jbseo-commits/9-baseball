@@ -98,7 +98,7 @@ describe('몬스터마다 다른 기믹', () => {
             const after = structuredClone(state);
             after.turn++;
             learnRule(after, state, { hits: [], parries: [state.intent.shots[0].zone], guards: [], evaded: state.intent.shots[0].ground, perfect: true, dealt: 10, broken: true, covered: [], centers: [], moved: false, move: null });
-            expect(encounterIntent(after).shots.length, `${id} ${state.intent.label}`).toBeLessThanOrEqual(state.intent.shots.length + 1);
+            expect(encounterIntent(after).gimmick.tone, `${id} ${state.intent.label}`).toBe('open'); // 화면의 ‘끊으면 틈이 난다’는 약속이다
             ways++;
           }
           state = commitTurn(state, PLAYS[play](state)).state;

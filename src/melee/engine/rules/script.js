@@ -48,20 +48,22 @@ export const SCRIPT = {
   'SCRIPT-E02': {
     name: '거꾸로 읽기', text: '한 구절을 바로 읽고, 다음 턴 거꾸로 읽는다. 바로 읽을 때 다 막으면 구절이 짧아진다.',
     plan: ({ n, m, dice }) => {
+      if (m.lost) return { move: '끊긴 구절', ...open(1, '읽던 곳을 잃었다'), fx: 'ink' };
       const verse = m.verse ?? dice.spread(n, 3);
       return m.verse ? { move: '거꾸로 읽기', beats: [burst([...verse].reverse())], break: 'connect', tone: 'threat', fixed: true, note: '지난 턴을 거꾸로', fx: 'ink' }
         : { move: '바로 읽기', beats: [burst(verse)], note: '다음 턴 거꾸로 온다', fx: 'ink' };
     },
-    learn: ({ n, m, dice }, r) => m.verse ? {} : { verse: r.perfect ? dice.spread(n, 3).slice(0, 2) : dice.spread(n, 3) },
+    learn: ({ n, m, dice }, r) => m.lost ? {} : m.verse ? { lost: r.broken } : { verse: r.perfect ? dice.spread(n, 3).slice(0, 2) : dice.spread(n, 3) },
   },
   'SCRIPT-E03': {
     name: '집행 도장', text: '턴마다 도장이 하나, 맞으면 하나 더 찍힌다. 셋이 모이면 집행한다.',
     plan: ({ n, m }) => {
+      if (m.torn) return { move: '찢긴 판결문', ...open(7, '판결문이 찢겼다'), gauge: [0, 3], fx: 'seal' };
       const t = m.t ?? 0;
       return t > 2 ? { move: '집행', beats: [g(6, 7, 8), p(7), a(1)], break: 'evade', tone: 'threat', fixed: true, gauge: [3, 3], note: '바닥을 피하면 무효다', fx: 'seal' }
         : { move: '도장 찍기', beats: n % 2 ? [s(7), a(3)] : [a(7), s(2)], gauge: [t, 3], note: t > 1 ? '하나 더면 집행한다' : '맞으면 하나 더 찍힌다', fx: 'seal' };
     },
-    learn: ({ m }, r) => ({ t: (m.t ?? 0) > 2 ? 0 : clamp((m.t ?? 0) + 1 + (r.hits.length ? 1 : 0), 0, 3) }),
+    learn: ({ m }, r) => ({ torn: r.broken, t: (m.t ?? 0) > 2 || m.torn ? 0 : clamp((m.t ?? 0) + 1 + (r.hits.length ? 1 : 0), 0, 3) }),
   },
   'SCRIPT-B01': {
     name: '접는 종이', text: '몸을 종이처럼 접는다. 한 칸을 치면 접힌 맞은편도 함께 맞는다. 두 턴 내리 다 막으면 종이가 펴진다.',

@@ -1,5 +1,5 @@
 // 가마등 생물: 불은 쌓이고 식는다
-import { a, burst, clamp, g, native, open, p, s, word } from './kit.js';
+import { a, burst, calm, clamp, g, native, open, p, s, word } from './kit.js';
 
 export const KILN = {
   'KILN-N01': {
@@ -59,24 +59,26 @@ export const KILN = {
   },
   'KILN-E03': {
     name: '껍질 속', text: '한 턴에 크게 맞으면 다음 턴 껍질에 숨어 피해를 거의 안 받는다. 나눠서 때리면 숨지 않는다.',
-    plan: ({ n, m }) => m.hid ? { move: '껍질 속', beats: [a(8), s(6)], armor: .3, note: '숨어서 거의 안 다친다', fx: 'shell' }
+    plan: ({ n, m }) => m.flipped ? { move: '뒤집힌 달팽이', ...open(8, '뒤집혀 버둥거린다'), fx: 'shell' } : m.hid ? { move: '껍질 속', beats: [a(8), s(6)], armor: .3, note: '숨어서 거의 안 다친다', fx: 'shell' }
       : n % 3 === 0 ? { move: '가마바닥', beats: [g(7), a(8), s(5)], break: 'evade', tone: 'threat', armor: 1.2, note: '몸을 내밀었다', fx: 'shell' }
         : { move: '껍질 회전', beats: [s(8), a(5), s(2)], armor: 1.2, note: '12 넘게 맞으면 숨는다', fx: 'shell' },
-    learn: ({ m }, r) => ({ hid: !m.hid && r.dealt >= 12 }),
+    learn: ({ m }, r) => ({ flipped: r.broken, hid: !r.broken && !m.hid && r.dealt >= 12 }),
   },
   'KILN-B01': {
-    name: '끓는 가마', text: '턴마다 끓어오르고, 넘치면 바닥까지 덮친다. 패링할 때마다 한 눈금씩 식는다.',
+    name: '끓는 가마', text: '턴마다 끓어오르고, 넘치면 바닥까지 덮친다. 패링할 때마다 한 눈금씩 식고, 다 식으면 틈이 난다.',
     plan: ({ m, phase }) => {
       if (m.cool) return { move: '식은 가마', ...open(4, '불이 꺼졌다'), fx: 'heat', gauge: [0, 4] };
-      const h = m.h ?? 1, gauge = [h, 4], fx = 'heat';
-      if (h > 3) return { move: '넘친 화구', beats: [g(7, 8), a(1), a(5), a(4)], break: 'evade', tone: 'threat', gauge, fx, note: '피하면 불이 꺼진다' };
-      return { move: ['', '두 화구', '가마턱 도탄', '불씨 촘촘히'][h], gauge, fx, tone: h > 2 ? 'threat' : undefined, note: '패링하면 한 눈금 식는다',
+      const h = m.h ?? 2, gauge = [h, 4], fx = 'heat';
+      if (h > 3) return { move: '넘친 화구', beats: [g(7, 8), a(1), a(5)], break: 'evade', tone: 'threat', gauge, fx, note: '피하면 불이 꺼진다' };
+      return { move: ['', '두 화구', '가마턱 도탄', '불씨 촘촘히'][h], gauge, fx, tone: h > 2 ? 'threat' : undefined, note: '다 막으면 안 끓고 패링하면 식는다',
         beats: h === 1 ? [native(), a(2)] : h === 2 ? [s(6), a(8), ...(phase === 2 ? [p(1)] : [])] : [a(1), burst([4, 7]), ...(phase === 2 ? [p(3)] : [])] };
     },
-    learn: ({ m, phase }, r) => {
-      if (m.cool) return { h: phase };
-      const h = m.h ?? 1;
-      return h > 3 ? (r.broken ? { cool: true } : { h: 2 }) : { h: clamp(h + 1 - Math.min(2, r.parries.length) + (r.perfect ? 0 : phase - 1), 0, 4) || 1 };
+    learn: ({ m }, r) => {
+      if (m.cool) return { h: 2 };
+      const h = m.h ?? 2;
+      if (h > 3) return r.broken ? { cool: true } : { h: 2 };
+      const next = clamp(h + 1 - calm(r), 0, 4);
+      return next ? { h: next } : { cool: true };
     },
   },
 };

@@ -164,7 +164,7 @@ const DRAW = {
   // 먹: 노릴 칸을 붓으로 잇고, 종이가 적의 둘레를 돈다
   ink({ b, f, t, c, spots, e }) {
     for (let i = 1; i < spots.length; i++) { const [p, q] = [spots[i - 1], spots[i]]; for (const dy of [-1, 0, 1]) f.line(p.x, p.y + dy, q.x, q.y + dy, c[dy ? 0 : 2]); }
-    for (const s of spots) { f.ellipse(s.x, s.y, 4, 4, c[0]); f.ellipse(s.x, s.y, 3, 3, c[2]); f.rect(s.x - 1, s.y - 1, 1, 1, c[3]); }
+    for (const s of spots) { f.ring(s.x, s.y, 6, 1, c[0]); f.ring(s.x, s.y, 5, 1, c[3]); f.glow(s.x, s.y, 8, c[2], .35); }
     const sheet = [c[0], hex('#8a7a6a'), hex('#d8cbb0'), hex('#f6efd8')];
     for (let i = 0; i < 4; i++) { const a = t * .9 + i / 4 * TAU; put(Math.sin(a) > 0 ? f : b, sheet, 'paper', e.x + Math.cos(a) * (e.w * .5 + 14), e.y - e.h * .55 + Math.sin(a) * 9 + 4); }
   },
