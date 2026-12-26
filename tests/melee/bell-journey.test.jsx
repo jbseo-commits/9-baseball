@@ -41,7 +41,7 @@ it.each([
   expect(onChoose).toHaveBeenCalledWith(offers[1].id);
 });
 
-it('names each road's rule and explains it with every attack in the chosen enemy preview', () => {
+it('names the rule on each road and explains it with every attack in the chosen enemy preview', () => {
   const run = { ...createRun('hero', 53, null, 'red-oath'), index: 1, pending: true };
   const schedule = expeditionBattles(run.seed, run);
   const options = routeOptions(run);
