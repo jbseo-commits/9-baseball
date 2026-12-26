@@ -20,7 +20,7 @@ export function gateRetry(lesson, fighter, { shots, remedy }) {
     assist: liv ? '튕겨 냈더니, 또 한 발이 왔어.' : '두 번째 화살을 못 막았다.',
     precise: lesson.shots[0].profile === 'heavy' ? (liv ? '붉은 화살은 튕겨 내야 해. 막아도 뚫고 와.' : '붉은 화살은 막아도 뚫고 들어온다.') : liv ? '이번엔 어디로 올지 알아. 튕겨 낼게.' : '어디로 올지 안다. 이번엔 튕겨 낸다.',
   }[kind];
-  return line ? reply(line, '빛나는 카드를 차례로 모두 누르고 ‘결정’을 누르세요. ' + '빠진 카드는 ‘' + NAMES[kind] + '’예요.')
+  return line ? reply(line, '빛나는 카드를 차례로 모두 누르고 ‘결정’을 누르세요. ' + '빠진 카드는 ‘' + NAMES[kind] + (kind === 'finisher' ? '’이에요.' : '’예요.'))
     : reply('한 번만 더. 이번엔 놓치지 않겠어.', lesson.retry);
 }
 const NAMES = { advance: '돌파', finisher: '일섬', hookReap: '가시 휩쓸기', ironPoint: '철야 찌르기', cut: '커트 가드', wide: '넓은 가드', shaftGuard: '자루 가로막기', assist: '보조 받기', precise: '정밀 받기' };

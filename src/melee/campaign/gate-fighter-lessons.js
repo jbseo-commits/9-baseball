@@ -134,7 +134,7 @@ export const FIGHTER_LESSONS = {
     {
       id: 'liv-cross', distance: 'far', hand: ['shaftGuard'], shots: [bellShot(1), bellShot(5), bellShot(7)],
       intent: '머리·오른 팔·복부를 찌르는 세 발', title: '첫 번째 화살',
-      cue: '세 발이야! 긴 자루를 가슴 앞에 세우면 다 막을 수 있어.',
+      cue: '세 발이야! 긴 자루를 앞에 세우면 다 막아.',
       tasks: [place('가슴에 자루 가로막기', 'shaftGuard', 4)],
       pass: '자루 하나로 세 발을 막았습니다.',
       retry: '‘자루 가로막기’를 누르고 ‘결정’을 누르세요.',
@@ -150,7 +150,7 @@ export const FIGHTER_LESSONS = {
     {
       id: 'liv-moor', distance: 'mid', hand: ['precise+', 'wide'], note: UPGRADE_NOTE, shots: [bellShot(7, 'heavy'), bellShot(8)],
       intent: '복부 관통탄과 오른 다리의 뒤따르는 화살', title: '붉은 화살',
-      cue: '붉은 화살은 막아도 뚫고 와. 튕겨 내고, 다음 것도 막자.',
+      cue: '붉은 화살은 막아도 뚫고 와. 튕겨 내자!',
       tasks: [precise('복부', 7), place('오른 다리에 넓은 가드', 'wide', 8), advance],
       pass: '두 낮은 화살을 받아냈습니다. 갈고리를 쓸 만큼 가까워졌습니다.',
       retry: '빛나는 카드를 차례로 셋 다 누르고 ‘결정’을 누르세요.',
@@ -158,7 +158,7 @@ export const FIGHTER_LESSONS = {
     {
       id: 'liv-reap', scene: 3, note: UPGRADE_NOTE, distance: 'close', hand: ['precise', 'shaftGuard', 'hookReap+'], shots: [bellShot(4), bellShot(7)],
       intent: '가슴과 복부를 잇는 마지막 연사', title: '한 걸음 앞',
-      cue: '가슴과 배로 한 발씩이야. 튕겨 내면 갈고리를 걸 수 있어.',
+      cue: '가슴과 배로 한 발씩! 튕겨 내고 갈고리를 걸자.',
       tasks: [
         ['두 발을 십자로 덮는 자루 가로막기', a => a.covers.some(c =>
           c.kind === 'shaftGuard' && c.cells.includes(4) && c.cells.includes(7)), 'shaftGuard', 4],

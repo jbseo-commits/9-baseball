@@ -276,6 +276,10 @@
   .is-gate-practice .gate-planner .melee-card { height: 100px; }
   .is-gate-practice .gate-precise-lesson { font-size: 13px; }
 }
+/* 아주 낮은 가로 화면에서는 제목보다 무엇을 누를지가 먼저다 */
+@media (orientation: landscape) and (max-height: 375px) {
+  .is-gate-practice .gate-guide .gate-guide-heading { display: none; }
+}
 @media (max-width: 355px) {
   .is-gate-practice .gate-planner { padding-inline: 7px; gap: 5px; }
   .is-gate-practice .gate-planner .melee-card > strong { white-space: normal; word-break: keep-all; }
