@@ -6,6 +6,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Roster } from '../../src/melee/ui/Premiere.jsx';
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
+import { keyFigure } from '../../src/melee/art/key-art.js';
 import { fighterPortrait } from '../../src/melee/art/premiere.js';
 import { FIGHTERS } from '../../src/melee/engine/fighters.js';
 
@@ -17,14 +18,16 @@ it.each(FIGHTERS)('$id has separate full, close and thumbnail art without changi
   render(<Roster fighter={fighter} onSelect={onSelect} />);
   const current = () => document.querySelector('.premiere-portrait img').getAttribute('src');
   const view = name => screen.getByRole('button', { name });
-  expect(current()).toBe(fighterPortrait(fighter.id, 'full'));
+  // 새 원화가 있는 전사는 선 모습을 먼저 보이고, 돋보기로 큰 그림을 본다
+  const stand = keyFigure(fighter.id, 'stand'), first = stand ?? fighterPortrait(fighter.id, 'full'), close = fighterPortrait(fighter.id, stand ? 'full' : 'face');
+  expect(current()).toBe(first);
   const selected = document.querySelector('.premiere-options [aria-pressed=true] img');
   expect(selected.getAttribute('src')).toBe(fighterPortrait(fighter.id));
-  fireEvent.click(view('초상 보기'));
-  expect(current()).toBe(fighterPortrait(fighter.id, 'face'));
+  fireEvent.click(view(stand ? '큰 그림 보기' : '초상 보기'));
+  expect(current()).toBe(close);
   fireEvent.click(view('전신 보기'));
-  expect(current()).toBe(fighterPortrait(fighter.id, 'full'));
-  expect(new Set([current(), selected.getAttribute('src'), fighterPortrait(fighter.id, 'face')]).size).toBe(3);
+  expect(current()).toBe(first);
+  expect(new Set([current(), selected.getAttribute('src'), close]).size).toBe(3);
   expect(onSelect).not.toHaveBeenCalled();
   expect(fighter.startDeck).toEqual(old);
 });

@@ -3,7 +3,7 @@ import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MOODS, deckVisual, keyFigure, moodOf, moodSheet, restingMood } from '../../src/melee/art/key-art.js';
-import { doctrinesFor } from '../../src/melee/campaign/deck-run.js';
+import { doctrinesFor } from '../../src/melee/campaign/deck-doctrines.js';
 import { fighterFor } from '../../src/melee/engine/index.js';
 import { MoodFace } from '../../src/melee/ui/KeyArt.jsx';
 import { Roster } from '../../src/melee/ui/Premiere.jsx';
@@ -56,4 +56,6 @@ it('turns to look back before leaving once, and leaves at once on a second press
   view();
   press(); press();
   expect(go).toHaveBeenCalledTimes(2);
+  act(() => { vi.advanceTimersByTime(800); });
+  expect(go).toHaveBeenCalledTimes(2); // 기다리던 것이 뒤늦게 또 가지 않는다
 });

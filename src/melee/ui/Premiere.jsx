@@ -186,11 +186,16 @@ export function Roster({ fighter, ego, onSelect, onBack, canContinue, mapAvailab
   const [closeUp, setCloseUp] = useState(false);
   // 떠나는 순간 뒤돌아본다. 기다리기 싫으면 한 번 더 누르면 바로 간다
   const [leaving, setLeaving] = useState(null);
+  const closeName = keyFigure(fighter.id, 'stand') ? '큰 그림 보기' : '초상 보기';
   const turns = keyFigure(fighter.id, 'back') && !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const depart = go => () => { if (!turns || leaving) go(); else setLeaving(() => go); };
+  const depart = go => () => {
+    if (turns && !leaving) { setLeaving(() => go); return; }
+    setLeaving(null); // 기다리던 것은 거두고 방금 누른 것만 한다
+    go();
+  };
   useEffect(() => {
     if (!leaving) return undefined;
-    const timer = setTimeout(leaving, 700);
+    const timer = setTimeout(() => { setLeaving(null); leaving(); }, 700);
     return () => clearTimeout(timer);
   }, [leaving]);
   useEffect(() => { heading.current?.focus(); }, []);
@@ -230,10 +235,10 @@ export function Roster({ fighter, ego, onSelect, onBack, canContinue, mapAvailab
               ? <KeyFigure key={fighter.id} fighter={fighter.id} view={leaving ? 'back' : 'stand'} alt={fighter.name + '의 전신'}>
                 <img src={fighterPortrait(fighter.id, 'full')} alt={fighter.name + '의 전신'} />
               </KeyFigure>
-              : <img key={fighter.id} src={fighterPortrait(fighter.id, keyFigure(fighter.id, 'stand') ? 'full' : 'face')} alt={fighter.name + '의 초상'} />}
+              : <img key={fighter.id} src={fighterPortrait(fighter.id, keyFigure(fighter.id, 'stand') ? 'full' : 'face')} alt={fighter.name + (keyFigure(fighter.id, 'stand') ? '의 큰 그림' : '의 초상')} />}
           </div>
           <HighlightShelf fighter={fighter.id} />
-          <button type="button" className="premiere-view" aria-label={closeUp ? '전신 보기' : '초상 보기'} title={closeUp ? '전신 보기' : '초상 보기'} aria-pressed={closeUp} onClick={() => setCloseUp(value => !value)}>
+          <button type="button" className="premiere-view" aria-label={closeUp ? '전신 보기' : closeName} title={closeUp ? '전신 보기' : closeName} aria-pressed={closeUp} onClick={() => setCloseUp(value => !value)}>
             <GateMark name={closeUp ? 'out' : 'in'} />
           </button>
         </section>

@@ -92,7 +92,7 @@ for (const fighter of ['hero', 'liv']) {
     const styles = within(screen.getByRole('group', { name: '시작 덱 후보' })).getAllByRole('button');
     fireEvent.click(styles[1]);
     const toggle = screen.getByRole('button', { name: /^시작 [0-9]+장$/ });
-    expect(container.querySelector('.starter-hero').src).toContain(fighter + '.webp');
+    expect(container.querySelector('.key-deck').dataset.art).toBe(doctrinesFor(fighter)[1].id); // 고른 덱의 대표 그림
     expect(toggle.getAttribute('aria-haspopup')).toBe('dialog');
     expect(container.querySelector('.deck-reader').open).toBe(false);
     fireEvent.click(toggle);

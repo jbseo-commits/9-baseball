@@ -59,7 +59,7 @@ async function see(width, height, ego) {
       await page.locator('.premiere-portrait img').evaluate(img => img.decode());
       assert.equal(await page.locator('.premiere-vow').innerText(), fighterFor(id).hook);
       await check('roster-' + id);
-      await tap('초상 보기');
+      await tap('큰 그림 보기');
       await page.locator('.premiere-deck summary').tap();
       await check('deck-' + id);
       const visible = await page.locator('.premiere-deck li').first().evaluate(card => {
