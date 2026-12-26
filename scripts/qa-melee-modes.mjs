@@ -34,6 +34,7 @@ try {
     assert.deepEqual(bounds, [], name + ' ' + JSON.stringify(bounds));
   }
   await go('');
+  await button('해 본 적 있어요').tap(); // 처음 켠 사람의 화면은 qa-melee-welcome이 본다
   await button('게임 시작').waitFor();
   assert.equal(await button('덱빌딩 모드').getAttribute('aria-pressed'), 'true');
   await shot('first');

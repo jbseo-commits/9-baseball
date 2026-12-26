@@ -199,9 +199,11 @@ export function openingEntry(ego, hasSave) {
     return localStorage.getItem(gesture(ego)) === '1' ? 'roster' : 'intro-hand';
   } catch { return 'intro'; }
 }
-/** 한 번도 시작해 본 적이 없는가. 읽을 수 없으면 원래 화면을 보인다. */
+// 링크로 들어와 첫 장면을 안 봤어도, 관문이나 원정의 기록이 있으면 놀아 본 사람이다
+const PLAYED = ['deck-run', 'deck-meta', 'hearth', 'gate-prologue', 'ego-gate', 'route', 'trust'].map(k => storagePrefix + 'melee:' + k + ':');
+/** 한 번도 놀아 본 적이 없는가. 읽을 수 없으면 원래 화면을 보인다. */
 export function firstVisit() {
-  try { return localStorage.getItem(INTRO) !== '1'; } catch { return false; }
+  try { return localStorage.getItem(INTRO) !== '1' && !Object.keys(localStorage).some(key => PLAYED.some(k => key.startsWith(k))); } catch { return false; }
 }
 export function markIntroSeen(ego) {
   try {

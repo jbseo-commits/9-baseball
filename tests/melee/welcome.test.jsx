@@ -3,6 +3,7 @@ import React from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import Welcome from '../../src/melee/ui/Welcome.jsx';
+import { storagePrefix } from '../../src/melee/storage-scope.js';
 import { Title } from '../../src/melee/ui/Premiere.jsx';
 import { firstVisit, markIntroSeen } from '../../src/melee/campaign/world-lore.js';
 
@@ -32,6 +33,9 @@ it('환영은 게임 말을 쓰지 않고 네 장 만에 고른 대로 시작한
 
 it('한 번 시작하면 처음 온 사람이 아니다', () => {
   expect(firstVisit()).toBe(true);
+  localStorage.setItem(storagePrefix + 'melee:hearth:v1:liv', '{}'); // 링크로 들어와 놀아 본 사람
+  expect(firstVisit()).toBe(false);
+  localStorage.clear();
   markIntroSeen(false);
   expect(firstVisit()).toBe(false);
 });

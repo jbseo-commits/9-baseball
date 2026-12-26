@@ -120,6 +120,12 @@ try {
     await leaveFight(page, dialog, 0);
     await playGateFights(page, { from: 1, pick: () => '네가 정해' });
     await freePostern(page);
+    // 1장을 마치면 2장 모닥불이 이어진다. 새로고침해도 같은 밤이고, 건너뛰면 예전처럼 덱을 고른다 (끝까지는 qa-melee-night)
+    await page.locator('.camp-night[data-scene=pile]').waitFor();
+    assert.equal(new URL(page.url()).searchParams.get('learn'), '2');
+    await page.reload();
+    await page.locator('.camp-night[data-scene=pile]').waitFor();
+    await page.getByRole('button', { name: '건너뛰고 덱 고르기' }).tap();
     await page.locator('.deck-mode-note').filter({ hasText: /에고.*덱은 내가.*카드 배치는 동료가/ }).waitFor();
     await page.screenshot({ path: out + '/lesson-' + fighter + '-deck.png' });
     await page.getByRole('button', { name: /이 덱으로/ }).first().tap();

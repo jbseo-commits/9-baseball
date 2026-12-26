@@ -37,7 +37,7 @@ async function check(kind) {
   }
   try {
     if (intro) {
-      await page.goto(base.href);
+      await page.goto(base.href + '?ego=0');
       await tap('세계 이야기');
       await tap('다음');
       await tap('다음');
