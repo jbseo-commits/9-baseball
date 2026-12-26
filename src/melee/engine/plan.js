@@ -1,7 +1,7 @@
 // Turn plan → derived coverage, CONNECT and the per-shot guard/parry odds shown before commit.
 // The same function feeds the preview UI and the resolver, so the numbers on screen are the numbers used.
 
-import { ARCHER, CARD_DEFS, RALLY, RUN_TUNING, TUNING, extraZoneDef, parryDamage } from './content.js';
+import { ARCHER, CARD_DEFS, RALLY, RUN_TUNING, TUNING, armored, extraZoneDef, parryDamage } from './content.js';
 import { FOLLOWUP_OPENINGS, followupOption, forecastFollowup } from './followups.js';
 import { prepareFocus, chargeParries } from './focus.js';
 import { artDiscounts, applyArtParries } from './capstones.js';
@@ -28,6 +28,7 @@ export function cardDefOf(state, source) {
 
 /** Can the hero reserve a move this turn, and what is it called? */
 export function moveOption(state) {
+  if (state.player.bind?.move) return { allowed: false, mode: null, reason: '발이 묶여 이번 턴은 나아갈 수 없습니다.' };
   if (state.distance === 'close') {
     return state.intent?.retreat ? { allowed: true, mode: 'chase', name: CARD_DEFS.advance.chaseName } : { allowed: false, mode: null };
   }
@@ -100,7 +101,7 @@ function certainInterruption(state, intents, odds, bonuses, preciseZone, followu
   const threshold = state.enemy.hp - (phase ? Math.floor(state.enemy.maxHp / 2) : 0);
   // A cut pays after the last live arrow but before the reserved technique.
   // Only count its fixed damage. A wound may never occur.
-  const strike = followup && depth?.strike;
+  const strike = followup && depth?.strike && armored(state, depth.strike);
   const mayClose = strike && !phase && closeMastery(state, followup);
   let maxCounter = 0;
   let damage = 0;
@@ -116,8 +117,8 @@ function certainInterruption(state, intents, odds, bonuses, preciseZone, followu
       damage += parryDamage(state, bonuses, { red: forecast.red, split: forecast.split, precise });
     }
     if (!evaded && forecast.ground && forecast.evade === 1 && state.distance === 'close') {
-      damage += ARCHER.counter.close;
-      maxCounter += ARCHER.counter.close;
+      damage += armored(state, ARCHER.counter.close);
+      maxCounter += armored(state, ARCHER.counter.close);
       evaded = true;
     }
     if (damage >= threshold) return { reason: phase ? 'phase' : 'win', count: index + 1 };
@@ -168,7 +169,7 @@ export function analysePlan(state, plan) {
   }
 
   const move = moveOption(state);
-  if (plan.move && !move.allowed) errors.push('지금은 돌파·추격을 걸 수 없습니다.');
+  if (plan.move && !move.allowed) errors.push(move.reason ?? '지금은 돌파·추격을 걸 수 없습니다.');
   const finisherGate = finisherOption(state);
   const finisherAllowed = finisherGate.allowed;
   if (plan.finisher && !finisherAllowed) errors.push(finisherGate.reason ?? '일섬은 밀착에서만 걸 수 있습니다.');
@@ -373,10 +374,11 @@ export function analysePlan(state, plan) {
 
 /** Guard/parry odds for one shot. A red shot's target is public, and only the precise catch answers it. */
 export function shotOdds(shot, covered, parryChance, preciseZone, evade = false) {
-  if (shot.ground) return { red: false, ground: true, target: shot.zone, guard: 0, parry: 0, evade: evade ? 1 : 0 };
+  const power = shot.power ? { power: shot.power } : {};
+  if (shot.ground) return { red: false, ground: true, target: shot.zone, guard: 0, parry: 0, evade: evade ? 1 : 0, ...power };
   if (shot.red != null) {
     const answered = shot.red === preciseZone ? 1 : 0;
-    return { red: true, target: shot.red, guard: answered, parry: answered, mitigated: !answered && covered.has(shot.red) };
+    return { red: true, target: shot.red, guard: answered, parry: answered, mitigated: !answered && covered.has(shot.red), ...power, ...(shot.split && { split: shot.split }) };
   }
   let guard = 0, parry = 0;
   for (const [key, weight] of Object.entries(shot.weights)) {
@@ -385,5 +387,5 @@ export function shotOdds(shot, covered, parryChance, preciseZone, evade = false)
     guard += weight;
     parry += weight * parryChance[z];
   }
-  return { red: false, target: null, guard, parry, ...(shot.split && { split:shot.split }) };
+  return { red: false, target: null, guard, parry, ...(shot.split && { split:shot.split }), ...power };
 }

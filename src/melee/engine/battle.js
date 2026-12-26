@@ -2,7 +2,7 @@
 // event list and one final state; presentation replays the events and never applies damage itself.
 
 import { timedDefense } from './timing.js';
-import { ARCHER, CARD_DEFS, DISTANCES, PATTERNS, RALLY, RETREAT_PATTERNS, RUN_TUNING, TUNING, deckEntryDef, deckEntryExtra, deckEntryKind, splitPower, landedDamage, nextFatigueDamage, parryDamage, piercingGuardDamage } from './content.js';
+import { ARCHER, armored, CARD_DEFS, DISTANCES, PATTERNS, RALLY, RETREAT_PATTERNS, RUN_TUNING, TUNING, deckEntryDef, deckEntryExtra, deckEntryKind, splitPower, landedDamage, nextFatigueDamage, parryDamage, piercingGuardDamage } from './content.js';
 import { fighterFor } from './fighters.js';
 import { settleFocus } from './focus.js';
 import { resolveArt } from './capstones.js';
@@ -10,6 +10,7 @@ import { analysePlan, cardDefOf } from './plan.js';
 import { createCursor, pickWeighted, seedFrom } from './rng.js';
 import { FOLLOWUP_ADVANCE, FOLLOWUP_OPENINGS, resolvedFollowup } from './followups.js';
 import { encounterIntent } from './encounter.js';
+import { learnRule, ruleReport } from './rules/index.js';
 
 import { prepareDraw, resolveConcepts } from './concept-play.js';
 import { applyDraftCombos } from './draft-combos.js';
@@ -265,8 +266,9 @@ function beginTurn(state) {
     s.energy += s.pilot.deckEnergy;
     delete s.pilot.deckEnergy;
   }
+  if (s.player.bind?.energy) s.energy = Math.max(1, s.energy - s.player.bind.energy); // 훔쳐 간 기력 (rules/)
   const preparedCards = [s.pilot?.draftDraw, ...(s.pilot?.conceptDraw ?? [])].filter(Boolean);
-  draw(s, cur, handDraw(s), s.pilot?.techDraw, preparedCards);
+  draw(s, cur, Math.max(1, handDraw(s) - (s.player.bind?.draw ?? 0)), s.pilot?.techDraw, preparedCards);
   if (s.pilot?.deckDraw) delete s.pilot.deckDraw;
   if (s.pilot?.conceptDraw) delete s.pilot.conceptDraw;
   if (s.pilot?.draftDraw) delete s.pilot.draftDraw;
@@ -366,14 +368,14 @@ export function commitTurn(state, plan, timing = null) {
     let finisher = false;
     const shadow = kind === 'evade' && !evaded && analysis.followup?.kind === 'shadowStep';
     if (kind === 'hit') {
-      playerDamage = pierceGuard ? Math.max(0, piercingGuardDamage(s) - (analysis.shots[j].techPierce ?? 0)
-        - (analysis.shots[j].conceptPierce ?? 0) - (analysis.shots[j].artPierce ?? 0)) : splitPower(landedDamage(s, red || shot.ground), shot.split);
+      playerDamage = pierceGuard ? Math.max(0, piercingGuardDamage(s, shot.power) - (analysis.shots[j].techPierce ?? 0)
+        - (analysis.shots[j].conceptPierce ?? 0) - (analysis.shots[j].artPierce ?? 0)) : splitPower(landedDamage(s, red || shot.ground, shot.power), shot.split);
       if (s.pilot?.techWard) {
         playerDamage = Math.max(0, playerDamage - s.pilot.techWard);
         delete s.pilot.techWard;
       }
     } else if (kind === 'evade') {
-      if (!evaded && d === 'close') enemyDamage = ARCHER.counter.close;
+      if (!evaded && d === 'close') enemyDamage = armored(s, ARCHER.counter.close);
       evaded = true;
     } else if (kind === 'parry') {
       parried++;
@@ -420,7 +422,7 @@ export function commitTurn(state, plan, timing = null) {
   if (depth?.strike != null && depth.strikeCards.length && !result && !phaseChanged) {
     const { hits } = volleyContacts(events);
     const floor = s.encounter?.tier === 'boss' && s.enemy.phase === 1 ? Math.floor(s.enemy.maxHp / 2) : 0;
-    const enemyDamage = Math.max(0, Math.min(s.enemy.hp - floor, strikeDamage(depth, hits)));
+    const enemyDamage = Math.max(0, Math.min(s.enemy.hp - floor, armored(s, strikeDamage(depth, hits))));
     s.enemy.hp -= enemyDamage;
     s.stats.damageDealt += enemyDamage;
     s.stats.strikes = (s.stats.strikes ?? 0) + 1;
@@ -451,8 +453,8 @@ export function commitTurn(state, plan, timing = null) {
   if (s.pilot) s.pilot.opening = FOLLOWUP_OPENINGS[followup] ? followup : null;
   if (followup) {
     let enemyDamage = 0;
-    const damage = (analysis.followup.def.damage ?? 0) + analysis.concept.reapDamage
-      + (d === 'close' ? masteryDamage(mastery) : 0) + (art?.damage ?? 0);
+    const damage = armored(s, (analysis.followup.def.damage ?? 0) + analysis.concept.reapDamage
+      + (d === 'close' ? masteryDamage(mastery) : 0) + (art?.damage ?? 0));
     if (damage) {
       const floor = s.encounter?.tier === 'boss' && s.enemy.phase === 1 ? Math.floor(s.enemy.maxHp / 2) : 0;
       enemyDamage = Math.min(s.enemy.hp - floor, damage);
@@ -534,6 +536,20 @@ export function commitTurn(state, plan, timing = null) {
     applyDraftCombos(s, analysis, events, d, to);
     resolveConcepts(s, analysis, events, d, to);
     if (reason) events.push({ type: 'move', from: d, to, reason, ...(blockedByHit ? { blockedByHit } : {}) });
+    // 몬스터가 이번 턴에서 배운다. 밀리거나 끌려가고, 묶이고, 적의 몸이 아문다 (rules/)
+    delete s.player.bind;
+    const learned = learnRule(s, state, ruleReport(events, analysis, { from: d, to, dealt: state.enemy.hp - s.enemy.hp, broken: interrupted }));
+    if (learned?.push && !finisherDone) {
+      const swept = DISTANCES[Math.max(0, Math.min(DISTANCES.length - 1, DISTANCES.indexOf(to) + learned.push))];
+      if (swept !== to) { events.push({ type: 'move', from: to, to: swept, reason: learned.push < 0 ? 'swept' : 'dragged' }); to = swept; }
+    }
+    if (learned?.bind) { s.player.bind = learned.bind; events.push({ type: 'bind', ...learned.bind }); }
+    if (learned?.heal && s.enemy.hp < s.enemy.maxHp) {
+      const cap = s.encounter.tier === 'boss' && (phaseChanged || s.enemy.phase === 2) ? Math.floor(s.enemy.maxHp / 2) : s.enemy.maxHp;
+      const amount = Math.min(learned.heal, Math.max(0, cap - s.enemy.hp));
+      s.enemy.hp += amount;
+      if (amount) events.push({ type: 'mend', amount, playerHp: s.player.hp, enemyHp: s.enemy.hp });
+    }
     s.closeTurns = to === 'close' && d === 'close' ? s.closeTurns + 1 : 0;
     s.distance = to;
     if (phaseChanged) {

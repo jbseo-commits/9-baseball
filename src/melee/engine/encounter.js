@@ -2,6 +2,7 @@ import { BOSS_MOVES } from './boss-moves.js';
 import { ELITE_GIMMICKS } from './elite-gimmicks.js';
 import { ENCOUNTER_MOVES } from './encounter-moves.js';
 import { createCursor, seedFrom } from './rng.js';
+import { RULES, planRule, ruleOf } from './rules/index.js';
 
 const tierHp = { normal: 28, elite: 64, boss: 110 };
 const groundTravel = new Set(['cross', 'ridge', 'ring', 'stamp']);
@@ -127,7 +128,94 @@ function crossfire(shots, pressure, tier) {
   return shots.flatMap(s => s === pool[0] ? burst : pool.includes(s) ? [] : [s]);
 }
 
+// ---- 몬스터 고유 기믹 (rules/) ------------------------------------------------------------------
+
+const list = (value, i) => Array.isArray(value) ? value[i] ?? 0 : value ?? 0;
+
+/** 박자 하나를 화살로. 연사와 되돌이도 그 적이 가진 자세와 탄을 그대로 쓴다. */
+function ruleShots(beat, patterns, index) {
+  if (beat.kind === 'burst' || beat.kind === 'back') {
+    const [first] = beat.zones, base = attackFor({ kind: 'straight', zones: [first] }, patterns, index), [socket] = base.releases;
+    if (beat.kind === 'back') {
+      const pattern = { ...base, zones: beat.zones, releaseHold: undefined, secondContactMs: base.flightMs + 260, reattachMs: base.flightMs + 420 };
+      return beat.zones.map((zone, i) => ({ zone, red: null, power: list(beat.power, i), visual: { pattern, socket, returning: i > 0, first: !i } }));
+    }
+    let at = socket.at;
+    const releases = beat.zones.map((_, i) => ({ ...socket, at: at += i ? list(beat.gaps, i) || .2 : 0 }));
+    const pattern = { ...base, zones: beat.zones, releases, replayRelease: true, tellSeconds: Math.min(base.tellSeconds, .7) };
+    return beat.zones.map((zone, i) => ({ zone, red: beat.red === i ? zone : null, power: list(beat.power, i),
+      ...(beat.split ? { split: { count: beat.zones.length, part: i } } : {}), visual: { pattern, socket: releases[i], first: !i } }));
+  }
+  const pattern = attackFor(beat, patterns, index), power = list(beat.power, 0);
+  const shots = pattern.releases.map((socket, i) => ({ socket, zone: pattern.zones[i] ?? pattern.zones[0] }));
+  if (pattern.secondContactMs) shots.push({ returning: true, zone: pattern.zones[1], socket: pattern.releases[0] });
+  return shots.map(({ socket, returning, zone }, i) => ({ zone, red: beat.kind === 'pierce' ? zone : null, power, visual: { pattern, socket, returning, first: !i } }));
+}
+
+const single = shot => !shot.ground && !shot.visual.returning && shot.visual.pattern.releases.length === 1 && !shot.visual.pattern.secondContactMs;
+
+function ruleIntent(state) {
+  const { encounter, enemy, distance, turn } = state, previous = state.intent?.draws, pressure = state.pilot?.pressure ?? 0;
+  const patterns = encounter.patterns.filter(pattern => pattern.phase === enemy.phase);
+  const rng = createCursor(seedFrom(`${state.seed}:${encounter.id}:move:${turn}`));
+  let plan = planRule(state);
+  // 고른 첫 수(전용기 도전, 보스의 첫 합)는 그대로 지킨다. 기믹은 그다음부터다
+  const pair = encounter.pairMove && (turn === 1 || (distance === 'close' && !previous?.closePair)) && !enemy.techStagger ? encounter.pairMove : null;
+  const chosen = pair ?? (turn === 1 && encounter.openingMove != null ? encounter.moves[encounter.openingMove] : null);
+  if (chosen) plan = { move: chosen.name, beats: chosen.beats, note: plan.note, fixed: true };
+  const rule = RULES[encounter.id], tone = plan.tone ?? 'steady', calm = tone === 'open' || plan.fixed;
+  // 재등 행렬장의 긴 그늘: 원정의 두 번째 자세에서 한 번
+  const shade = encounter.id === 'ASH-B01' && pressure === 2 && enemy.phase === 2 && !plan.break && tone !== 'open' && !enemy.techStagger && !previous?.ashShadeShown;
+  const beats = shade ? [] : plan.beats;
+  let shots = beats.flatMap((beat, i) => ruleShots(beat, patterns, i)).map(({ zone, red, power, split, visual }) => ({
+    weights: { [zone]: 1 }, zone, profile: visual.pattern.travel, red, ground: visual.pattern.ground,
+    ...(power ? { power } : {}), ...(split ? { split } : {}), visual,
+  }));
+  if (shade) {
+    const pattern = ashShadePattern(patterns);
+    shots = pattern.releases.map((socket, i) => ({ weights: { [pattern.zones[i]]: 1 }, zone: pattern.zones[i], profile: pattern.travel, red: null, ground: false, visual: { pattern, socket, first: !i } }));
+  }
+  // 막의 압박과 격앙은 그대로 얹는다. 틈이 난 턴과, 발 수가 곧 문제인 턴에는 얹지 않는다
+  const extra = (more = {}) => {
+    const source = shots.find(single), free = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(z => !shots.some(shot => shot.zone === z));
+    if (!source || !free.length) return;
+    const zone = free[rng.int(free.length)], { power, split, ...rest } = source;
+    shots.push({ ...rest, weights: { [zone]: 1 }, zone, red: null, ...more, visual: { ...source.visual } });
+  };
+  const rage = rageActive(state) && !enemy.techStagger && !shade && !calm && !plan.break;
+  if (!calm && !shade && !plan.break && pressure >= 1) extra();
+  if (rage) extra({ rage: true });
+  const every = pressure >= 2 ? 1 : pressure >= 1 ? 2 : 3;
+  if (!calm && !plan.break && (encounter.pressure || encounter.tier === 'boss' || pressure >= 1) && turn % every === 0 && shots.every(shot => shot.red == null)) {
+    const strong = shots.findLast(single);
+    if (strong) strong.red = strong.zone;
+  }
+  let special = plan.break ? { rule: plan.break, name: plan.move, tier: encounter.tier, text: rule.name } : null;
+  const gimmick = { name: rule.name, text: rule.text, note: plan.note, tone, fx: plan.fx, ...(plan.gauge ? { gauge: plan.gauge } : {}), marks: plan.marks ?? [] };
+  const draws = { ...previous, ...(pair && distance === 'close' ? { closePair: true } : {}), ...(shade ? { ashShadeShown: true } : {}) };
+  let armor = plan.armor ?? 1;
+  if (enemy.techStagger) {
+    const [shot] = shots, { pattern } = shot.visual, nextRelease = pattern.releases[1]?.at;
+    shots = [{ ...shot, visual: { ...shot.visual, pattern: { ...pattern, releases: [pattern.releases[0]], secondContactMs: undefined, reattachMs: undefined,
+      releaseHold: nextRelease == null ? pattern.releaseHold : nextRelease - 0.003 } } }];
+    special = null;
+    armor = Math.max(1, armor);
+  }
+  const volley = !enemy.techStagger && state.pilot?.exchange && pressure >= 1 && !draws.crossed && !calm && !special && !shade && turn > 2
+    && ['elite', 'boss'].includes(encounter.tier) && crossfire(shots, pressure, encounter.tier);
+  if (volley) { draws.crossed = true; shots = volley; }
+  return {
+    patternId: `${encounter.id}:${pair ? 'pair' : enemy.techStagger ? 'stagger' : 'rule'}:${plan.move}`,
+    ...(plan.adapted ? { adapted: true } : {}),
+    label: enemy.techStagger ? '휘청임 · 단발' : shade ? ASH_SHADE.name : volley ? `${plan.move} · ${volley.length}연격` : plan.move,
+    special, draws, gimmick, ...(armor !== 1 ? { armor } : {}), ...(rage ? { rage: true } : {}),
+    distance, aim: enemy.aim, enemyPhase: enemy.phase, shots,
+    retreat: distance === 'close' && !enemy.techStagger && (plan.retreat || (encounter.retreat && state.closeTurns % 2 === 1)),
+  };
+}
+
 export function encounterIntent(state) {
+  if (ruleOf(state)) return ruleIntent(state);
   const { encounter, enemy, distance, turn } = state;
   const rng = createCursor(seedFrom(`${state.seed}:${encounter.id}:move:${turn}`));
   const previous = state.intent?.draws;

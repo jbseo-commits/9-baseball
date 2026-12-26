@@ -30,6 +30,7 @@ import { echoStroke, braceLight, chainWake, fracture, fallingEmbers, groundRespo
 import { STATE_CUES, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { turnClock } from './turn-clock.js';
 import { bodyFirst } from './body-first.js';
+import { RuleAura } from './rule-fx.js';
 import { Blackout, DARK_FILMS } from './blackout.js';
 import { restorePlanResolution, trackActionResolution } from './action-resolution.js';
 import { cutFloor, cutOffset } from './cut-motion.js';
@@ -779,6 +780,13 @@ export class MeleeStage {
     placeLayer(this.world, this.shadows, WORLD_LAYER.SHADOWS);
     placeLayer(this.world, this.fxBack.colorSprite, WORLD_LAYER.FX_BACK);
     placeLayer(this.world, this.fxBack.lightSprite, WORLD_LAYER.FX_BACK_LIGHT);
+    if (this.encounterAssets) {
+      this.rule = new RuleAura(PixelLayer, W, H);
+      placeLayer(this.world, this.rule.back.colorSprite, WORLD_LAYER.RULE_BACK);
+      placeLayer(this.world, this.rule.back.lightSprite, WORLD_LAYER.RULE_BACK_LIGHT);
+      placeLayer(this.world, this.rule.front.colorSprite, WORLD_LAYER.RULE_FRONT);
+      placeLayer(this.world, this.rule.front.lightSprite, WORLD_LAYER.RULE_FRONT_LIGHT);
+    }
     placeLayer(this.world, this.ghostBack, WORLD_LAYER.GHOST_BACK);
     placeLayer(this.world, this.archer.view, WORLD_LAYER.ENEMY);
     placeLayer(this.world, this.ghostLayer, WORLD_LAYER.GHOST_FRONT);
@@ -1148,9 +1156,15 @@ export class MeleeStage {
       const keep = { keep: true };
       const win = this.hero.pose === 'hero-raise' ? 'hero-raise' : 'hero-victory';
       this.hero.setPose(state.phase === 'won' ? win : state.phase === 'lost' ? 'hero-down' : 'hero-idle-a', this.actorT, keep);
-      this.archer.setPose(this.enemyPose(state.phase === 'won' ? 'archer-down' : 'archer-idle'), this.actorT, keep);
+      this.archer.setPose(state.phase === 'plan' && this.ruleStance(state) || this.enemyPose(state.phase === 'won' ? 'archer-down' : 'archer-idle'), this.actorT, keep);
     }
     this.hurtVignette.alpha = state.player.hp / state.player.maxHp < 0.3 ? 0.35 : 0;
+  }
+
+  /** 틈이 난 턴은 무기를 거두는 자세로 서 있다: 글을 안 읽어도 지금 때릴 때임이 보인다 */
+  ruleStance(state) {
+    if (state.intent?.gimmick?.tone !== 'open' || !this.encounterAssets) return null;
+    return this.enemyPhase === 2 ? 'recover2' : 'recover';
   }
 
   setPlan(analysis, hover = null) {
@@ -1846,6 +1860,7 @@ export class MeleeStage {
     this.fxBack.update(fxDt, dt);
     this.fx.update(fxDt, dt);
     this.screenFx.update(fxDt);
+    this.updateRule(frozen ? 0 : realDt);
     // an impact frame plays out inside the hit-stop it belongs to
     this.impactFx.update(realDt * this.speed);
     this.updateAmbient(frozen ? 0 : dt, realDt);
@@ -2513,6 +2528,21 @@ export class MeleeStage {
     const p = this.enemyArt.pointsAt(cur.row, cur.i)[which];
     const w = this.archer.world(p.x, p.y, this.actorT);
     return { ...w, feetY: this.archer.y };
+  }
+
+  /** 몬스터 기믹의 지금 상태를 그린다. 이번 턴의 공격이 끝날 때까지 이번 턴의 상태를 보인다. */
+  updateRule(dt) {
+    if (!this.rule) return;
+    const { state } = this, g = state?.intent?.gimmick;
+    const live = g && state.phase === 'plan' && !this.archer.fall;
+    const veil = this.blackout?.cover.visible ? this.blackout.cover.alpha : 0; // 암전 영상 위에 소품만 떠 있지 않게 함께 거둔다
+    this.rule.alpha = (this.script ? .72 : 1) * (1 - veil);
+    if (!live) { this.rule.update(dt, null); return; }
+    const idle = this.enemyArt.boundsAt?.(this.enemyPhase === 2 ? 'phase2Idle' : 'idle', 0) ?? [0, 0, 70, 90], k = this.archer.k;
+    const e = { x: Math.round(this.archer.x), y: Math.round(this.archer.y), w: Math.min(120, (idle[2] - idle[0]) * k), h: Math.min(130, (idle[3] - idle[1]) * k) };
+    const spots = g.marks.map(zone => { const p = this.zonePoint(zone); return { x: Math.round(p.x), y: Math.round(p.y) }; });
+    this.rule.update(dt, { ...g, id: state.encounter.id, armor: state.intent.armor, phase: this.enemyPhase, e, spots,
+      hero: { x: Math.round(this.hero.x), y: Math.round(this.hero.y), h: 96 * this.hero.k }, key: [state.turn, e.x, Math.round(this.hero.x)].join() }, this.reducedMotion);
   }
 
   /** 피해 숫자의 바닥. 웅크리거나 무릎을 꿇어도 서 있을 때의 머리 위라 맞는 자세를 가리지 않는다. */
@@ -3506,7 +3536,7 @@ export class MeleeStage {
     clearTimeout(this.contextLossTimer);
     this.resolvePlay?.();
     if (this.app) {
-      this.fx?.destroy(); this.fxBack?.destroy(); this.screenFx?.destroy(); this.impactFx?.destroy();
+      this.rule?.destroy(); this.fx?.destroy(); this.fxBack?.destroy(); this.screenFx?.destroy(); this.impactFx?.destroy();
       this.app.destroy(true, { children: true, texture: false });
       this.app = null;
     }

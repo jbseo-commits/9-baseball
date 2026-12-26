@@ -61,7 +61,7 @@ export function chainPractice(fighter, id, source) {
     beats: input.targets.map(zone => ({ kind: input.kind ?? 'straight', zones: [zone] })),
   }));
   return {
-    encounter: { ...source, moves, specials: [], signature: undefined, retreat: false, pressure: false, hp: 240 },
+    encounter: { ...source, rule: false, moves, specials: [], signature: undefined, retreat: false, pressure: false, hp: 240 },
     loadout: { fighter, startDistance: distance, seedInput: 18, expeditionDeck: deck,
       runMods: { openingSlots: [0, 1, 2], techniqueIndex, relics: ['flask'] } },
   };

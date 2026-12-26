@@ -1,0 +1,35 @@
+/* 적의 고유 기믹 한 줄 */
+.enemy-rule { --tone: #e8c58a; display: none; flex-direction: column; align-items: center; gap: .22em; pointer-events: none;
+  font: 700 calc(12px / var(--s))/1.3 'Noto Sans KR', sans-serif; letter-spacing: 0; color: #efe3cc; }
+.enemy-rule[data-tone=threat] { --tone: #ff9a80; }
+.enemy-rule[data-tone=open] { --tone: #84efbc; }
+.enemy-rule-line { display: flex; align-items: center; gap: .5em; padding-right: .6em; white-space: nowrap; background: #0c1019e0; box-shadow: 0 .1em 0 #05070c; }
+.enemy-rule b { flex: none; align-self: stretch; padding: .1em .5em .14em; color: #170f0c; background: var(--tone); }
+.enemy-rule em { font-style: normal; color: var(--tone); animation: enemy-rule-now .32s steps(4) both; }
+.enemy-rule-pips { flex: none; display: inline-flex; gap: .22em; }
+.enemy-rule-pips > i { width: .52em; height: .52em; background: #241d22; box-shadow: 0 0 0 .08em #7d6a52; }
+.enemy-rule-pips > i[data-on] { background: var(--tone); box-shadow: 0 0 0 .08em #0b0a10, 0 0 .4em var(--tone); }
+.enemy-rule-text { padding: .3em .7em .4em; background: #0c1019e6; font-weight: 600; text-align: center; word-break: keep-all; text-wrap: balance; max-width: 21em; }
+.enemy-rule-text b { display: none; margin-right: .5em; }
+@keyframes enemy-rule-now { from { opacity: 0; transform: translateX(.6em); } }
+@media (prefers-reduced-motion: reduce) { .enemy-rule em { animation: none; } }
+
+@media (orientation: landscape) {
+  .enemy-rule[data-place=top] { display: flex; position: relative; z-index: 6; width: 0; margin: .3em auto 0; grid-column: 1 / -1; justify-self: center; align-self: center; }
+  /* 맞고 막은 결과 글은 기믹 줄 아래에 뜬다 */
+  .melee-root.is-playing:not(.is-gate-practice) .melee-frame:has(.enemy-rule) .melee-contact { margin-top: calc(24px / var(--s)); }
+  .enemy-rule[data-place=top] .enemy-rule-text { width: max-content; }
+}
+@media (orientation: portrait) {
+  .enemy-rule[data-place=floor] { display: flex; position: absolute; z-index: 6; left: 0; right: 0; top: calc(100% + 4px / var(--s)); }
+  .enemy-rule-text { max-width: min(28em, 92%); }
+  /* 끊는 법과 CONNECT 안내는 기믹 줄 아래로 한 줄 내려간다 */
+  .melee-root .melee-frame:has(.enemy-rule) .melee-portrait-details:has(.melee-intent-brief) { margin-top: calc(22px / var(--s)); }
+  .melee-frame:has(.melee-portrait-details .melee-intent-brief) .enemy-rule-text { display: none; }
+}
+/* 낮은 세로 화면의 첫 턴: 설명이 줄을 대신한다. 손패 위의 기력과 덱을 가리지 않는다 */
+@media (orientation: portrait) and (height < calc(56.25vw + 420px)) {
+  .enemy-rule[data-first] .enemy-rule-line { display: none; }
+  .enemy-rule-text { font-size: .94em; line-height: 1.22; padding-block: .15em .2em; }
+  .enemy-rule-text b { display: inline; }
+}

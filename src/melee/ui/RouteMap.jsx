@@ -205,10 +205,10 @@ export function RouteMap({ run, schedule, options = [], onChoose, onCamp, mode =
   const brief = enemy ? fieldBriefing({ ...stop, enemy: picked }) : null;
   const roads = options.map(id => ({
     id, path: ROUTE_PATHS[id]?.path ?? ENEMIES[id].name,
-    warning: (id === picked ? brief : fieldBriefing({ ...stop, enemy: id }))?.label,
+    warning: (b => b?.rule?.name ?? b?.label)(id === picked ? brief : fieldBriefing({ ...stop, enemy: id })), // 길을 가르는 것은 적의 기믹이다
     spoils: stopSpoils(schedule, target, id, { compact: true }),
   }));
-  const otherMarks = roads.length === 1 ? brief?.marks : brief?.marks.filter(mark => mark !== brief.label);
+  const otherMarks = brief?.marks;
   const sameReward = roads.every(road => road.spoils === roads[0].spoils);
   const note = routeLayerNote(ENEMIES[stop.enemy]?.tier);
   const won = crossed ? ACT_GOALS[from.act] : null;
@@ -315,6 +315,7 @@ export function RouteMap({ run, schedule, options = [], onChoose, onCamp, mode =
           <div>
             {roads.length === 1 && <p className="route-map-path">{lore?.path ?? enemy.name}</p>}
             <p className="route-map-who"><b>{enemy.name}</b> <small>{picked === HIDDEN_ROAD ? '숨은 길' : TIER[enemy.tier]}</small></p>
+            {brief?.rule && <p className="route-map-rule"><b>{brief.rule.name}</b> {brief.rule.text}</p>}
             {otherMarks?.length > 0 && <p className="route-map-marks">{otherMarks.join(' · ')}</p>}
           </div>
         </div>

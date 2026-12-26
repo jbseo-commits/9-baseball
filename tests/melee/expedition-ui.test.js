@@ -27,7 +27,7 @@ describe('expedition presentation and test bot', () => {
   });
 
   it('clears the ground engineer and phase-changing ground boss with no human input', async () => {
-    for (const id of ['NAIL-N03', 'BELL-B01']) {
+    for (const id of ['NAIL-N03', 'TIDE-B01']) {
       let state = createBattle(11, { encounter: await encounter(id) });
       while (state.phase === 'plan' && state.turn <= 40) state = commitTurn(state, STRATEGIES.greedy(state)).state;
       expect(state.phase, id).toBe('won');

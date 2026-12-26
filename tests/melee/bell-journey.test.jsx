@@ -41,7 +41,7 @@ it.each([
   expect(onChoose).toHaveBeenCalledWith(offers[1].id);
 });
 
-it('shows the main attack once per road with other attacks in the chosen enemy preview', () => {
+it('names the rule on each road and explains it with every attack in the chosen enemy preview', () => {
   const run = { ...createRun('hero', 53, null, 'red-oath'), index: 1, pending: true };
   const schedule = expeditionBattles(run.seed, run);
   const options = routeOptions(run);
@@ -52,10 +52,11 @@ it('shows the main attack once per road with other attacks in the chosen enemy p
     fireEvent.click(roads[i]);
     const brief = fieldBriefing({ ...schedule[run.index + 1], enemy });
     const preview = container.querySelector('.route-map-pick').textContent;
-    expect(roads[i].textContent).toContain(brief.label);
+    expect(roads[i].textContent).toContain(brief.rule.name);
     expect(preview).toContain(ENEMIES[enemy].name);
-    expect(preview).not.toContain(brief.label);
-    for (const mark of brief.marks.filter(m => m !== brief.label)) expect(preview).toContain(mark);
+    expect(preview).toContain(brief.rule.text);
+    for (const mark of brief.marks) expect(preview).toContain(mark);
   }
+  expect(new Set(options.map(enemy => fieldBriefing({ ...schedule[run.index + 1], enemy }).rule.name)).size).toBe(options.length); // 길마다 고를 까닭이 다르다
   expect(onChoose).not.toHaveBeenCalled();
 });
