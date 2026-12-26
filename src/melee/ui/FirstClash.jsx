@@ -6,7 +6,7 @@ import { recordAlpha } from '../alpha.js';
 import GateRain from './GateRain.jsx';
 import EgoRefusal, { prepareRefusal } from './EgoRefusal.jsx';
 import { Speech } from './Speech.jsx';
-import { EGO_LINES, ORDER_LABEL } from './ego-mode.js';
+import { EGO_LINES, orderLabel, orderSay } from './ego-mode.js';
 import TwinPulse from './TwinPulse.jsx';
 import './first-clash.css';
 
@@ -202,8 +202,8 @@ export default function FirstClash({ fighter, onPick, ego, listen, sound, onStor
       <div className="clash-acts">
         {answer && first && <button type="button" onClick={onGate}>쪽문으로 간다</button>}
         {(!choice || second) && (ego ? <>
-          <button type="button" onClick={() => act(second ? 'hold' : 'refuse')}>{ORDER_LABEL[second ? 'hold' : role.order]}</button>
-          <button type="button" onClick={() => act('free')}>맡긴다</button>
+          <button type="button" aria-label={orderLabel(second ? 'hold' : role.order, fighter)} onClick={() => act(second ? 'hold' : 'refuse')}>{orderSay(second ? 'hold' : role.order, fighter)}</button>
+          <button type="button" aria-label={orderLabel('free')} onClick={() => act('free')}>{orderSay('free')}</button>
         </> : <>
           <button type="button" onClick={() => act('parry')}>정밀 받기</button>
           <button type="button" onClick={() => act('block')}>넓은 가드</button>

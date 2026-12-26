@@ -83,8 +83,8 @@ it('names the cause of every change in trust the engine can make', () => {
 
 it('tells a beaten player which volley was misread most, and which order answers it for this fighter', () => {
   const missed = Array.from({ length: 6 }, () => ({ kind: 'safe', right: 'press', order: 'free', refusal: null }));
-  expect(orderAdvice(missed, 'liv')).toMatchObject({ habit: '다 막을 수 있다', turns: 6, order: '몰아쳐', rule: null });
-  expect(orderAdvice([{ kind: 'heavy', right: 'hold', order: 'press', refusal: { reason: 'scorn' } }], 'hero')).toMatchObject({ order: '버텨', rule: '체력 90% 이하면 듣는다' });
+  expect(orderAdvice(missed, 'liv')).toMatchObject({ habit: '다 막을 수 있다', turns: 6, order: '괜찮아, 쳐', rule: null });
+  expect(orderAdvice([{ kind: 'heavy', right: 'hold', order: 'press', refusal: { reason: 'scorn' } }], 'hero')).toMatchObject({ order: '몸부터 지켜', rule: '체력 90% 이하면 듣는다' });
   expect(orderAdvice([{ kind: 'heavy', right: 'hold', order: 'hold', refusal: null }], 'hero')).toBeNull();
   expect(orderAdvice([], 'hero')).toBeNull();
 });

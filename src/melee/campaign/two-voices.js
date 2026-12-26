@@ -52,8 +52,8 @@ export function askForHelp(bond, relationship, battle, active, order, trust) {
   const key = rightOrder(battle, bond.fighter);
   if (!active.length || key === 'free' || key === order || egoRefusal(battle, bond.fighter, key, trust)) return null;
   const liv = bond.fighter === 'liv';
-  return { key, line: key === 'press' ? (liv ? '나 또 멈췄어. 몰아쳐, 해 줄래?' : '지금이다. 몰아쳐, 한마디만.')
-    : liv ? '나 좀 붙잡아 줘. 버텨, 하고.' : '내가 앞서면 버텨, 하고 불러.' };
+  return { key, line: key === 'press' ? (liv ? '나 또 멈췄어. ‘괜찮아, 쳐’ 해 줄래?' : '지금이다. ‘맞더라도 쳐’, 한마디만.')
+    : liv ? '나 좀 붙잡아 줘. ‘몸부터 지켜’ 하고.' : '내가 앞서면 ‘몸부터 지켜’ 하고 불러.' };
 }
 
 export function roadReply(bond) {

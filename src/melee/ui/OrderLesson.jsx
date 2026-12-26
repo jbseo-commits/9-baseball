@@ -1,10 +1,10 @@
 import { Speech } from './Speech.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { fighterPortrait } from '../art/premiere.js';
-import { egoOrdersFor, ORDER_HINT, ORDER_LABEL, orderGuide, refusalRule, REFUSAL_LABEL, volleyReading } from './ego-mode.js';
+import { egoOrdersFor, ORDER_HINT, orderGuide, orderLabel, orderSay, refusalRule, REFUSAL_LABEL, volleyReading } from './ego-mode.js';
 import { afterOrders, fightOpener, FIGHT_CUES, gateVoices, lastFight, peaceOf, warningFor } from './order-dialogue.js';
 import TwinPulse from './TwinPulse.jsx';
-import { OrderStamp } from './EgoOrders.jsx';
+import { OrderPose } from './EgoOrders.jsx';
 import { gateAnswer, GATE_FIGHTS } from '../campaign/trust-gate.js';
 import { WeaponGrip } from './FirstBell.jsx';
 import { ListeningPlace, PrepareMemory } from './ListeningPlace.jsx';
@@ -36,8 +36,8 @@ export function orderFeedback({ decision, order }) {
 
 // Use the order captured when the cards locked in. The player's live button
 // may already be set for the following exchange.
-function summary({ orders, sync }) {
-  return [...new Set(orders)].map(key => ORDER_LABEL[key]).join(' → ') + ' ' + sync + '%';
+function summary({ orders, sync }, fighter) {
+  return [...new Set(orders)].map(key => orderLabel(key, fighter)).join(' → ') + ' ' + sync + '%';
 }
 
 // 싸움이 끝날 때마다 두 맥박과, 신뢰가 왜 움직였는지를 합마다 한 줄로 보인다.
@@ -45,7 +45,7 @@ export function trustRow({ order, decision, delta, why, fit, united, sync }) {
   if (united) return { head: '합일', why: '한 박자에 두 맥박이 겹쳤다. 신뢰 그대로' };
   const change = Math.round(delta * 100);
   const rule = decision.refused && refusalRule(decision.refused.reason, sync);
-  return { head: `${ORDER_LABEL[order]} → ${orderFeedback({ decision, order })}`, change, why: [fit, why, rule].filter(Boolean).join(' · ') };
+  return { head: `${orderLabel(order, decision.fighter)} → ${orderFeedback({ decision, order })}`, change, why: [fit, why, rule].filter(Boolean).join(' · ') };
 }
 function TrustRows({ rounds }) {
   return <ol>{rounds.map((round, i) => {
@@ -67,10 +67,10 @@ function TrustReport({ rounds, trust, fighter }) {
     <div id="order-explain"><TrustRows rounds={rounds} /></div>
   </section>;
 }
-function Replay({ rounds, record, previous }) {
+function Replay({ rounds, record, previous, fighter }) {
   return <section className="order-book order-trust">
     <h2 id="order-step">네 싸움 돌아보기 <span>신뢰 {record.sync}%</span></h2>
-    {previous && <p className="order-compare">앞선 연습　{summary(previous)}　/　이번　{summary(record)}</p>}
+    {previous && <p className="order-compare">앞선 연습　{summary(previous, fighter)}　/　이번　{summary(record, fighter)}</p>}
     <div id="order-explain">{[...new Set(rounds.map(r => r.fight))].map(fight => <React.Fragment key={fight}>
       <h3>{fight + 1}번째 싸움</h3><TrustRows rounds={rounds.filter(r => r.fight === fight)} />
     </React.Fragment>)}</div>
@@ -146,7 +146,7 @@ export default function OrderLesson({ battle, rounds, trust = 0, order, actions,
       <button type="button" onClick={onExit}>{exitLabel}</button>
     </header>
     <div className="order-sheet" key={scene}>
-      {scene === 'replay' ? <Replay {...{ previous, record }} rounds={all} /> : scene === 'guide' ? <Guide battle={battle} /> :
+      {scene === 'replay' ? <Replay {...{ previous, record, fighter }} rounds={all} /> : scene === 'guide' ? <Guide battle={battle} /> :
         scene === 'after' && !last ? <TrustReport rounds={rounds} trust={trust} fighter={fighter} /> :
         <section className="order-speech" aria-live="polite">
           {warning ? <WeaponGrip fighter={fighter} className="order-grip" /> :
@@ -163,13 +163,13 @@ export default function OrderLesson({ battle, rounds, trust = 0, order, actions,
         <button type="button" onClick={() => reply('trust')}>나를 믿어도 되겠어?</button>
       </div>}
       {scene === 'choose' && <>
-        {previous && <p className="order-compare">앞선 연습　{summary(previous)}</p>}
+        {previous && <p className="order-compare">앞선 연습　{summary(previous, fighter)}</p>}
         <p className="order-volley" data-kind={volley.kind}><small>나만 보는 공격</small> <b>{volley.head}</b>{volley.sub && <em>{volley.sub}</em>}</p>
         <p className="order-cue">{FIGHT_CUES[liv ? 'liv' : 'hero'][fight]}{!fight && <> 카드는 {liv ? '리브' : '검사'}가 내요. 지시는 바꿀 때까지 유지돼요.</>}</p>
         <div className="order-choices">
           {egoOrdersFor(fighter).map(key => <button type="button" key={key} data-primary={key === suggested || undefined}
-            aria-label={ORDER_LABEL[key]} aria-description={ORDER_HINT[key]} onClick={() => onOrder(key)}>
-            <span className="lesson-order"><OrderStamp order={key} />{ORDER_LABEL[key]}</span><small>{told === 'refused' ? peaceOf(key, order) : ORDER_HINT[key]}</small>
+            aria-label={orderLabel(key, fighter)} aria-description={ORDER_HINT[key]} onClick={() => onOrder(key)}>
+            <span className="lesson-order"><OrderPose order={key} fighter={fighter} />{orderSay(key, fighter)}</span><small>{told === 'refused' ? peaceOf(key, order) : ORDER_HINT[key]}</small>
           </button>)}
         </div>
       </>}

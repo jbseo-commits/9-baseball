@@ -178,10 +178,6 @@ dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: 
 @keyframes order-arrive { from { opacity: 0; transform: translateX(-10px); } }
 
 .order-lesson .lesson-order { display: flex; align-items: center; justify-content: center; gap: 6px; }
-.order-lesson .lesson-order .order-stamp { width: 16px; height: 16px; }
-@media (min-width: 680px) and (min-height: 350px) {
-  .order-lesson .lesson-order .order-stamp { width: 24px; height: 24px; }
-}
 
 /* A cut-in inside the negative space above the live duel. The bottom
    buttons always have the whole viewport available, even with large type.
@@ -323,3 +319,10 @@ dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: 
 .order-lesson .order-volley small { color: #a9c4d0; }
 .order-lesson .order-volley b { font-size: 1.12em; color: #fff0d2; }
 .order-lesson .order-volley em { font-style: normal; font-weight: 700; color: #ff9f80; }
+
+.order-lesson .lesson-order { flex-direction: column; gap: 2px; }
+.order-lesson .lesson-order .order-pose { width: 100%; height: clamp(46px, 8.6dvh, 74px); background-position: calc(50% + 14px) 0; mask-image: linear-gradient(#000 78%, transparent); }
+.order-lesson .lesson-order .order-pose[data-order=free] { width: 74px; background-position: 50% 6%; mask-image: radial-gradient(#000 52%, transparent 72%); }
+/* 낮은 화면의 대화창은 말할 자리도 빠듯하고, 뒤의 종까지 가린다. 자세는 전투 단추에서 본다 */
+@media (max-height: 600px) { .order-lesson .lesson-order .order-pose { display: none; } }
+.order-lesson .lesson-order .order-pose[data-fighter=liv][data-order=hold] { background-position-y: -21px; }

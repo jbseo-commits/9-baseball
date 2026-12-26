@@ -57,7 +57,7 @@ import { isBoss, rememberFilm, watchedFilm } from '../art/cinema.js';
 import { BellCut, isBellCut } from './BellCut.jsx';
 import './battle-desk.css';
 import './bell-fight.css';
-import { EGO_GO, knownOrder, orderAdvice, orderGuide, orderHelp, orderRefusals, ORDER_LABEL, volleyReading, egoAfterTurn, egoBeat, egoModeOn, egoDecoy, egoLine, egoOrdersFor, egoSpeechKey, egoStirring, egoTimeline, fitReport, syncReason } from './ego-mode.js';
+import { EGO_GO, knownOrder, orderAdvice, orderGuide, orderHelp, orderRefusals, orderLabel, orderSay, volleyReading, egoAfterTurn, egoBeat, egoModeOn, egoDecoy, egoLine, egoOrdersFor, egoSpeechKey, egoStirring, egoTimeline, fitReport, syncReason } from './ego-mode.js';
 import { lockedPicks } from './EgoPicks.jsx';
 import { blockReason, dealForecast, dealText } from './deal-forecast.js';
 import EgoOrders, { lastOrderReport, orderSignal, PreviousOrder } from './EgoOrders.jsx';
@@ -208,7 +208,7 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
   const awaitingOrder = egoMode && !!orderLesson && !lesson.running;
   const [inMemory, setInMemory] = useState(false);
   const lessonComplete = awaitingOrder && lesson.rounds.length > 0;
-  const [speed, setSpeed] = useState(() => auto ? 1 : egoMode ? 2 : readCombatSettings().speed);
+  const [speed, setSpeed] = useState(() => auto ? 1 : readCombatSettings().speed);
   const speedRef = useRef(speed);
   speedRef.current = speed;
   const [muted, setMuted] = useState(initialMuted);
@@ -956,9 +956,9 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
       : null;
     // 고른 뒤에는 바로, 아니면 공격을 읽을 만큼 기다린다. 합일하면 고를 것이 없다
     // 1장의 둘째 합은 공격이 바뀐 걸 알아챌 틈을 더 준다
-    const think = egoUnited ? 700 : answeredTurn === battle.turn ? EGO_GO : orderLesson && lesson.rounds.length === 1 ? 4200 : egoBeat(speed);
+    const think = egoUnited ? 700 : answeredTurn === battle.turn ? EGO_GO : orderLesson && lesson.rounds.length === 1 ? 4200 : egoBeat;
     const { events } = egoTimeline(decision.plan, {
-      refused: !!decision.refused, decoy: egoUnited ? null : egoDecoy(battle.hand, decision.plan, decision.active), think, speed,
+      refused: !!decision.refused, decoy: egoUnited ? null : egoDecoy(battle.hand, decision.plan, decision.active), think,
     });
     dispatch({ type: 'reset' });
     const root = rootRef.current;
@@ -966,7 +966,7 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
     const center = (el) => { const r = el?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height * 0.35 } : null; };
     const locate = (target) => {
       if (target.type === 'card') return center(root?.querySelector(`.melee-hand [data-source="${target.source}"]`));
-      if (target.type === 'order') return center(root?.querySelector('.ego-orders button[aria-pressed=true] .order-stamp'));
+      if (target.type === 'order') return center(root?.querySelector('.ego-orders button[aria-pressed=true] .order-pose'));
       if (target.type === 'hand') return center(root?.querySelector('.melee-hand'));
       if (!st?.toClient) return null;
       return st.toClient(st.zonePoint(target.type === 'zone' ? target.zone : 4));
@@ -1564,14 +1564,14 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
           {earnedZones && <NineDefenseReplay zones={earnedZones} reducedMotion={reducedMotion} onReturn={() => tactics.current?.close()} />}
         </div>}
         {egoMode && <section className="tactic-ego">
-          <h3>에고 전투 · {egoUnited ? '합일' : ORDER_LABEL[egoOrder]}</h3>
+          <h3>에고 전투 · {egoUnited ? '합일' : orderLabel(egoOrder, fighter)}</h3>
           <PreviousOrder report={previousOrder} />
-          <p>카드는 전사가 고릅니다. 전사는 공격이 어디로 얼마나 올지 모릅니다. <b>당신만 봅니다.</b> 공격을 읽고, 이 전사에게 맞는 말을 고르세요. 지시는 바꿀 때까지 유지되고, 다음 전투는 다시 ‘맡긴다’로 시작합니다.{expeditionDeck && ' 신뢰는 이번 원정이 끝날 때까지 이어집니다.'}</p>
+          <p>카드는 전사가 고릅니다. 전사는 공격이 어디로 얼마나 올지 모릅니다. <b>당신만 봅니다.</b> 공격을 읽고, 이 전사에게 맞는 말을 고르세요. 지시는 바꿀 때까지 유지되고, 다음 전투는 다시 ‘네가 정해’로 시작합니다.{expeditionDeck && ' 신뢰는 이번 원정이 끝날 때까지 이어집니다.'}</p>
           <h4>{fighter === 'liv' ? '리브' : '검사'}에게 맞는 말</h4>
           <dl>{orderGuide(fighter).map(({ kind, volley, order, why }) => <div key={kind}><dt>{volley}</dt>
             <dd><b>{order}</b> · {why}</dd></div>)}</dl>
           <h4>지시</h4>
-          <dl>{egoOrders.map(key => <div key={key}><dt>{ORDER_LABEL[key]}</dt><dd>{orderHelp(key)}</dd></div>)}</dl>
+          <dl>{egoOrders.map(key => <div key={key}><dt>{orderSay(key, fighter)}</dt><dd>{orderHelp(key)}</dd></div>)}</dl>
           <h4>거절</h4>
           <p>{orderRefusals(fighter, egoSync).join(' ')} 신뢰가 오를수록 더 잘 듣습니다. 운으로 정해지지 않습니다.</p>
           <h4>신뢰 {Math.round(egoSync * 100)}%</h4>

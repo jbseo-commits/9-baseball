@@ -1,4 +1,4 @@
-import { beforeAll, expect, it } from 'vitest';
+import { beforeAll, expect, it, vi } from 'vitest';
 import { castArt } from '../../src/melee/art/cast.js';
 import { loadFlow } from '../../src/melee/art/flow.js';
 import { CARD_DEFS, commitTurn, createBattle } from '../../src/melee/engine/index.js';
@@ -6,6 +6,8 @@ import { STRATEGIES } from '../../src/melee/engine/bots.js';
 import { LATE, WINDOW, grade, pickTarget, timed, timedDefense, touchBonus } from '../../src/melee/engine/timing.js';
 import { turnClock } from '../../src/melee/stage/turn-clock.js';
 import { compileTurn } from '../../src/melee/stage/timeline.js';
+import { bodyFirst } from '../../src/melee/stage/body-first.js';
+import { MeleeStage } from '../../src/melee/stage/stage.js';
 
 let art;
 beforeAll(async () => { art = (await loadFlow(castArt('hero'))).art; });
@@ -95,4 +97,38 @@ it('leaves an ordinary battle exactly as it was', () => {
     expect(commitTurn(battle, plan, null)).toEqual(plain);
     expect(film(plain.events, { lead: 0 })).toEqual(film(plain.events, { lead: undefined }));
   }
+});
+
+it('still shows every number once when a late press swaps the script between the body and the light', () => {
+  let checked = 0;
+  for (const { battle, plan } of turns()) {
+    const guard = bodyFirst(film(commitTurn(battle, plan, { marks: [] }).events));
+    const first = shots(commitTurn(battle, plan, { marks: [] })).find(timed);
+    if (!first) continue;
+    const at = guard.cues.find(c => c.type === 'contact' && c.shot === first.index).t, marks = [];
+    marks[first.index] = 'hit';
+    const source = film(commitTurn(battle, plan, { marks }).events), whole = bodyFirst(source);
+    // 닿고 0.06초 뒤에 누른다: 자세는 나왔고 번쩍임과 숫자는 아직이다
+    const now = turnClock(guard).advance(at, .06), runCue = vi.fn();
+    const stage = { script: guard, turnClock: turnClock(guard), sceneT: now, hero: {}, runCue };
+    MeleeStage.prototype.retarget.call(stage, source, at);
+    const told = c => ['number', 'label', 'flash'].includes(c.type) && c.t >= at;
+    const shown = [...runCue.mock.calls.map(([c]) => c), ...stage.script.cues.slice(stage.cueIndex)].filter(told);
+    const guardShown = guard.cues.filter(c => told(c) && c.t <= now && Math.abs(c.t - at) < .1);
+    expect(guardShown).toEqual([]); // 막기의 글자가 먼저 떴다가 패링으로 바뀌지 않는다
+    expect(shown).toEqual(whole.cues.filter(told));
+    expect(source.cues.find(c => c.type === 'contact' && c.shot === first.index).t).toBe(at);
+    checked++;
+  }
+  expect(checked).toBeGreaterThan(20);
+});
+
+it('gives the eye time to follow an arrow before the press', () => {
+  const flights = [];
+  for (const { battle, plan } of turns()) {
+    const script = film(commitTurn(battle, plan, { marks: [] }).events), clock = turnClock(script);
+    for (const c of script.cues) if (c.type === 'arrow' && !c.back) flights.push(clock.time(c.t + c.dur) - clock.time(c.t));
+  }
+  expect(flights.length).toBeGreaterThan(40);
+  expect(Math.min(...flights)).toBeGreaterThan(WINDOW * 2); // 판정이 열리기 전에 이미 날아오는 게 보인다
 });

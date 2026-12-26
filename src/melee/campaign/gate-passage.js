@@ -77,7 +77,7 @@ export function gatePassage({ fighter, response, met, ego, echo, released }) {
       sound: ego ? 'breath' : 'nock',
       lines: ego ? [
         [speaker, recognition[fighter]?.[echo] ?? (liv ? '나한테만 들리나 봐. 너, 내 안에서 말하고 있지?' : '…나만 들리나 보군.')],
-        [speaker, liv ? '난 종줄을 끊으러 갈게. 넌 활을 봐 줘. 내가 또 멈추면 ‘몰아쳐’라고 해 줄래?' :
+        [speaker, liv ? '난 종줄을 끊으러 갈게. 넌 활을 봐 줘. 내가 또 멈추면 ‘괜찮아, 쳐’라고 해 줄래?' :
           '난 빗장을 풀러 간다. 넌 저 활을 봐 줘. 언제 칼을 쓸지는 내가 정한다.'],
       ] : [
         ['연', liv ? `${known ? '쪽문 사수는 풀려났는데, 망루에 한 명 더 있어요.' : '망루에 사수가 있어요.'} 화살이 날아올 텐데 어떻게 가시려고요?` :

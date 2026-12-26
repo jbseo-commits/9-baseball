@@ -1,5 +1,5 @@
 import { ZONES } from '../engine/zones.js';
-import { ORDER_LABEL, REFUSAL_LABEL } from './ego-mode.js';
+import { orderLabel, REFUSAL_LABEL } from './ego-mode.js';
 
 // Public, settled exchanges only. Interrupted shots, attempted finishers and
 // nominal overkill are not accomplishments. A better turn can win even in a loss.
@@ -27,7 +27,7 @@ export function highlightMoment({ before, events, state, refusal, order, line, a
   const finish = shots.some(e => e.finisher && e.enemyDamage > 0);
   const mastery = events.find(e => e.type === 'followup' && e.mastery)?.mastery.name;
   const dealt = Math.max(0, before.enemy.hp - state.enemy.hp);
-  const defied = refusal && REFUSAL_LABEL[refusal] && ORDER_LABEL[order];
+  const defied = refusal && REFUSAL_LABEL[refusal] && orderLabel(order, fighter);
   const feats = [
     [state.player.hp === 1 && win, 125, fighter === 'liv' ? '한 숨으로 건넌 강' : '마지막 한 호흡'],
     [chain >= 9, 119, chain + '연속 패링'],

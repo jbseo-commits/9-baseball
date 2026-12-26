@@ -63,12 +63,12 @@ try {
   await resume.tap();
   await button('싸운다').tap();
   await button('결정').waitFor();
-  assert.equal(await button('버텨').count(), 0);
+  assert.equal(await button('몸부터 지켜').count(), 0);
   await go('?ego=0');
   await button('에고 모드').tap();
   await resume.tap();
   await button('싸운다').tap();
-  await button('버텨').waitFor();
+  await button('몸부터 지켜').waitFor();
   assert.equal(await button('결정').count(), 0);
   await go('');
   assert.deepEqual([await read(slot), await read(slot + ':ego')], before);

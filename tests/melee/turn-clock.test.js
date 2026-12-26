@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { compileTurn, frozenBefore } from '../../src/melee/stage/timeline.js';
-import { turnClock } from '../../src/melee/stage/turn-clock.js';
+import { READ, turnClock } from '../../src/melee/stage/turn-clock.js';
+import { AFTER_BODY, bodyFirst } from '../../src/melee/stage/body-first.js';
 import { MeleeStage, queueStrikes } from '../../src/melee/stage/stage.js';
 import { FIGHTER_ART } from '../../src/melee/art/fighters.js';
 import { battleArt } from '../../src/melee/art/repertoire.js';
@@ -27,10 +28,10 @@ describe('battle tempo', () => {
   it('shortens the draw and return to plan while preserving an incoming arrow and the parry stop', () => {
     const { script, clock, first } = clockFor([volley('far'), shot('parry', 0, { precise: true }), turn]);
     const flight = first('arrow'), contact = first('contact');
-    expect(clock.time(contact.t)).toBeLessThan(.48);
-    expect(clock.time(contact.t) - clock.time(flight.t)).toBeCloseTo(flight.dur);
-    expect(clock.time(contact.t + .15) - clock.time(contact.t)).toBeCloseTo(.15);
-    expect(clock.time(script.duration)).toBeLessThan(script.duration * .64);
+    expect(clock.time(contact.t)).toBeLessThan(.65);
+    expect(clock.time(flight.t + flight.dur) - clock.time(flight.t)).toBeCloseTo(READ.flight, 2); // 어디로 오는지 보인다
+    expect(clock.time(contact.t + .1) - clock.time(contact.t)).toBeCloseTo(READ.hold, 2); // 막은 자세가 보인다
+    expect(clock.time(script.duration)).toBeLessThan(script.duration * .8);
     const plan = script.cues.find(c => c.type === 'camera' && c.mode === 'plan');
     expect(clock.time(script.duration) - clock.time(plan.t)).toBeLessThan(.2);
   });
@@ -43,7 +44,7 @@ describe('battle tempo', () => {
     expect(clock.time(red.t) - clock.time(charge.t)).toBeGreaterThan(.3);
     const marks = cues.filter(c => ['contact', 'hp'].includes(c.type));
     expect(marks.map(c => c.type)).toEqual(['contact', 'hp', 'contact', 'hp', 'contact', 'hp']);
-    expect(clock.time(script.duration)).toBeLessThan(script.duration * .68);
+    expect(clock.time(script.duration)).toBeLessThan(script.duration * .85);
     for (const speed of [1, 2]) for (const hz of [20, 30, 60, 120]) {
       let t = 0;
       const seen = [];
@@ -55,6 +56,23 @@ describe('battle tempo', () => {
       }
       expect(seen).toEqual(marks);
     }
+  });
+
+  it('shows the body before the light, the words and the numbers, without delaying the sound or the wound', () => {
+    const { script } = clockFor([volley('mid'), shot('parry', 0, { precise: true }), shot('hit', 1), turn]);
+    const copy = structuredClone(script), shown = bodyFirst(script), clock = turnClock(shown);
+    expect(script).toEqual(copy); // 원래 대본은 그대로다: 다시 보기가 두 번 늦어지지 않는다
+    expect(shown.cues).toHaveLength(script.cues.length);
+    expect(shown.cues.every((c, i, all) => !i || all[i - 1].t <= c.t)).toBe(true);
+    for (const contact of shown.cues.filter(c => c.type === 'contact')) {
+      const near = shown.cues.filter(c => c.t >= contact.t - .02 && c.t <= contact.t + AFTER_BODY + .001);
+      for (const type of ['flash', 'label', 'number', 'zoom', 'bloom']) for (const c of near.filter(c => c.type === type)) {
+        expect(clock.time(c.t) - clock.time(contact.t), type).toBeGreaterThan(.08);
+      }
+      for (const type of ['pose', 'sfx', 'haptic']) expect(near.some(c => c.type === type && Math.abs(c.t - contact.t) < .001), type).toBe(true);
+    }
+    const hp = s => s.cues.filter(c => c.type === 'hp').map(c => c.t);
+    expect(hp(shown)).toEqual(hp(script));
   });
 
   it('keeps the finisher charge in sync and spends slow motion only on the fall', () => {

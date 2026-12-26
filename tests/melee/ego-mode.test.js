@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { EGO_ORDERS, EGO_PERSONAS, RIGHT_ORDER, TENDENCIES, TRUST, egoBelief, egoSight, readVolley, rightOrder, egoCandidates, egoLink, egoDecide, egoRefusal, syncDelta } from '../../src/melee/engine/ego.js';
-import { EGO_LINES, egoLine, egoSpeechKey, egoAfterTurn, egoBeat, egoDecoy, egoSteps, egoTimeline, egoModeOn, egoNoteFor, egoOrdersFor, egoStirring, knownOrder, sightLine, volleyReading, EGO_GO } from '../../src/melee/ui/ego-mode.js';
+import { EGO_LINES, egoLine, egoSpeechKey, egoAfterTurn, egoBeat, egoDecoy, egoSteps, egoTimeline, egoModeOn, egoNoteFor, egoOrdersFor, egoStirring, knownOrder, orderLabel, orderSay, sightLine, volleyReading, EGO_GO } from '../../src/melee/ui/ego-mode.js';
 import { analysePlan, commitTurn, createBattle } from '../../src/melee/engine/index.js';
 
 import { afterOrders } from '../../src/melee/ui/order-dialogue.js';
@@ -33,7 +33,7 @@ describe('에고 모드 엔진 (가안)', () => {
   });
 
   it('refuses only from visible state, and trust lifts the refusal', () => {
-    const proud = hitBattle('hero', 90); // 맞았지만 멀쩡하다 → 버텨 거부
+    const proud = hitBattle('hero', 90); // 맞았지만 멀쩡하다 → 몸부터 지켜 거부
     expect(egoRefusal(proud, 'hero', 'hold', 0)).toEqual({ reason: 'pride', tendency: 'berserk' });
     expect(egoRefusal(proud, 'hero', 'hold', 1)).toBeNull();
     expect(egoRefusal(proud, 'hero', 'free', 0)).toBeNull();
@@ -49,7 +49,7 @@ describe('에고 모드 엔진 (가안)', () => {
     expect(held.refused).toBeNull();
     expect(held.held).toContain('berserk');
     expect(held.active.every((n) => TENDENCIES[n].kind === 'doubt')).toBe(true);
-    expect(held.plan.move || held.plan.finisher || !!held.plan.followup).toBe(false); // 버텨는 막기만 한다
+    expect(held.plan.move || held.plan.finisher || !!held.plan.followup).toBe(false); // 몸부터 지켜는 막기만 한다
     expect(egoDecide(b, { fighter: 'hero', order: 'free', united: true })).toMatchObject({ active: [], held: [], refused: null });
   });
 
@@ -102,7 +102,7 @@ describe('에고 모드 엔진 (가안)', () => {
     expect(sightLine({ sight: 2, total: 5, order: 'hold', refused: null })).toBe('화살 5발 중 2발을 들었다');
   });
 
-  it('맞는 때의 ‘몰아쳐’를 따르면 그 턴의 패링 반격만 세진다', () => {
+  it('맞는 때의 ‘괜찮아, 쳐’를 따르면 그 턴의 패링 반격만 세진다', () => {
     const b = volley('hero', [4, 0], ['precise']);
     const press = egoDecide(b, { fighter: 'hero', order: 'press' });
     expect(press).toMatchObject({ right: 'press', plan: { heed: TRUST.heed } });
@@ -114,7 +114,7 @@ describe('에고 모드 엔진 (가안)', () => {
   it('자만 fires only while she is barely hurt, so she is not stuck on one guard all fight', () => {
     expect(TENDENCIES.bravado.when(hitBattle('hero', 90))).toBe(true);
     expect(TENDENCIES.bravado.when(hitBattle('hero', 60))).toBe(false);
-    // 오만 거부는 거의 멀쩡할 때만: 버텨가 먹히는 구간이 있다
+    // 오만 거부는 거의 멀쩡할 때만: 몸부터 지켜가 먹히는 구간이 있다
     const calm = hp => ({ ...hitBattle('hero', hp), log: [] });
     expect(egoRefusal(calm(95), 'hero', 'hold', 0)?.reason).toBe('scorn');
     expect(egoRefusal(calm(80), 'hero', 'hold', 0)).toBeNull();
@@ -123,7 +123,7 @@ describe('에고 모드 엔진 (가안)', () => {
   it('notes use system words only, say what was heard, and never name the right order beforehand', () => {
     const base = { held: [], active: [], refused: null, right: 'hold', sight: 1, total: 3 };
     expect(egoNoteFor({ ...base, order: 'hold', refused: { reason: 'pride', tendency: 'berserk' } }, 'hold')).toEqual({ tone: 'refuse', head: '거부 · 자존심', sub: '맞은 직후엔 체력 50% 이하여야 듣는다' });
-    expect(egoNoteFor({ ...base, order: 'hold', sight: 2 }, 'hold')).toEqual({ tone: 'obey', head: '따름 · 버텨', sub: '화살 3발 중 2발을 들었다' });
+    expect(egoNoteFor({ ...base, order: 'hold', sight: 2 }, 'hold')).toEqual({ tone: 'obey', head: '따름 · 몸부터 지켜', sub: '화살 3발 중 2발을 들었다' });
     expect(egoNoteFor({ ...base, order: 'free', active: ['hesitate'] }, 'free')).toEqual({ tone: 'tell', head: '버릇 · 머뭇거림', sub: '1발만 보고 나머지는 짐작한다' });
     expect(egoNoteFor({ ...base, right: null }, 'free')).toBeNull();
   });
@@ -172,11 +172,15 @@ describe('에고 모드 화면 연결', () => {
   });
 
   it('offers the same three orders to both, reads old records, and always leaves the same time to read', () => {
-    expect(egoOrdersFor('hero')).toEqual(['free', 'hold', 'press']);
-    expect(egoOrdersFor('liv')).toEqual(['free', 'hold', 'press']);
+    expect(egoOrdersFor('hero')).toEqual(['hold', 'press', 'free']);
+    expect(egoOrdersFor('liv')).toEqual(['hold', 'press', 'free']);
+    // 외치는 말 그대로다. 리브에게는 안심시키는 말로 친다
+    expect(['hold', 'press', 'free'].map(k => orderSay(k, 'hero'))).toEqual(['몸부터 지켜!', '맞더라도 쳐!', '네가 정해.']);
+    expect(orderSay('press', 'liv')).toBe('괜찮아, 쳐!');
+    expect(orderLabel('hold', 'hero')).toBe('몸부터 지켜');
     expect(['guard', 'hold', 'press', undefined].map(knownOrder)).toEqual(['hold', 'hold', 'press', 'free']);
     expect(egoStirring(createBattle(7, { fighter: 'liv' }))).toContain('hesitate');
-    expect(egoBeat(2)).toBeGreaterThanOrEqual(2500);
+    expect(egoBeat).toBeGreaterThanOrEqual(2500);
     expect(EGO_GO).toBeLessThan(500);
   });
 

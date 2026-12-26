@@ -73,14 +73,14 @@ try {
   await button(/이 덱으로/).tap();
   await button('들어간다').tap();
   await button('싸운다').tap();
-  const press = button('몰아쳐');
+  const press = button('괜찮아, 쳐');
   await page.locator('.melee-loading').waitFor({ state: 'hidden' });
   await page.locator('.ego-orders button[data-cue]').waitFor();
   assert.equal(await press.getAttribute('data-cue'), 'true');
   await shot('liv-signal');
   await press.tap();
   assert.equal(await press.getAttribute('aria-pressed'), 'true');
-  await page.locator('.ego-picks header strong').filter({ hasText: '1턴 · 몰아쳐' }).waitFor();
+  await page.locator('.ego-picks header strong').filter({ hasText: '1턴 · 괜찮아, 쳐' }).waitFor();
   assert.equal(await press.getAttribute('aria-pressed'), 'true');
   await page.goto(release.href + '?ego=0');
   await button(/검은 검사 이어하기/).waitFor();

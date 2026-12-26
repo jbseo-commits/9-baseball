@@ -29,6 +29,7 @@ import { MASTERY_FX_CUES } from './mastery-fx.js';
 import { echoStroke, braceLight, chainWake, fracture, fallingEmbers, groundResponse, releaseTell, gather, pressureWave, reflectedEdge, releaseLight, risingWake, wardPulse, whirlRing } from './growth-fx.js';
 import { STATE_CUES, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { turnClock } from './turn-clock.js';
+import { bodyFirst } from './body-first.js';
 import { restorePlanResolution, trackActionResolution } from './action-resolution.js';
 import { cutFloor, cutOffset } from './cut-motion.js';
 import { chainOffset, slamFrame } from './cut-chain.js';
@@ -1553,7 +1554,8 @@ export class MeleeStage {
     this.filmArt = null;
   }
 
-  play(script, { speed = 1, replaySeed, paced = true } = {}) {
+  play(source, { speed = 1, replaySeed, paced = true } = {}) {
+    const script = paced && !this.reducedMotion ? bodyFirst(source) : source;
     // Rewind the visual random stream only for this exchange. A second
     // viewing must not accumulate decals or alter the next hit's effects.
     if (replaySeed != null) {
@@ -1594,8 +1596,10 @@ export class MeleeStage {
   }
 
   /** 재생 도중에 남은 각본을 바꾼다 (타이밍 패링). 지금까지 보여 준 것은 두고, 늦게 누른 화살(from)만 다시 튼다. */
-  retarget(script, from = null) {
+  retarget(source, from = null) {
     if (!this.script) return false;
+    // 갈아 끼우는 각본도 play와 똑같이 늦춘다. 안 그러면 앞 화살의 아직 안 나온 숫자와 번쩍임이 사라진다
+    const script = this.turnClock && !this.reducedMotion ? bodyFirst(source) : source;
     const now = this.sceneT, before = this.script.cues.findLast(c => c.type === 'pose' && c.actor === 'hero' && c.t <= now);
     this.sound?.stopCombat?.();
     this.queuedAudio = new WeakSet();

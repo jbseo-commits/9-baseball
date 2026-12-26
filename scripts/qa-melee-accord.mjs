@@ -52,8 +52,8 @@ async function gate(fighter, width, height) {
     await tap('싸운다');
     await observe('.ego-orders');
     const orders = page.getByRole('group', { name: '지시', exact: true });
-    assert.equal(await orders.getByRole('button', { name: '맡긴다', exact: true }).getAttribute('aria-pressed'), 'true');
-    await tap(fighter === 'hero' ? '버텨' : '몰아쳐');
+    assert.equal(await orders.getByRole('button', { name: '네가 정해', exact: true }).getAttribute('aria-pressed'), 'true');
+    await tap(fighter === 'hero' ? '몸부터 지켜' : '괜찮아, 쳐');
     const outcome = page.getByRole('button', { name: '경로 계속', exact: true });
     await outcome.waitFor({ timeout: 240000 });
     await shot('win');
@@ -161,7 +161,7 @@ async function boss(fighter, width, height) {
     const hero = fighter === 'hero';
     const buttons = page.locator('.ego-orders button');
     await buttons.first().waitFor({ timeout: 60000 });
-    if (hero) await page.getByRole('button', { name: '버텨', exact: true }).tap();
+    if (hero) await page.getByRole('button', { name: '몸부터 지켜', exact: true }).tap();
     const lines = hero ? ['손 치워.', '한 장이면 충분하다.'] : ['기다리는 건 익숙해.'];
     for (const [i, line] of lines.entries()) {
       await page.waitForFunction(line => window.egoLog.lines.includes(line), line, { timeout: 90000 });

@@ -71,10 +71,10 @@ it('credits the last real order when unity is reached and stops reporting it on 
     return <><EgoPicks picks={lockedPicks(p, analysis)} /><PreviousOrder report={report} /></>;
   }
   const view = render(line(pending, .95));
-  expect(view.getAllByText('4턴 · 몰아쳐')).toHaveLength(2);
+  expect(view.getAllByText('4턴 · 괜찮아, 쳐')).toHaveLength(2);
   view.rerender(line({ ...pending, united: true, before: { ...before, turn: 5 } }, 1));
   expect(view.getAllByText('5턴 · 합일')).toHaveLength(2);
-  expect(view.container.textContent).not.toMatch(/몰아쳐|지시와 맞는 조짐/);
+  expect(view.container.textContent).not.toMatch(/괜찮아, 쳐|지시와 맞는 조짐/);
 });
 
 it('shows only the public reading while planning and never the answer, then names the queued order during play', () => {
@@ -85,10 +85,10 @@ it('shows only the public reading while planning and never the answer, then name
   expect(stir()).toBe('크게 맞는다다 막아도 −18 · 맞자마자 달려든다');
   expect(v.container.querySelector('[data-cue]')).toBeNull(); // 정답 단추를 짚어 주는 건 첫 전투의 첫 턴뿐이다
   v.rerender(line({ opening: true }));
-  expect(v.container.querySelector('[data-cue]').getAttribute('aria-label')).toBe('버텨');
+  expect(v.container.querySelector('[data-cue]').getAttribute('aria-label')).toBe('몸부터 지켜');
   v.rerender(line({ playing: true, order: 'press', picks: { ...lock({}), order: 'free' } }));
   expect(stir()).not.toContain('크게 맞는다');
-  expect(v.container.querySelector('.ego-duration').textContent).toBe('다음 턴 · 몰아쳐');
+  expect(v.container.querySelector('.ego-duration').textContent).toBe('다음 턴 · 맞더라도 쳐');
 });
 it('explains the retreat turn even when the reserved advance is in range', () => {
   const battle = { pilot: {}, player: { fighter: 'hero' }, distance: 'mid', intent: { retreat: true } };

@@ -96,9 +96,9 @@
   opacity: .58;
 }
 .melee-root.is-playing:not(.is-gate-practice) .melee-contact {
-  animation: battle-contact-out .58s linear forwards;
+  animation: battle-contact-out .72s linear .12s both; /* 막은 자세가 먼저 보이고 글은 뒤따른다 (stage/body-first.js) */
 }
-@keyframes battle-contact-out { 0%, 68% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes battle-contact-out { 0% { opacity: 0; } 3%, 72% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .melee-root.is-playing:not(.is-gate-practice) .melee-contact { animation-timing-function: step-end; }
 }

@@ -126,7 +126,7 @@ it.each(['hero','liv'])('%s remembers a refused last order only as an incident a
   const later = answerFire(fighter,returned,empty,'mend',0);
   expect(help(later,null)?.key).toBe('hold');
   expect(help(later,rift)).toBeNull();
-  // 들어주면 신뢰를 잃을 부탁은 하지 않는다: 다 막을 수 있는 턴에 ‘버텨’를 청하지 않는다
+  // 들어주면 신뢰를 잃을 부탁은 하지 않는다: 다 막을 수 있는 턴에 ‘몸부터 지켜’를 청하지 않는다
   const calm = { ...battle, distance:'far', intent:{ ...battle.intent, shots:[{ weights:{ 4:1 }, profile:'rush', red:null }] } };
   expect(askForHelp(bondAtGate(fighter,later,null), null, calm, ['hesitate'], 'free', 1)?.key ?? null).toBe(fighter === 'liv' ? 'press' : null);
   expect(askForHelp(bondAtGate(fighter,later,null), null, battle, [], 'free', 0)).toBeNull();

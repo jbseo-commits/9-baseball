@@ -1,6 +1,14 @@
 // The script is the single source of pose, impact, travel and HP times.
 // Map scene seconds to elapsed seconds once per turn. Integrating across
 // boundaries keeps the first frame of a stop from inheriting a fast wind-up.
+// 공방이 읽히는 시간 (작가 2026-12-26: "너무 빨라서 공방이 잘 안 보인다"). 1배속에서 눈에 보이는 초다.
+export const READ = {
+  flight: .28, // 화살이 날아오는 시간. 어디로 오는지 눈으로 따라간다
+  back: .2, // 되돌려 보낸 화살
+  hold: .2, // 막은 자세가 보이는 시간
+};
+const pace = (dur, seconds) => Math.max(.45, Math.min(1.2, dur / seconds));
+
 export function turnClock({ cues, duration, freezes, slows }) {
   const windows = [];
   const keep = (start, end, rate) => {
@@ -19,16 +27,17 @@ export function turnClock({ cues, duration, freezes, slows }) {
       case 'ordnance': {
         // Preserve the last-moment catch. Long lobs speed up in flight,
         // but the final approach and any overlapping release still read.
-        if (!c.back) keep(t - (c.red ? .50 : .21), t, c.red ? 1.50 : 1.55);
-        keep(t, t + c.dur, c.back ? 1.28 : Math.min(1.55, Math.max(1, c.dur / .166)));
+        if (!c.back) keep(t - (c.red ? .50 : .21), t, 1.4);
+        keep(t, t + c.dur, pace(c.dur, c.back ? READ.back : READ.flight));
         break;
       }
       case 'contact':
         // 받은 영상으로 막을 때는 휘두르는 과정이 보이게 한 발마다 조금 늦춘다 (작가 확정)
         // 한 발에 0.2초쯤. 휘두르는 준비와 쳐 낸 뒤를 늦추고, 패링을 더 오래 보인다
-        if (c.film) { keep(t - .2, t, .8); keep(t, t + (c.kind === 'parry' ? .34 : .2), .74); }
+        if (c.film) { keep(t - .2, t, .66); keep(t, t + (c.kind === 'parry' ? .34 : .2), .66); }
         keep(t - .098, t, c.ground ? 1.5 : 1);
-        keep(t, t + .14, c.kind === 'parry' ? 1.35 : 1.6);
+        keep(t, t + .1, .1 / READ.hold); // 막은 자세를 먼저 보인다. 번쩍임과 숫자는 그 사이에 뒤따른다 (body-first.js)
+        keep(t + .1, t + .18, 1.1);
         break;
       case 'ground':
         keep(t, t + c.dur, 1.9);
@@ -52,7 +61,7 @@ export function turnClock({ cues, duration, freezes, slows }) {
       case 'outline':
         // Leave the wind-up and the first recoil drawing on either side
         // of a damaging cut. The remainder flows into the next action.
-        keep(t - .12, t + .18, 1.45);
+        keep(t - .12, t + .18, 1.05);
         break;
       case 'knock':
         // 미끄러지는 동안은 빨리 감지 않는다. 돌아오는 걸음은 다음 준비와 겹쳐도 된다
@@ -83,7 +92,7 @@ export function turnClock({ cues, duration, freezes, slows }) {
     // Only the planning camera, recocking and unoccupied recovery get
     // full acceleration. If two moves overlap the slower one wins.
     const exchange = t >= firstCatch?.t && t < lastCut?.t;
-    let rate = exchange ? 4.1 : t >= plan?.t ? 3.6 : 2.85;
+    let rate = exchange ? 3.6 : t >= plan?.t ? 4.2 : 3;
     for (const w of windows) if (w.a < end && t < w.b) rate = Math.min(rate, w.rate);
     if (spans.at(-1)?.rate !== rate) spans.push({ t, elapsed, rate });
     elapsed += (end - t) / rate;

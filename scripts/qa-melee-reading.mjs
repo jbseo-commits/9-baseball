@@ -76,7 +76,7 @@ try {
     await taps('바로 지시');
     await scene('choose');
     const start = await count();
-    await taps('버텨');
+    await taps('몸부터 지켜');
     await more(start);
     await scene('after');
     await still('reply');
@@ -105,7 +105,7 @@ try {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await taps('다시 연습');
     await scene('choose');
-    await taps('맡긴다');
+    await taps('네가 정해');
     await scene('after');
     await taps('캐릭터 선택');
     await page.getByRole('button', { name: /에고 튜토리얼/ }).waitFor();
