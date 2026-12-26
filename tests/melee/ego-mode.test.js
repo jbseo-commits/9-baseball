@@ -180,7 +180,7 @@ describe('에고 모드 화면 연결', () => {
     expect(orderLabel('hold', 'hero')).toBe('몸부터 지켜');
     expect(['guard', 'hold', 'press', undefined].map(knownOrder)).toEqual(['hold', 'hold', 'press', 'free']);
     expect(egoStirring(createBattle(7, { fighter: 'liv' }))).toContain('hesitate');
-    expect(egoBeat(2)).toBeGreaterThanOrEqual(2500);
+    expect(egoBeat).toBeGreaterThanOrEqual(2500);
     expect(EGO_GO).toBeLessThan(500);
   });
 

@@ -282,6 +282,19 @@ it('a worn-down swordswoman obeys 몸부터 지켜: she answers only when her ha
   expect(cue.mock.calls.filter(([id]) => id.startsWith('defiance'))).toHaveLength(0);
 });
 
+it('에고도 1배속으로 시작하고, 고른 속도를 기억한다', async () => {
+  const root = await preview('hero', 9);
+  fireEvent.click(root.querySelector('.melee-menu'));
+  const speed = () => screen.getByTitle('전투 속도 전환');
+  expect(speed().textContent).toContain('×1');
+  fireEvent.click(speed());
+  expect(speed().textContent).toContain('×2');
+  cleanup(); vi.useRealTimers();
+  const again = await preview('hero', 9);
+  fireEvent.click(again.querySelector('.melee-menu'));
+  expect(speed().textContent).toContain('×2');
+});
+
 it('waits the same time every turn to be read, and goes at once when any order is tapped, even the current one', async () => {
   const root = await preview('hero', 9);
   await tick(2300);

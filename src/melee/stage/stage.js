@@ -29,6 +29,7 @@ import { MASTERY_FX_CUES } from './mastery-fx.js';
 import { echoStroke, braceLight, chainWake, fracture, fallingEmbers, groundResponse, releaseTell, gather, pressureWave, reflectedEdge, releaseLight, risingWake, wardPulse, whirlRing } from './growth-fx.js';
 import { STATE_CUES, frozenAt, frozenBefore, slowAt } from './timeline.js';
 import { turnClock } from './turn-clock.js';
+import { bodyFirst } from './body-first.js';
 import { restorePlanResolution, trackActionResolution } from './action-resolution.js';
 import { cutFloor, cutOffset } from './cut-motion.js';
 import { chainOffset, slamFrame } from './cut-chain.js';
@@ -1553,7 +1554,8 @@ export class MeleeStage {
     this.filmArt = null;
   }
 
-  play(script, { speed = 1, replaySeed, paced = true } = {}) {
+  play(source, { speed = 1, replaySeed, paced = true } = {}) {
+    const script = paced && !this.reducedMotion ? bodyFirst(source) : source;
     // Rewind the visual random stream only for this exchange. A second
     // viewing must not accumulate decals or alter the next hit's effects.
     if (replaySeed != null) {

@@ -201,7 +201,7 @@ function Battle({ drill, onDrill, trust: startTrust = 0, gateBond, study = false
   const awaitingOrder = egoMode && !!orderLesson && !lesson.running;
   const [inMemory, setInMemory] = useState(false);
   const lessonComplete = awaitingOrder && lesson.rounds.length > 0;
-  const [speed, setSpeed] = useState(() => auto ? 1 : egoMode ? 2 : readCombatSettings().speed);
+  const [speed, setSpeed] = useState(() => auto ? 1 : readCombatSettings().speed);
   const [muted, setMuted] = useState(initialMuted);
   const [markers, setMarkers] = useState([]);
   const [head, setHead] = useState(null); // the enemy's head on the 1440x810 board (where its intent floats)
@@ -862,9 +862,9 @@ function Battle({ drill, onDrill, trust: startTrust = 0, gateBond, study = false
       : null;
     // 고른 뒤에는 바로, 아니면 공격을 읽을 만큼 기다린다. 합일하면 고를 것이 없다
     // 1장의 둘째 합은 공격이 바뀐 걸 알아챌 틈을 더 준다
-    const think = egoUnited ? 700 : answeredTurn === battle.turn ? EGO_GO : orderLesson && lesson.rounds.length === 1 ? 4200 : egoBeat(speed);
+    const think = egoUnited ? 700 : answeredTurn === battle.turn ? EGO_GO : orderLesson && lesson.rounds.length === 1 ? 4200 : egoBeat;
     const { events } = egoTimeline(decision.plan, {
-      refused: !!decision.refused, decoy: egoUnited ? null : egoDecoy(battle.hand, decision.plan, decision.active), think, speed,
+      refused: !!decision.refused, decoy: egoUnited ? null : egoDecoy(battle.hand, decision.plan, decision.active), think,
     });
     dispatch({ type: 'reset' });
     const root = rootRef.current;

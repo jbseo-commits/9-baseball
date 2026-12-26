@@ -104,7 +104,7 @@ export function egoAfterTurn(sync, before, after, decision) {
 }
 
 /** 공격을 읽고 지시를 고를 틈. 턴마다 길이가 같다: 어려운 턴만 길면 답을 알려 주는 셈이다. 아무 지시나 누르면 바로 싸운다. */
-export const egoBeat = speed => (speed >= 2 ? 2600 : 3600);
+export const egoBeat = 2600;
 export const EGO_GO = 260;
 
 /** 그녀가 손패를 고르는 순서: 가드 한 장씩 → 보조 카드 → 행동. 마지막 단계가 실제로 낼 계획이다. */
