@@ -41,7 +41,7 @@ export default function Welcome({ ego = null, fighter = null, onDone, onLeave })
         <div className="welcome-duel" aria-hidden="true"><img src={swordsman} alt="" /><span><i /><i /><i /></span><img src={archer} alt="" /></div>
         <div className="welcome-words"><h1 ref={heading} tabIndex={-1}>할 일은 하나예요</h1>
           <p>날아오는 <b>화살을 막으면서</b> 한 걸음씩 다가가요.</p>
-          <p>칼이 닿으면 이겨요. 몇 번 맞아도 괜찮고, 져도 처음 자리에서 다시 일어나요.</p></div>
+          <p>가까이 붙을수록 세게 벨 수 있어요. 몇 번 맞아도 괜찮고, 져도 처음 자리에서 다시 일어나요.</p></div>
       </>}
       {page === 2 && <>
         <div className="welcome-words"><h1 ref={heading} tabIndex={-1}>어떻게 해 볼까요?</h1><p>하나를 누르세요. 나중에 언제든 바꿀 수 있어요.</p></div>

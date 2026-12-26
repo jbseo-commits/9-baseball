@@ -386,7 +386,7 @@ export default function Expedition({ fighter, seed, auto, ego = false, chooseDec
     onMute={value => { muted.current = value; }} onBack={() => setStudy(null)} />;
   if (practice) return <EarnedDeckPractice practice={practice} backdrop={stop.region.backdrop}
     initialMuted={muted.current} onMute={(value) => { muted.current = value; }} onBack={() => setPractice(null)} />;
-  if (choosing && night) return <>{saveNotice}<CampNight fighter={fighter} seed={seed} meta={starterMeta} memory={memory} ego={ego}
+  if (choosing && night) return <>{saveNotice}<CampNight fighter={fighter} seed={seed} reroll={failed || finished ? newRunSeed : null} meta={starterMeta} memory={memory} ego={ego}
     replay={Boolean(saved && !failed && !finished)} muted={muted.current} onMute={value => { muted.current = value; }} onSound={playCue}
     onSkip={() => setNight(false)} onDone={starter => {
       setNight(false);

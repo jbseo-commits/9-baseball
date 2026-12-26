@@ -3,9 +3,14 @@ import React from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import Welcome from '../../src/melee/ui/Welcome.jsx';
-import { storagePrefix } from '../../src/melee/storage-scope.js';
+import { createRun, openDeckCheckpoint, readDeckMeta, saveDeckMeta, saveDeckRun } from '../../src/melee/campaign/deck-run.js';
+import { saveHearth } from '../../src/melee/campaign/hearth.js';
+import { saveGatePrologue } from '../../src/melee/campaign/gate-prologue.js';
+import { rememberEgoGate } from '../../src/melee/campaign/ego-gate.js';
+import { saveRoute } from '../../src/melee/campaign/route.js';
+import { settleTrust } from '../../src/melee/campaign/kept-trust.js';
 import { Title } from '../../src/melee/ui/Premiere.jsx';
-import { firstVisit, markIntroSeen } from '../../src/melee/campaign/world-lore.js';
+import { isNewcomer, markIntroSeen, rememberKnown } from '../../src/melee/campaign/world-lore.js';
 
 beforeEach(() => { localStorage.clear(); sessionStorage.setItem('melee-title-intro-seen', '1'); });
 afterEach(cleanup);
@@ -31,11 +36,26 @@ it('환영은 게임 말을 쓰지 않고 네 장 만에 고른 대로 시작한
   expect(onDone).toHaveBeenCalledExactlyOnceWith(true, 'liv');
 });
 
-it('한 번 시작하면 처음 온 사람이 아니다', () => {
-  expect(firstVisit()).toBe(true);
-  localStorage.setItem(storagePrefix + 'melee:hearth:v1:liv', '{}'); // 링크로 들어와 놀아 본 사람
-  expect(firstVisit()).toBe(false);
-  localStorage.clear();
-  markIntroSeen(false);
-  expect(firstVisit()).toBe(false);
+it('배운 기록이 남기 전까지는 처음 온 사람이다', () => {
+  expect(isNewcomer()).toBe(true);
+  markIntroSeen(false); // 첫 장면만 보고 껐다
+  markIntroSeen(true);
+  expect(isNewcomer()).toBe(true);
+  rememberKnown();
+  expect(isNewcomer()).toBe(false);
+});
+
+it.each([
+  ['원정', () => saveDeckRun(createRun('hero', 1, null, 'red-oath'), openDeckCheckpoint('hero'))],
+  ['에고 원정', () => saveDeckRun(createRun('liv', 1, null, 'thorn-reap'), openDeckCheckpoint('liv', { ego: true }))],
+  ['보스를 넘은 기록', () => saveDeckMeta({ ...readDeckMeta('hero'), acts: 1 })],
+  ['연과의 기억', () => saveHearth('liv', { returns: 1, kept: [], last: null })],
+  ['덱빌딩 1장', () => saveGatePrologue('completed', undefined, 'hero', 'knock')],
+  ['에고 1장', () => rememberEgoGate('hero', 'knock', 'held')],
+  ['지도 전투', () => saveRoute({ victories: { BELL: ['BELL-N01'] }, region: 0 })],
+  ['남은 신뢰', () => settleTrust('hero', true, .5)],
+])('%s 기록이 있으면 아는 사람이다', (_, record) => {
+  record();
+  expect(Object.keys(localStorage).length).toBeGreaterThan(0);
+  expect(isNewcomer()).toBe(false);
 });

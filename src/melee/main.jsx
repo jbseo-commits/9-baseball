@@ -12,7 +12,7 @@ import { readRoute } from './campaign/route.js';
 import { readDeckRun } from './campaign/deck-run.js';
 import { canPlay, lockedEntry, PLAYABLE, playableSaves } from './campaign/launch-roster.js';
 import { afterPrologue } from './campaign/entry-route.js';
-import { firstVisit, openingEntry, markIntroSeen } from './campaign/world-lore.js';
+import { isNewcomer, openingEntry, markIntroSeen, rememberKnown } from './campaign/world-lore.js';
 import './ui/melee.css';
 import './ui/expedition.css';
 import './ui/campaign.css';
@@ -80,8 +80,7 @@ function Entry() {
   const [mapReplay, setMapReplay] = useState(false);
   const [night, setNight] = useState(params.get('learn') === '2'); // 2장 모닥불
   // 처음 켠 사람: 저장도, 본 적도 없다. 주소에 모드가 적혀 있으면 누가 보내 준 길이니 원래 화면을 보인다
-  const [newcomer, setNewcomer] = useState(() => initialScreen === 'title' && !params.has('ego') && firstVisit()
-    && !Object.keys({ ...savedSlots(false), ...savedSlots(true) }).length);
+  const [newcomer, setNewcomer] = useState(() => initialScreen === 'title' && !params.has('ego') && isNewcomer());
   const [coached, setCoached] = useState(false); // 환영을 지나온 사람은 고르는 화면을 거치지 않고 튜토리얼로 간다
   function showTitle(mode) {
     // Clear a stale run/fight link when returning to the menu. Keep the
@@ -91,6 +90,8 @@ function Entry() {
     url.searchParams.set('ego', mode ? '1' : '0');
     window.history.replaceState(window.history.state, '', url);
     setEgo(mode);
+    setNight(false);
+    setCoached(false);
     leave('title');
   }
   function leave(next) {
@@ -111,9 +112,11 @@ function Entry() {
       setScreen(replay ? 'title' : coached ? 'door' : 'roster');
     }} />;
   }
-  if (screen === 'welcome') return <Welcome onLeave={() => { setNewcomer(false); setScreen('title'); }} onDone={(mode, id) => {
+  if (screen === 'welcome') return <Welcome onLeave={() => { rememberKnown(); setNewcomer(false); setScreen('title'); }} onDone={(mode, id) => {
     const url = new URL(window.location.href);
     url.searchParams.set('ego', mode ? '1' : '0');
+    url.searchParams.set('learn', '1'); // 새로고침해도 튜토리얼에 머문다
+    url.searchParams.set('fighter', id);
     window.history.replaceState(window.history.state, '', url);
     setEgo(mode);
     setFighter(id);
@@ -124,11 +127,13 @@ function Entry() {
   if (screen === 'trial') return <NightTrial initialFighter={fighter} onBack={() => {
     showTitle(ego);
   }} />;
-  if (screen === 'title') return <Title newcomer={newcomer} onWelcome={() => setScreen('welcome')} onKnown={() => setNewcomer(false)} ego={ego} onMode={showTitle} saves={savedSlots(ego)} onResume={(id) => {
+  if (screen === 'title') return <Title newcomer={newcomer} onWelcome={() => setScreen('welcome')} onKnown={() => { rememberKnown(); setNewcomer(false); }} ego={ego} onMode={showTitle} saves={savedSlots(ego)} onResume={(id) => {
     if (!canPlay(id) || !readDeckRun(id, { ego })) { leave('roster'); return; }
     setFighter(id);
     recordAlpha(ego, 'continue');
     enterDeckRun(id);
+    setNight(false);
+    setCoached(false);
     setChooseDeck(false);
     leave('expedition');
   }} onTrial={() => leave('trial')} onStart={() => setScreen(openingEntry(ego, Object.keys(savedSlots(ego)).length > 0))} onStory={() => setScreen('intro-replay')}>

@@ -24,7 +24,10 @@ async function walk([mode, who, width, height]) {
   for (let i = 0; i < 2; i++) { await page.locator('.clash-coach').waitFor(); await page.waitForTimeout(1600); await fits(); await shot(); await page.locator('.clash-acts button').first().tap(); await page.waitForTimeout(500); }
   await page.getByRole('button', { name: '쪽문으로 간다' }).tap(); await page.locator('.gate-world').waitFor(); await page.waitForTimeout(3000); await shot();
   assert.equal(new URL(page.url()).searchParams.get('ego'), mode === 'ego' ? '1' : '0'); assert.deepEqual(errors, []);
-  await page.goto(base.href + 'melee.html'); await page.getByRole('button', { name: '게임 시작' }).waitFor(); await page.waitForTimeout(3000); await fits(); await shot(); // 두 번째 방문은 원래 화면
+  await page.reload(); await page.locator('.gate-world').waitFor(); // 새로고침해도 튜토리얼에 머문다
+  await page.goto(base.href + 'melee.html'); await start.waitFor(); // 배우다 껐다 켜도 다시 환영한다
+  await page.getByRole('button', { name: '해 본 적 있어요' }).tap(); await page.getByRole('button', { name: '게임 시작' }).waitFor(); await page.waitForTimeout(2500); await fits(); await shot();
+  await page.reload(); await page.getByRole('button', { name: '처음이에요' }).waitFor();
   console.log(mode, who, width, 'ok'); await context.close();
 }
 const queue = [['ego', '검은 검사', 390, 844], ['deck', '리브', 844, 390], ['deck', '검은 검사', 320, 568], ['ego', '리브', 568, 320]];

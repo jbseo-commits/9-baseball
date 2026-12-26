@@ -129,7 +129,8 @@ function Leave({ run, learned, replay, ego, onDone }) {
  * 2장 모닥불. 밤에 정한 것은 이 화면 안의 원정 한 벌(run)에만 모았다가 큰 문으로 갈 때 한 번에 넘긴다.
  * replay면 아무것도 넘기지 않는다.
  */
-export default function CampNight({ fighter, seed, meta, memory, ego, replay = false, muted, onMute, onSound, onDone, onSkip }) {
+export default function CampNight({ reroll = null, fighter, seed: given, meta, memory, ego, replay = false, muted, onMute, onSound, onDone, onSkip }) {
+  const [seed] = useState(() => reroll?.() ?? given); // 지거나 완주한 뒤의 밤은 새 원정으로 이어진다
   const fresh = id => ({ ...createRun(fighter, seed, meta, id), regions: pickRegions(seed), ...(ego && readKeptTrust(fighter) ? { trust: readKeptTrust(fighter) } : {}) });
   const [run, setRun] = useState(() => fresh(doctrinesFor(fighter)[0].id));
   const [scene, setScene] = useState('pile');

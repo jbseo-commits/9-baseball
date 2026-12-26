@@ -63,9 +63,28 @@ async function walk([fighter, ego, width, height]) {
   console.log(id, 'ok', learned, run.deck.join());
   await page.close();
 }
+// 저장된 원정이 있으면 다시 보기만 한다. 과녁은 말로만 듣고 끝까지 가도 저장은 한 글자도 바뀌지 않는다.
+async function replay() {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  page.setDefaultTimeout(30000);
+  const save = () => page.evaluate(() => Object.fromEntries(Object.entries(localStorage).filter(([k]) => /deck-run|trust|hearth/.test(k))));
+  await page.goto(`${base.href}melee.html?learn=2&fighter=hero&ego=0&seed=11`);
+  await page.getByRole('button', { name: '건너뛰고 덱 고르기' }).tap(); await page.getByRole('button', { name: /이 덱으로/ }).tap();
+  await page.locator('.gate-passage').waitFor(); const before = await save(); assert.ok(Object.keys(before).length);
+  await page.goto(`${base.href}melee.html?learn=2&fighter=hero&ego=0&seed=12`);
+  const main = page.locator('.night-actions .is-primary');
+  for (let i = 0; i < 6 && !/눈을 뜨길/.test(await main.innerText()); i++) await main.tap();
+  await main.tap(); await main.tap();
+  for (const scene of ['range', 'break']) { await page.locator(`.camp-night[data-scene=${scene}]`).waitFor(); await page.getByRole('button', { name: '말로만 듣는다' }).tap(); }
+  await main.tap(); await page.locator('.night-options button').first().tap(); await main.tap();
+  await page.getByRole('button', { name: '돌아간다' }).tap(); await page.waitForTimeout(800);
+  assert.deepEqual(await save(), before);
+  console.log('다시 보기 ok'); await page.close();
+}
 const problems = [], failed = [];
 const queue = [...RUNS];
 await Promise.all([0, 1].map(async () => { for (let r; (r = queue.shift());) await walk(r).catch(e => failed.push([r.join(), e.message.slice(0, 400)])); }));
+if (!process.env.QA_ONLY) await replay().catch(e => failed.push(['다시 보기', e.message.slice(0, 400)]));
 await browser.close();
 for (const p of problems) console.log('화면', JSON.stringify(p));
 for (const f of failed) console.log('실패', ...f);
