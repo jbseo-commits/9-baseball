@@ -162,7 +162,7 @@ async function boss(fighter, width, height) {
     const buttons = page.locator('.ego-orders button');
     await buttons.first().waitFor({ timeout: 60000 });
     if (hero) await page.getByRole('button', { name: '몸부터 지켜', exact: true }).tap();
-    const lines = hero ? ['손 치워.', '한 장이면 충분하다.'] : ['기다리는 건 익숙해.'];
+    const lines = hero ? ['손 치워.', '맞고 물러서는 법은, 이 손이 모른다.'] : ['기다리는 건 익숙해.'];
     for (const [i, line] of lines.entries()) {
       await page.waitForFunction(line => window.egoLog.lines.includes(line), line, { timeout: 90000 });
       await page.screenshot({ path: out + '/' + fighter + '-' + width + '-' + (i + 1) + '.png' });
@@ -174,7 +174,7 @@ async function boss(fighter, width, height) {
     await page.waitForFunction(n => window.egoLog.turns >= n, lines.length, { timeout: 90000 });
     const log = await page.evaluate(() => window.egoLog);
     assert.deepEqual(log.conflicts, []);
-    assert.deepEqual(log.ruptures, hero ? ['hero-scorn', 'hero-scorn-echo'] : []);
+    assert.deepEqual(log.ruptures, hero ? ['hero-scorn', 'hero-pride'] : []);
     for (const line of lines) assert.ok(log.checked.includes(line), 'missed layout check: ' + line);
     assert.ok(log.chosen.length >= lines.length);
     assert.equal(await buttons.count(), 3);
