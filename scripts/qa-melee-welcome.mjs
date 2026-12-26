@@ -11,8 +11,8 @@ async function walk([mode, who, width, height]) {
   page.on('pageerror', e => errors.push(e.message)); page.setDefaultTimeout(30000);
   let n = 0; const shot = () => page.screenshot({ path: `${out}/welcome-${width}-${String(n++).padStart(2, '0')}.png` });
   const fits = async () => {
-    const bad = await page.evaluate(() => [...document.querySelectorAll('main button')].filter(b => b.getClientRects().length).flatMap(b => {
-      const r = b.getBoundingClientRect(); return r.height < 43 || r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1 ? [b.innerText.slice(0, 16) + ' ' + [r.x, r.y, r.width, r.height].map(Math.round)] : []; }));
+    const bad = await page.evaluate(() => [...document.querySelectorAll('main button, .welcome-guide, .welcome-eyes .welcome-words')].filter(b => b.getClientRects().length).flatMap(b => {
+      const r = b.getBoundingClientRect(); return b.tagName === 'BUTTON' && r.height < 43 || r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1 ? [b.innerText.slice(0, 16) + ' ' + [r.x, r.y, r.width, r.height].map(Math.round)] : []; }));
     if (bad.length) failed.push([width, n, ...bad]);
   };
   await page.goto(base.href + 'melee.html'); const start = page.getByRole('button', { name: '시작하기' }); await start.waitFor(); await page.waitForTimeout(3500);
@@ -22,7 +22,7 @@ async function walk([mode, who, width, height]) {
   await step('dark'); await page.waitForTimeout(3000); await fits(); await plain(); await shot(); await page.locator(`.welcome-hearts [data-heart=${who}]`).tap();
   await step('wake'); await page.waitForTimeout(900); await fits(); await shot();
   for (let i = 0; i < 3; i++) { await page.locator('.welcome-beat').tap(); await page.waitForTimeout(i === 1 ? 750 : 420); if (i === 1) { await fits(); await shot(); } }
-  await step('eyes'); await page.waitForTimeout(2000); await plain(); await shot(); await page.locator('.welcome-eyes').tap();
+  await step('eyes'); await page.waitForTimeout(1500); await shot(); await page.locator('.welcome-eyes small').waitFor(); await page.waitForTimeout(500); await plain(); await shot(); await page.locator('.welcome-eyes').tap(); await page.waitForTimeout(1900); await plain(); await shot(); await page.locator('.welcome-eyes').tap();
   for (let i = 0; i < 2; i++) {
     await page.locator('.welcome-scene[data-state=aim]').waitFor(); await page.touchscreen.tap(width / 2, height / 2); // 아직 놓지 않은 화살: 아무 일도 없다
     if (i) { await page.locator('.welcome-scene[data-state=fly]').waitFor(); await page.touchscreen.tap(width / 2, height / 2); } // 멈추기 전에 맞춰 누른다
@@ -30,7 +30,7 @@ async function walk([mode, who, width, height]) {
     await page.locator('.welcome-stamp').waitFor(); assert.equal(await page.locator('.welcome-stamp').innerText(), i ? '완벽해요!' : '막았어요!'); if (!i) { await page.waitForTimeout(150); await shot(); }
     await page.locator('.welcome-scene[data-state=done]').waitFor(); await page.waitForTimeout(800); await plain(); if (i) await shot(); await page.touchscreen.tap(width / 2, height / 2);
   }
-  await step('way'); await page.waitForTimeout(900); await fits(); await plain(); await shot(); await page.locator(`.welcome-choices [data-mode=${mode}]`).tap();
+  await step('way'); await page.waitForTimeout(900); await fits(); await plain(); await shot(); await page.locator(`.welcome-choices [data-mode=${mode}]`).tap(); await page.waitForTimeout(500); await shot();
   await step('knock'); await page.waitForTimeout(2700); await fits(); await shot(); await page.locator('.welcome-next').tap();
   await page.locator('.gate-world').waitFor(); await page.waitForTimeout(3000); await shot();
   assert.equal(new URL(page.url()).searchParams.get('ego'), mode === 'ego' ? '1' : '0'); assert.equal(new URL(page.url()).searchParams.get('fighter'), who); assert.deepEqual(errors, []);

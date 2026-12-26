@@ -1,23 +1,41 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import stone from '../../../assets/melee/prologue/vault-stone.png';
 import { bgGateUrl } from '../art/assets.js';
-import { keyFigure } from '../art/key-art.js';
-import { fighterPortrait } from '../art/premiere.js';
+import { bodyArt, BODIES, paintBody, paintHand, paintPuddle, paintVoice, PUDDLE, puddleArt, WAY, wayArt } from '../art/welcome-art.js';
 import { createSound } from '../audio.js';
-import { ARROWS, DARK, DOOR, HEARTS, KNOCK, WAKE, WAYS, WORLD } from '../campaign/welcome-story.js';
+import { ARROWS, DARK, DOOR, HEARTS, KNOCK, WAKE, WATER, WAYS, WORLD } from '../campaign/welcome-story.js';
 import { readCombatSettings } from './combat-settings.js';
 import { loadCast, paintClash } from './FirstClash.jsx';
 import GateRain from './GateRain.jsx';
-import { Petals } from './KeyArt.jsx';
 import './world-lore.css'; // 비
 import './welcome.css';
 
 const still = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const buzz = ms => { try { navigator.vibrate?.(ms); } catch { /* 떨림이 없는 기기 */ } };
 
-// 도트 심장. h 외곽 / l 빛 / m 본색 / d 그늘
-const HEART = ['..hhh...hhh..', '.hllmh.hmmmh.', 'hllmmmhmmmmmh', 'hlmmmmmmmmmdh', 'hmmmmmmmmmmdh', 'hmmmmmmmmmddh', '.hmmmmmmmddh.', '..hmmmmmddh..', '...hmmmddh...', '....hmddh....', '.....hdh.....', '......h......'];
-const Heart = () => <svg className="heart" viewBox="0 0 13 12" shapeRendering="crispEdges" aria-hidden="true">
-  {HEART.flatMap((row, y) => [...row].map((c, x) => c !== '.' && <rect key={x + '-' + y} x={x} y={y} width="1.02" height="1.02" className={'i-' + c} />))}</svg>;
+/** 도트 그림 한 장을 초당 14장으로 움직인다. 그림이 없어도 이야기와 단추는 그대로다 */
+function Painted({ art, size, paint, className }) {
+  const canvas = useRef(null), draw = useRef(paint);
+  draw.current = paint;
+  useEffect(() => {
+    const g = canvas.current?.getContext?.('2d');
+    if (!g || !art) return undefined;
+    const begin = performance.now();
+    if (still()) { draw.current(g, art, 3); return undefined; }
+    let frame, last = -1;
+    const tick = now => {
+      const n = Math.floor((now - begin) / 71);
+      if (n !== last && !document.hidden) { last = n; draw.current(g, art, n * .071); }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [art]);
+  // 움직임을 줄인 화면에서는 상태가 바뀔 때만 다시 그린다
+  useEffect(() => { const g = canvas.current?.getContext?.('2d'); if (g && art && still()) draw.current(g, art, 3); });
+  return <canvas ref={canvas} className={className} width={size.w} height={size.h} aria-hidden="true" />;
+}
+const ago = at => at == null ? null : (performance.now() - at) / 1000;
 
 // 화살이 나는 시각은 첫 싸움과 같은 필름을 쓴다: 놓음 810, 닿음 1390, 되돌아가 맞음 2020
 const AIM = 720, LOOSE = 810, NEAR = 1130, HOLD = 1330, CATCH = 1390, HURT = 2020, END = 2450;
@@ -87,6 +105,13 @@ export default function Welcome({ onDone, onLeave }) {
   const [shot, setShot] = useState(0);
   const [mode, setMode] = useState(null);
   const [cast, setCast] = useState(null);
+  const [bodies, setBodies] = useState({});
+  const [water, setWater] = useState(null);
+  const [roads, setRoads] = useState(null);
+  const [touched, setTouched] = useState(false); // 웅덩이를 건드렸다
+  const [clear, setClear] = useState(false); // 물결이 가라앉아 얼굴이 보인다
+  const [picked, setPicked] = useState(null);
+  const hit = useRef(null), opened = useRef(0);
   const audio = useRef(null), lead = useRef(null);
   const play = (id, options) => {
     if (readCombatSettings().muted) return;
@@ -94,51 +119,81 @@ export default function Welcome({ onDone, onLeave }) {
   };
   useEffect(() => () => { audio.current?.close(); audio.current = null; }, []);
   useEffect(() => {
+    let live = true;
+    for (const { id } of HEARTS) bodyArt(id).then(art => { if (live) setBodies(b => ({ ...b, [id]: art })); }, () => {});
+    return () => { live = false; };
+  }, []);
+  useEffect(() => {
     if (!heart) return undefined;
     let live = true;
-    loadCast(heart.id).then(art => { if (live) setCast(art); }, () => {});
+    const keep = set => art => { if (live) set(art); };
+    loadCast(heart.id).then(keep(setCast), () => {});
+    puddleArt(heart.id).then(keep(setWater), () => {});
+    wayArt(heart.id).then(keep(setRoads), () => {});
     return () => { live = false; };
   }, [heart]);
   useEffect(() => { lead.current?.focus({ preventScroll: true }); }, [step]);
   useEffect(() => {
     if (step !== 'eyes') return undefined;
-    play('swordLift');
-    const timer = setTimeout(() => setStep('arrow'), 4200); // 누르면 바로 넘어간다
+    opened.current = performance.now();
+    play('water');
+    const timer = setTimeout(() => setClear(true), still() ? 0 : 2300);
     return () => clearTimeout(timer);
   }, [step]);
+  useEffect(() => {
+    if (!touched) return undefined;
+    const timer = setTimeout(() => setStep('arrow'), 5200); // 누르면 바로 넘어간다
+    return () => clearTimeout(timer);
+  }, [touched]);
+  function dip() {
+    if (touched) { if (ago(hit.current) > .6) setStep('arrow'); return; }
+    if (!clear) return; // 아직 앞이 흐리다
+    hit.current = performance.now(); play('water'); buzz(25); setTouched(true);
+  }
+  function choose(ego) {
+    if (picked != null) return;
+    play(ego ? 'firstEcho' : 'swordLift'); buzz(25); setPicked(ego); setMode(ego);
+    setTimeout(() => setStep('knock'), still() ? 0 : 1100);
+  }
   useEffect(() => { if (step === 'knock') play('doorKnock'); }, [step]);
 
   function thump() {
     const n = beats + 1;
     if (n > 3) return;
-    play('firstPulse'); buzz(20 + n * 10); setBeats(n);
-    if (n === 3) { play('firstInhale'); setTimeout(() => setStep('eyes'), still() ? 0 : 900); }
+    play('firstPulse'); buzz(20 + n * 10); hit.current = performance.now(); setBeats(n);
+    if (n === 3) { play('firstInhale'); setTimeout(() => { hit.current = null; setStep('eyes'); }, still() ? 0 : 1500); }
   }
-  return <main className="welcome" data-step={step} data-fighter={heart?.id} data-beats={beats} style={{ '--gate': `url(${bgGateUrl})`, '--tempo': (heart?.tempo ?? 1) + 's' }}>
+  return <main className="welcome" data-step={step} data-fighter={heart?.id} data-beats={beats} style={{ '--gate': `url(${bgGateUrl})`, '--stone': `url(${stone})` }}>
     {step === 'dark' && <section className="welcome-dark">
       <div className="welcome-words"><h1 ref={lead} tabIndex={-1}>{DARK[0]}</h1><p>{DARK[1]}</p></div>
-      <div className="welcome-hearts">{HEARTS.map(h => <button type="button" key={h.id} data-heart={h.id} style={{ '--tempo': h.tempo + 's' }}
-        onClick={() => { play('firstPulse'); buzz(25); setHeart(h); setStep('wake'); }}><Heart /><span>{h.beat}</span></button>)}</div>
+      <div className="welcome-hearts">{HEARTS.map(h => <button type="button" key={h.id} data-heart={h.id} onClick={() => { play('firstPulse'); buzz(25); setHeart(h); setStep('wake'); }}>
+        <Painted art={bodies[h.id]} size={BODIES[h.id]} className="welcome-body" paint={(g, art, t) => paintBody(g, art, { t })} /><span>{h.beat}</span></button>)}</div>
       <small className="welcome-guide">마음이 가는 심장을 눌러 보세요</small>
     </section>}
     {step === 'wake' && <section className="welcome-wake">
-      <i className="welcome-lid" /><i className="welcome-lid" />
       <div className="welcome-words" aria-live="polite" key={beats}><h1 ref={lead} tabIndex={-1}>{WAKE[beats]}</h1></div>
       <button type="button" data-heart={heart.id} className="welcome-beat" aria-label="심장을 두드린다" onClick={thump}>
-        <Heart />{beats > 0 && <i key={beats} className="welcome-ring" />}</button>
+        <Painted art={bodies[heart.id]} size={BODIES[heart.id]} className="welcome-body" paint={(g, art, t) => paintBody(g, art, { t, beats, since: ago(hit.current), faint: !beats })} />
+        {beats > 0 && <i key={beats} className="welcome-ring" style={{ left: BODIES[heart.id].chest[0] / BODIES[heart.id].w * 100 + '%', top: BODIES[heart.id].chest[1] / BODIES[heart.id].h * 100 + '%' }} />}</button>
       <small className="welcome-guide">심장을 두드려 깨워 주세요 <b>{'●'.repeat(beats)}{'○'.repeat(3 - beats)}</b></small>
     </section>}
-    {step === 'eyes' && <button type="button" className="welcome-eyes" aria-label="눈을 뜬다" onClick={() => setStep('arrow')}>
-      <img src={keyFigure(heart.id, 'stand')} alt="" /><Petals />
-      <span className="welcome-words"><b>{heart.eyes}</b><strong>{heart.name}</strong><em>{heart.who}</em></span>
+    {step === 'eyes' && <button type="button" className="welcome-eyes" data-touched={touched || undefined} aria-label={touched ? '고개를 든다' : '물을 건드린다'} onClick={dip}>
+      <Painted art={water} size={PUDDLE} className="welcome-water" paint={(g, art, t) => {
+        const open = ago(opened.current), since = ago(hit.current);
+        paintPuddle(g, art, { t, since, mood: since != null ? 'surprise' : open < 1.1 ? 'pain' : 'calm', rough: Math.max(Math.max(0, 1 - open / 2.3) ** 1.4, since == null ? 0 : .7 * Math.max(0, 1 - since / 1.2)) });
+      }} />
+      <i className="welcome-lid" /><i className="welcome-lid" />
+      <span className="welcome-words" key={touched ? 'touch' : clear ? 'see' : 'blur'} aria-live="polite">
+        {touched ? <><b>{WATER.touch}</b><strong>{heart.name}</strong><em>{heart.who}</em></> : <><b>{clear ? WATER.see : WATER.blur}</b>{clear && <small>물을 건드려 보세요</small>}</>}
+      </span>
     </button>}
     {step === 'arrow' && <Arrow key={shot} cast={cast} arrow={ARROWS[heart.id][shot]} first={!shot} play={play}
       onDone={() => { if (shot) setStep('way'); else setShot(1); }} />}
     {step === 'way' && <section className="welcome-way">
-      <img src={fighterPortrait(heart.id, 'face')} alt="" />
       <div className="welcome-words"><p>{WORLD}</p><h1 ref={lead} tabIndex={-1}>나는 어떻게 도울까?</h1></div>
-      <div className="welcome-choices">{WAYS.map(w => <button type="button" key={w.name} data-mode={w.ego ? 'ego' : 'deck'} onClick={() => { play('confirm'); setMode(w.ego); setStep('knock'); }}>
-        <b>{w.name}</b><span>{w.text}</span><small>{w.feel}</small></button>)}</div>
+      <div className="welcome-choices" data-picked={picked ?? undefined}>{WAYS.map(w => <button type="button" key={w.name} data-mode={w.ego ? 'ego' : 'deck'} aria-label={`${w.name}. ${w.text}`} data-on={picked === w.ego || undefined} onClick={() => choose(w.ego)}>
+        <Painted art={roads} size={WAY} paint={(g, art, t) => (w.ego ? paintVoice : paintHand)(g, art, { t, picked: picked === w.ego })} />
+        <span><b>{w.name}<small>{w.feel}</small></b>{w.text}</span></button>)}</div>
       <small className="welcome-guide">나중에 언제든 바꿀 수 있어요</small>
     </section>}
     {step === 'knock' && <section className="welcome-knock">

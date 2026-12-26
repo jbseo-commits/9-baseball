@@ -35,7 +35,12 @@ it('심장을 골라 두드리고, 화살을 막고, 고른 대로 문 앞에 �
     const scene = () => container.querySelector('.welcome-scene');
     plain(); fireEvent.click(screen.getByRole('button', { name: /조심스러운 심장/ }));
     for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole('button', { name: '심장을 두드린다' })); // 더 두드려도 괜찮다
-    pass(1000); plain(); fireEvent.click(screen.getByRole('button', { name: '눈을 뜬다' }));
+    pass(1600); plain(); const water = () => container.querySelector('.welcome-eyes');
+    fireEvent.click(water()); expect(container.textContent).not.toMatch(/내\s얼굴이 아니다/); // 앞이 흐릴 때는 아직 모른다
+    pass(2400); plain(); fireEvent.click(screen.getByRole('button', { name: '물을 건드린다' }));
+    expect(container.textContent).toMatch(/내\s얼굴이 아니다/); expect(container.textContent).toMatch(/리브/);
+    fireEvent.click(water()); expect(water()).toBeTruthy(); // 연달아 두 번 눌러도 이름을 놓치지 않는다
+    pass(800); fireEvent.click(water());
     for (const early of [false, true]) {
       fireEvent.click(scene()); expect(scene().dataset.state).toBe('aim'); // 아직 놓지 않은 화살
       if (early) while (scene().dataset.state === 'aim') pass(20);
@@ -45,7 +50,7 @@ it('심장을 골라 두드리고, 화살을 막고, 고른 대로 문 앞에 �
       expect(screen.getByText(early ? '완벽해요!' : '막았어요!')).toBeTruthy();
       plain(); fireEvent.click(scene());
     }
-    plain(); fireEvent.click(screen.getByRole('button', { name: /말을 걸어 본다/ }));
+    plain(); fireEvent.click(screen.getByRole('button', { name: /말을 걸어 본다/ })); fireEvent.click(screen.getByRole('button', { name: /손을 빌린다/ })); pass(1200); // 먼저 고른 것만 듣는다
     fireEvent.click(screen.getByRole('button', { name: '소리 나는 문으로 가 본다' }));
     expect(onDone).toHaveBeenCalledExactlyOnceWith(true, 'liv');
   } finally { vi.useRealTimers(); }
