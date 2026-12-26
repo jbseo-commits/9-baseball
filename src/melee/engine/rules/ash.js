@@ -47,7 +47,7 @@ export const ASH = {
     name: '세 구멍', text: '중거리에서만 세 발을 이어 쏜다. 멀면 힘이 빠지고, 붙으면 방패가 구멍을 가린다.',
     plan: ({ n, d, m }) => m.empty ? { move: '빈 향로', ...open(7, '향로를 다시 채운다') }
       : d === 'close' ? { move: '가려진 구멍', ...open(7, '방패가 구멍을 가렸다') }
-        : d === 'far' ? { move: '식은 재탄', beats: [s(7, -3), a(1, -3)], note: '멀어서 약하다', fx: 'lamps' }
+        : d === 'far' ? { move: '식은 재탄', beats: [s(7, -3), a(1, -3)], fixed: n % 2 === 0, note: '멀어서 약하다', fx: 'lamps' }
           : { move: '향로 세 발', beats: [native()], fixed: true, tone: 'threat', break: 'connect', note: '중거리가 가장 위험하다', fx: 'lamps' },
     learn: ({ d, m }) => ({ empty: d === 'mid' && !m.empty }),
   },

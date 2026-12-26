@@ -63,7 +63,7 @@ export const NAIL = {
       if (m.wreck) return { move: '탈선', ...open(4, '철길에서 벗어났다'), gauge: [0, 3] };
       const r = m.r ?? 0, gauge = [r, 3], fx = 'nail';
       if (r > 2) return { move: '달려오는 쐐기', beats: phase === 1 ? [burst([4, 3, 5], { gaps: .14 }), a(1)] : [p(4), burst([3, 5, 7], { gaps: .14 })], break: 'precise', tone: 'threat', gauge, fx, note: '첫 발을 쳐 내면 탈선한다' };
-      return { move: ['첫 침목', '둘째 침목', '셋째 침목'][r], gauge, fx, note: r === 2 ? '다음 턴 달려온다' : '두 번 패링하면 하나 빠진다',
+      return { move: ['첫 침목', '둘째 침목', '셋째 침목'][r], gauge, fx, fixed: r === 2, note: r === 2 ? '다음 턴 달려온다' : '두 번 패링하면 하나 빠진다',
         beats: phase === 1 ? [[native(0)], [s(6), a(4)], [a(5), s(8)]][r] : [[g(7, 8), s(1)], [s(0), s(3), p(6)], [g(6, 7), a(5), s(3)]][r] };
     },
     learn: ({ m, phase }, r) => m.wreck ? {} : (m.r ?? 0) > 2 ? { wreck: r.broken, r: phase - 1 } : { r: clamp((m.r ?? 0) + (r.parries.length > 1 ? -1 : 1), 0, 3) },

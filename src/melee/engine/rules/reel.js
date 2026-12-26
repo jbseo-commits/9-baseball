@@ -55,7 +55,7 @@ export const REEL = {
     plan: ({ m }) => {
       const w = m.w ?? 0;
       return w < 2 ? { move: `태엽 ${w + 1}번`, beats: w ? [s(7), a(3)] : [s(7), a(5)], gauge: [w + 1, 3], note: '패링하면 감기가 멈춘다', fx: 'gear' }
-        : { move: '태엽 풀기', beats: [burst([7, 3, 5, 1], { power: -2 })], fixed: true, break: 'precise', tone: 'threat', gauge: [3, 3], note: '네 발이 한꺼번에', fx: 'gear' };
+        : { move: '태엽 풀기', beats: [burst([7, 3, 5, 1], { power: -3 })], fixed: true, break: 'precise', tone: 'threat', gauge: [3, 3], note: '네 발이 한꺼번에', fx: 'gear' };
     },
     learn: ({ m }, r) => ({ w: (m.w ?? 0) === 2 ? 0 : r.parries.length ? m.w ?? 0 : (m.w ?? 0) + 1 }),
   },
@@ -63,7 +63,7 @@ export const REEL = {
     name: '쌍실', text: '왼 실패가 던진 것은 다음 턴 오른 실패가 거둔다. 패링으로 쳐 낸 실은 돌아오지 않는다.',
     plan: ({ m, phase, n }) => {
       if (m.slack) return { move: '느슨한 실', ...open(4, '두 실패가 헛돈다') };
-      const i = m.i ?? 0, due = m.due ?? [], home = due.map(z => a(mirror(z), 2));
+      const i = m.i ?? 0, due = m.due ?? [], home = due.map(z => a(mirror(z), 1));
       const out = [[0, 3], [2, 5], [3, 6]][i % 3];
       if (i % 3 === 2) return { ...(phase === 1 ? { move: '돌아갈 실 끊기', beats: [s(0), s(4), ...home], break: 'precise' }
         : { move: '쌍실 교차망', beats: [g(6, 8), a(3), p(5), ...home], break: 'evade' }), tone: 'threat', marks: due.map(mirror), note: '첫 발을 끊으면 실이 풀린다', fx: 'thread' };

@@ -27,7 +27,7 @@ export const ROOT = {
     name: '커지는 혹', text: '혹이 턴마다 무거워진다. 패링하면 깨져 다시 작아진다.',
     plan: ({ m }) => {
       const k = m.k ?? 0;
-      return { move: k ? `혹 ${k}겹` : '뿌리혹', beats: [a(8, k * 3), s(1)], fixed: k > 2, gauge: [k + 1, 4], tone: k > 1 ? 'threat' : undefined, note: k ? `한 발이 ${k * 3} 더 아프다` : '두면 무거워진다', fx: 'root' };
+      return { move: k ? `혹 ${k}겹` : '뿌리혹', beats: [a(8, k * 2), s(1)], fixed: k > 2, gauge: [k + 1, 4], tone: k > 1 ? 'threat' : undefined, note: k ? `한 발이 ${k * 2} 더 아프다` : '두면 무거워진다', fx: 'root' };
     },
     learn: ({ m }, r) => ({ k: r.parries.includes(8) ? 0 : clamp((m.k ?? 0) + 1, 0, 3) }),
   },

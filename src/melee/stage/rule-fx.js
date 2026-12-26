@@ -33,6 +33,7 @@ const PIC = {
   paper: ['000000000', '033333330', '031111230', '033333330', '031112330', '033333330', '031111230', '033333330', '000000000'],
   keg: ['..00000..', '.0222210.', '033333310', '011111110', '022222210', '011111110', '033333310', '.0222210.', '..00000..'],
   chip: ['.000.', '03320', '03210', '.0110', '..00.'],
+  wax: ['..0000.00..', '.022222220.', '02333222210', '02300022110', '02302022110', '02300022110', '.022222110.', '.011221110.', '..0000.00..'],
 };
 /** 가운데(cx)와 발(cy)에 맞춰 놓는다. off: 꺼진 색 */
 function put(p, c, name, cx, cy, off = false) {
@@ -153,7 +154,9 @@ const DRAW = {
     if (max) pips(f, e, t, c, v, max);
   },
   // 바닥에 찍힌 인장
-  seal({ b, f, e, hero, t, c, spots, v, max }) {
+  seal({ b, f, e, hero, t, c, spots, v, max, tone }) {
+    const wax = ramp('#2a0a14', '#8a1c34', '#d8405c', '#ffb0a8'), n = max || 2;
+    for (let i = 0; i < n; i++) { const a = t * .6 + i / n * TAU, on = max ? i < v : tone === 'threat'; put(Math.sin(a) > 0 ? f : b, wax, 'wax', e.x + Math.cos(a) * (e.w * .5 + 15), e.y - e.h * .5 + Math.sin(a) * 9 + 5, !on); if (on) f.glow(e.x + Math.cos(a) * (e.w * .5 + 15), e.y - e.h * .5 + Math.sin(a) * 9, 12, wax[2], .5); }
     for (const s of spots) { const y = hero.y + 1, k = Math.floor(t * 6) % 3; for (const [rx, ry, q] of [[17, 5, c[0]], [16, 4, c[2]], [11, 3, c[1]]]) b.ellipse(s.x, y, rx, ry, q); b.ellipse(s.x, y, 10, 2, c[0]); b.rect(s.x - 9, y, 19, 1, c[2]); for (const dx of [-6, 0, 6]) b.rect(s.x + dx, y - 2, 1, 5, c[dx === (k - 1) * 6 ? 3 : 2]); b.glow(s.x, y, 22, c[2], .4 + .14 * wave(t, 6)); }
     for (let i = 0; i < 3; i++) { const u = (t * .5 + i / 3) % 1; if (spots[0]) f.rect(spots[0].x - 8 + i * 8, hero.y - 4 - u * 20, 1, 4, c[u < .5 ? 3 : 2]); }
     if (max) pips(f, e, t, c, v, max);

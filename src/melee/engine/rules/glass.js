@@ -64,7 +64,7 @@ export const GLASS = {
       const l = m.l ?? 1, z = dice.spread(n, 4, phase === 1 ? [0, 1, 2, 3, 5] : [1, 3, 5, 6, 7, 8]), gauge = [l, 4], fx = 'glass';
       if (l > 3) return { move: phase === 1 ? '세 면 반사' : '수렴점 균열', beats: phase === 1 ? [s(5), shards([1, 3, 7, 0], 5)] : [p(4), shards([0, 2, 6, 8], 5)], break: phase === 1 ? 'connect' : 'precise', tone: 'threat', gauge, fx, note: '끊으면 모두 꺼진다' };
       return { move: ['', '두 줄 반사', '깨진 격자', '흩어진 빛'][l], gauge, fx, note: '패링하면 하나 꺼진다',
-        beats: l === 1 ? [s(z[0]), a(4)] : l === 2 ? [shards(z.slice(0, 2), 4), phase === 2 ? p(4) : a(4)] : [shards(z.slice(0, 3), 6), s(4), ...(phase === 2 ? [p(1)] : [])] };
+        beats: l === 1 ? [s(z[0]), a(4)] : l === 2 ? [shards(z.slice(0, 2), 4), phase === 2 ? p(4) : a(4)] : [shards(z.slice(0, 3), 4), s(4), ...(phase === 2 ? [p(1)] : [])] };
     },
     learn: ({ m, phase }, r) => m.dark ? { l: phase } : r.broken ? { dark: true } : (m.l ?? 1) > 3 ? { l: 2 } : { l: clamp((m.l ?? 1) + 1 - Math.min(2, r.parries.length), 1, 4) },
   },
