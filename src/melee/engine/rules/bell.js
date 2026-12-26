@@ -7,7 +7,7 @@ export const BELL = {
   'BELL-N01': {
     name: '되울림', text: '맞은 자리로 다음 턴에 한 발이 더 온다. 막으면 울리지 않는다.',
     plan: ({ n, m }) => {
-      const base = [[s(5), a(2)], [burst([4, 4]), a(1)], [a(1), s(7)]][(n - 1) % 3], echo = m.echo ?? [];
+      const base = [[s(5), a(4)], [burst([1, 1]), a(3)], [a(1), s(7)]][(n - 1) % 3], echo = m.echo ?? [];
       return { move: echo.length ? '되울림' : '금 간 울림', beats: [...base, ...echo.map(z => a(z))], fx: 'echo', marks: echo,
         ...(echo.length ? { tone: 'threat', note: `${words(echo)}에 울림이 남았다` } : m.rang ? { tone: 'open', armor: 1.25, note: '받아친 울림에 비틀거린다' } : { note: '맞은 자리가 다시 울린다' }) };
     },

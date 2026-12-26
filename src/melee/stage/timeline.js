@@ -724,6 +724,15 @@ export function compileTurn(events, { reducedMotion = false, finisherCutIn = tru
       }
     } else if (e.type === 'exhaust') {
       cue(Math.max(t, heroBusyUntil), 'label', { text: `소모 ${e.kinds.length}장`, tone: 'red', at: 'hero' });
+    } else if (e.type === 'bind') {
+      const text = e.move ? '발이 묶였다' : e.energy ? '기력을 빼앗겼다' : '손패가 봉인됐다';
+      cue(Math.max(t, heroBusyUntil), 'label', { text, tone: 'red', at: 'hero' });
+      cue(Math.max(t, heroBusyUntil), 'sfx', { id: 'place' });
+    } else if (e.type === 'mend') {
+      t = Math.max(t, heroBusyUntil) + .08;
+      cue(t, 'label', { text: `아문다 +${e.amount}`, tone: 'teal', at: 'archer' });
+      cue(t, 'hp', { player: e.playerHp, enemy: e.enemyHp });
+      t += .2;
     } else if (e.type === 'fatigue') {
       // 지침: the deck ran out and was reshuffled; the hero pays for it before the next plan
       // The HUD keeps the HP cost into the new hand. A deck reset should
@@ -1655,6 +1664,18 @@ function moveBeats(cue, shake, t, e, doctrineArt = false, sprint = false) {
       cue(t + 0.4, 'fx', { fx: 'landDust', at: 'archerFeet' });
       cue(t + 0.4, 'pose', { actor: 'archer', pose: 'archer-idle' });
       return t + 0.6;
+    }
+    // 물과 바람에 밀리거나, 갈고리와 썰물에 끌려간다 (engine/rules)
+    case 'swept':
+    case 'dragged': {
+      const away = e.reason === 'swept';
+      cue(t, 'label', { text: away ? '밀려났다' : '끌려갔다', tone: 'red', at: 'hero' });
+      cue(t, 'pose', { actor: 'hero', pose: 'hero-step-back' });
+      cue(t, 'dash', { to: e.to, dur: .36, who: 'both' });
+      cue(t, 'sfx', { id: 'whoosh' });
+      cue(t + .36, 'fx', { fx: 'landDust', at: 'heroFeet' });
+      cue(t + .36, 'pose', { actor: 'hero', pose: 'hero-ready' });
+      return t + .54;
     }
     case 'knockback': {
       // The finisher left the hero past the archer: flash back home, then the archer reels back to the new range.

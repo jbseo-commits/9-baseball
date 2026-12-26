@@ -315,6 +315,7 @@ export function RouteMap({ run, schedule, options = [], onChoose, onCamp, mode =
           <div>
             {roads.length === 1 && <p className="route-map-path">{lore?.path ?? enemy.name}</p>}
             <p className="route-map-who"><b>{enemy.name}</b> <small>{picked === HIDDEN_ROAD ? '숨은 길' : TIER[enemy.tier]}</small></p>
+            {brief?.rule && <p className="route-map-rule"><b>{brief.rule.name}</b> {brief.rule.text}</p>}
             {otherMarks?.length > 0 && <p className="route-map-marks">{otherMarks.join(' · ')}</p>}
           </div>
         </div>
