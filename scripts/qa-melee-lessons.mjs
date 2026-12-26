@@ -41,13 +41,13 @@ try {
     assert.match(await dialog.innerText(), fighter === 'liv' ? /물병/ : /문을 두드리게/);
     await tap('나를 믿어도 되겠어?');
     await shot('start');
-    await tap('지시 도움말');
+    await tap('도움말');
     await shot('help');
     assert.match(await dialog.innerText(), /나만 봐요.*맞는 말/s);
     await page.keyboard.press('Escape');
     await dialog.locator('.order-choices').waitFor();
     await page.waitForTimeout(4300);
-    assert.match(await dialog.innerText(), /나만 보는 공격/);
+    assert.match(await dialog.innerText(), /나만 보이는 화살/);
     await tap(order);
     const bar = page.locator('.ego-bar');
     await bar.getByText('1번째 싸움 1/2').waitFor();
@@ -68,8 +68,10 @@ try {
       await shot('after' + (fight + 1) + '-turned');
     };
     await afterFight(page, 0, report);
-    assert.ok((await reports.first().innerText()).includes(result));
-    assert.match(await reports.first().innerText(), fighter === 'hero' ? /[+]5%p/ : /[+]15%p/);
+    await dialog.getByText('자세히 보기').tap(); // 한 문장 아래에 접혀 있다
+    assert.ok(await reports.first().isVisible());
+    assert.ok((await reports.first().textContent()).includes(result));
+    assert.match(await reports.first().textContent(), fighter === 'hero' ? /[+]5%p/ : /[+]15%p/);
     await leaveFight(page, dialog, 0);
     // 권한 지시를 따라 네 싸움을 끝까지: 신뢰는 이어지고, 마지막 한 합만 하나가 된다
     let united = false;
@@ -77,11 +79,11 @@ try {
     await playGateFights(page, { from: 1, onAfter: report, onScene: shot, stop: true });
     await watch;
     assert.ok(united, 'the last exchange joins both pulses');
-    assert.match(await dialog.locator('.order-parted').innerText(), /다시 둘로 갈라졌다/);
+    assert.match(await dialog.locator('.order-parted').innerText(), /잠깐 같이 뛰었다/);
     await page.setViewportSize({ width, height: 320 });
     await tap(fighter === 'liv' ? '나루가 누구야?' : '그 박자, 어떻게 알았어?');
     await shot('memory');
-    assert.match(await dialog.innerText(), /귀환록/);
+    assert.match(await dialog.innerText(), /적혀 있어요/);
     await tap('대화로 돌아가기');
     await tap('네 싸움 돌아보기');
     await shot('replay', true);
@@ -92,7 +94,7 @@ try {
     await tap('대화로 돌아가기');
     await shot('finish-portrait');
     await tap('다시 연습');
-    await dialog.getByText(/나만 보는 공격/).waitFor();
+    await dialog.getByText(/나만 보이는 화살/).waitFor();
     assert.ok((await dialog.locator('.order-compare').innerText()).includes(order));
     for (const [w, h] of [[390, 844], [1280, 720]]) {
       await page.setViewportSize({ width: w, height: h });
@@ -104,7 +106,7 @@ try {
     await meetYeon(page, fighter === 'liv' ? 'water' : 'knock');
     await dialog.waitFor();
     assert.equal(await dialog.locator('.order-compare').count(), 0);
-    await tap('바로 지시');
+    await tap('바로 싸우기');
     await tap(order);
     // Issue the second instruction while the first exchange is playing.
     // The buttons must not move when the tell goes away.
@@ -115,8 +117,8 @@ try {
     assert.ok(Math.abs(beforePlay.y - duringPlay.y) < 1, 'stable buttons while the tell disappears');
     await free.tap();
     await afterFight(page, 0);
-    assert.ok((await reports.first().innerText()).includes(order));
-    assert.match(await reports.nth(1).innerText(), /네가 정해/);
+    assert.ok((await reports.first().textContent()).includes(order));
+    assert.match(await reports.nth(1).textContent(), /네가 정해/);
     await leaveFight(page, dialog, 0);
     await playGateFights(page, { from: 1, pick: () => '네가 정해' });
     await freePostern(page);
@@ -149,12 +151,12 @@ try {
     await shot('warning-portrait');
     await tap('왼 어깨, 조심해!');
     await shot('heard-portrait');
-    await tap(fighter === 'liv' ? '내가 활을 볼게.' : '사수는 내가 볼게.');
+    await tap('화살은 내가 볼게.');
     await shot('agree-portrait');
     await tap('네가 정해');
     await afterFight(page, 0);
     await shot('free');
-    assert.match(await dialog.innerText(), /맞는 말은/);
+    assert.match(await dialog.textContent(), /맞는 말은/);
     await leaveFight(page, dialog, 0);
     await playGateFights(page, { from: 1, pick: () => '네가 정해' });
     await freePostern(page);

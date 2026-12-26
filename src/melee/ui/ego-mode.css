@@ -466,3 +466,7 @@
   .melee-root.is-playing[data-orders]:not(.is-gate-practice) .ego-picks { grid-template-columns: minmax(0, 1fr); }
   .melee-root.is-playing[data-orders]:not(.is-gate-practice) .ego-picks header { display: none; } /* 어떤 지시였는지는 오른쪽 칸에 나온다 */
 }
+
+/* 1장: 지금 누를 단추와 그 까닭을 가장 크게 */
+.ego-bar .ego-stir[data-coach] { font-size: 1.16em; }
+.ego-bar .ego-stir[data-coach] span { color: #ffe9b8; font-weight: 700; }

@@ -13,32 +13,32 @@ export const GATE_LESSONS = [
   {
     id: 'guard', distance: 'far', hand: ['wide'], intent: '상단을 훑는 화살',
     shots: [{ weights: { 0: 0.25, 1: 0.5, 2: 0.25 }, profile: 'sweep', red: null }],
-    title: '종이 울리기 전',
-    cue: '어깨일까, 머리일까. 위쪽 한 줄을 다 가리자.',
+    title: '첫 번째 화살',
+    cue: '위쪽으로 온다. 넓게 막자.',
     pass: '세 칸을 한 줄로 가려 첫 발을 받아냈습니다.',
-    retry: '주황색 칸은 화살이 들어올 수 있는 곳입니다. 넓은 가드 한 장을 위쪽 줄에 놓으세요.',
+    retry: '주황색 칸으로 화살이 와요. ‘넓은 가드’를 누르고 ‘결정’을 누르세요.',
   },
   {
     id: 'advance', distance: 'far', hand: ['precise'], intent: '가슴을 향한 직사', aim: 1, note: AIM_NOTE,
     shots: [bellShot(4)],
-    title: '두 번째 화살 전까지',
-    cue: '가슴으로 온다. 몸이 기억하는 박자에 맞춰 파고들자.',
+    title: '튕겨 내고 다가가기',
+    cue: '가슴으로 온다. 튕겨 내고, 그 틈에 다가간다.',
     pass: '정밀 패링에 성공해 돌파가 발동했고, 중거리까지 들어갔습니다.',
-    retry: '손패의 정밀 받기로 패링하고 돌파를 예약하세요. 연사 중 한 발이라도 맞으면 전진할 수 없습니다.',
+    retry: '‘정밀 받기’와 ‘돌파’를 둘 다 누르고 ‘결정’을 누르세요.',
   },
   {
     id: 'pierce', distance: 'mid', hand: ['precise', 'assist'], intent: '관통탄과 뒤따르는 화살',
     shots: [bellShot(2, 'heavy'), bellShot(5)],
-    title: '당겨 놓은 줄',
-    cue: '붉은 촉은 가드를 뚫는다. 첫발을 튕겨야 해.',
+    title: '붉은 화살',
+    cue: '붉은 화살은 막아도 뚫고 들어온다. 튕겨 내야 해.',
     pass: '관통탄은 정밀 패링으로 넘겼습니다. 두 칸을 이어서 다음 화살을 튕길 확률도 올랐습니다. 돌파로 밀착했습니다.',
-    retry: '붉은 칸에는 정밀 받기, 이웃한 주황 칸에는 보조 받기를 놓으세요. 둘을 잇고 돌파까지 예약하면 기력 3을 사용합니다.',
+    retry: '빛나는 카드를 차례로 셋 다 누르고 ‘결정’을 누르세요.',
   },
   {
     // 줄을 베기 전의 한 합: 십자 가드와 단련한 전용기
     id: 'knot', distance: 'close', hand: ['precise', 'cut', 'ironPoint+'], intent: '가슴과 복부로 이어지는 두 발', scene: 3,
     shots: [bellShot(4), bellShot(7)],
-    title: '활을 밀어낸다', note: UPGRADE_NOTE,
+    title: '한 걸음 앞', note: UPGRADE_NOTE,
     cue: '한 발은 튕기고, 한 발은 막는다. 그 틈에 찌른다.',
     tasks: [
       precise('가슴', 4),
@@ -46,15 +46,15 @@ export const GATE_LESSONS = [
     ],
     followup: 'ironPoint',
     pass: '십자 가드로 두 발을 받고 철야 찌르기로 활을 밀어냈습니다.',
-    retry: '가슴에 정밀 받기, 복부에 커트 가드를 놓고 철야 찌르기+를 예약하세요.',
+    retry: '빛나는 카드를 차례로 셋 다 누르고 ‘결정’을 누르세요.',
   },
   {
     id: 'finish', secured: true, scene: 3, distance: 'close', hand: ['precise'], intent: '복부를 노리는 낮은 화살',
     shots: [bellShot(7, 'drop')],
-    title: '마지막 울림',
-    cue: '줄을 잡았다. 복부로 오는 화살을 쳐내고 끊자.',
+    title: '줄을 끊는다',
+    cue: '연이 줄을 잡았다. 마지막 화살을 튕기고 끊는다.',
     pass: '밀착 패링으로 일섬이 발동했습니다. 사수가 활을 놓고 종줄은 끊어졌습니다.',
-    retry: '복부를 정밀 받기로 막고 일섬을 함께 예약하세요. 밀착에서 패링이 성공해야 결정타가 나갑니다.',
+    retry: '‘정밀 받기’와 ‘일섬’을 둘 다 누르고 ‘결정’을 누르세요.',
   },
 ];
 
@@ -179,9 +179,9 @@ export function reviewGatePractice(index, { state, events, analysis }, fighter =
     const step = state.distance !== lesson.distance && (state.distance === 'mid' ? '중거리' : '밀착');
     const action = lesson.followup && CARD_DEFS[lesson.followup].name;
     const finish = shots.some(shot => shot.finisher);
-    if (finish) receipt = '밀착 패링 → 일섬';
-    else if (step) receipt = (parry && analysis.move ? '무피격 패링' : action || '방어') + ' → ' + step;
-    else receipt = shots.length + '발 방어' + (action ? ' → ' + action : '');
+    if (finish) receipt = '튕겨 내고 줄을 끊었다';
+    else if (step) receipt = (parry ? '튕겨 내고' : '막아 내고') + (step === '밀착' ? ' 바로 앞까지 왔다' : ' 한 걸음 다가갔다');
+    else receipt = (shots.length > 1 ? '화살 ' + shots.length + '발을 막았다' : '화살을 막았다') + (action ? ' · ' + action : '');
   }
   return { passed, shots, state, missing, remedy: remedy || null, receipt };
 }

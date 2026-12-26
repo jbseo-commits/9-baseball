@@ -37,6 +37,7 @@ export function gateZoom(shot, camera, w, h, scale) {
   return Math.min(camera.z, w / scale / u, h / scale / v);
 }
 
+// 연이 말하는 동안 전사는 문에서 한 걸음 비켜 연 쪽을 본다(heroAside). 그래야 작은 창의 얼굴이 머리카락과 목도리에 가리지 않는다.
 export function gateShot(id) {
   const shots = {
     wake: { duration: 2.4, camera: { x: 125, y: 183, z: 1.7 }, events: [
@@ -49,20 +50,20 @@ export function gateShot(id) {
     arrows: { duration: 1, events: [cam(0, 160, 237, 2.4), sound(.25, 'cloth')] },
     marks: { duration: 1, events: [cam(0, 65, 170, 2.1)] },
     door: { duration: 1.6, events: [cam(0, 129, 157, 1.34), event(0, 'hand', true), npc(0, 'receive'), event(.3, 'knock', true), sound(.3, 'doorKnock')] },
-    water: { duration: 2, events: [cam(0, 132, 166, 1.31), event(0, 'water', true), sound(.6, 'glass'), event(1.2, 'hand', false), sound(1.25, 'water'), npc(1.4, 'stand')] },
-    knock: { duration: 2, events: [cam(0, 127, 156, 1.32), event(0, 'knock', true), sound(0, 'doorKnock'), event(1, 'knock', true), sound(1, 'doorKnock')] },
+    water: { duration: 2.5, events: [cam(0, 132, 166, 1.31), event(0, 'water', true), sound(.6, 'glass'), event(1.2, 'hand', false), sound(1.25, 'water'), npc(1.4, 'stand'), event(1.3, 'heroAside', true)] },
+    knock: { duration: 2.5, events: [cam(0, 127, 156, 1.32), event(0, 'knock', true), sound(0, 'doorKnock'), event(1, 'knock', true), sound(1, 'doorKnock'), event(1.25, 'heroAside', true), npc(1.4, 'stand')] },
     warning: { duration: WARNING.end, events: [
       event(0, 'ropeRevealed', true), npc(0, 'stand'), cam(0, 86, 175, 1.8),
       cam(.65, 278, 60, 2.85, 'bell'), sound(.7, 'rope'),
-      cam(1.45, 365, 180, 1.25), event(1.45, 'heroFace', 1),
+      cam(1.45, 365, 180, 1.25), event(1.45, 'heroFace', 1), hero(1.45, 'hero-ready'),
       event(1.5, 'archer', 'archer-draw-high'),
       event(WARNING.loose, 'archer', 'archer-loose'), sound(WARNING.loose, 'loose'),
       event(WARNING.loose, 'warningArrow', true), cam(WARNING.loose, 137, 157, 1.19, 'threshold'),
       event(WARNING.hit, 'arrowLanded', true), sound(WARNING.hit, 'woodHit'), event(WARNING.hit, 'hand', false),
     ] },
     face: { duration: 1.2, events: [event(0, 'heroBattleMark', true), cam(0, 379, 166, 1.4), event(0, 'archer', 'archer-draw-high')] },
-    'signal-water': { duration: 3, events: [cam(0, 99, 171, 1.45), event(0, 'heroAside', true), npc(0, 'brace'), event(0, 'braced', true), sound(.25, 'wood'), event(1.8, 'heroBattleMark', true)] },
-    'signal-knock': { duration: 3, events: [cam(0, 99, 171, 1.45), event(0, 'heroAside', true), npc(0, 'brace'), event(0, 'braced', true), event(.2, 'knock', true), sound(.2, 'doorKnock'), event(1.8, 'heroBattleMark', true)] },
+    'signal-water': { duration: 3, events: [cam(0, 99, 171, 1.45), event(0, 'heroAside', true), npc(0, 'brace'), event(0, 'braced', true), sound(.25, 'wood')] },
+    'signal-knock': { duration: 3, events: [cam(0, 99, 171, 1.45), event(0, 'heroAside', true), npc(0, 'brace'), event(0, 'braced', true), event(.2, 'knock', true), sound(.2, 'doorKnock')] },
     ankle: { duration: 2.6, events: [cam(0, 292, 197, 2.4, 'ankle'), event(0, 'tension', true), sound(.15, 'rope'), cam(1.04, 278, 64, 2.6, 'bell'), cam(1.8, 283, 165, 1.1), event(1.8, 'archer', 'archer-draw-heavy'), npc(1.8, 'brace'), event(1.8, 'braced', true)] },
     cooperate: { duration: 1.4, events: [cam(0, 219, 205, 1.6), hero(0, 'hero-guard-mid'), npc(0, 'brace'), event(0, 'braced', true), event(0, 'archer', 'archer-draw-low'), sound(.2, 'rope')] },
     secured: { duration: 2.4, events: [cam(0, 216, 214, 1.7), event(.15, 'cooperate', true), event(1.2, 'secured', true), sound(1.2, 'wood'), event(1.45, 'tension', false), cam(1.7, 208, 190, 1.2), event(1.7, 'archer', 'archer-draw-low')] },

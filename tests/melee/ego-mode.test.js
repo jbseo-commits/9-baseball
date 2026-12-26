@@ -242,7 +242,7 @@ describe('에고 모드 화면 연결', () => {
   });
 
   it('신뢰가 깎인 턴에는 탓하는 말을, 오른 턴에는 그러지 않는다', () => {
-    const blame = /맞았다|맞았어\. …이번엔|내 식대로 하다|혼자선 발이|내 판단이 나았|내가 잘 봤지|내가 본 게 맞았|아파\./;
+    const blame = /혼자 해 봤더니|한마디만 해 주지|네 말대로 했다가|네 말대로 갔다가|맞았다|맞았어\. …이번엔|내 식대로 하다|혼자선 발이|내 판단이 나았|내가 잘 봤지|내가 본 게 맞았|아파\./;
     for (const fighter of ['hero', 'liv']) for (const order of ['free', 'hold', 'press']) for (const right of ['free', 'hold', 'press'])
       for (const reason of order === 'free' ? [null] : [null, 'pride']) for (const taken of [0, 9]) {
         const before = { distance: 'mid', player: { fighter, hp: 80 }, stats: { damageTaken: 0 } }, after = { ...before, player: { fighter, hp: 80 - taken }, stats: { damageTaken: taken } };

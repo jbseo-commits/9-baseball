@@ -138,8 +138,6 @@ dialog.gate-precise-lesson {
 .parry-reel canvas { width: 100%; display: block; image-rendering: pixelated; background: center 71% / cover; }
 .parry-reel figcaption { padding: 7px 0; color: #c4d4dc; }
 .parry-reel b { color: #8ff0e0; }
-.gate-precise-lesson ol { margin: 0; padding: 0; display: grid; gap: 6px; list-style: none; }
-.gate-precise-lesson ol b { color: #ffd97a; margin-right: 4px; }
 .gate-precise-lesson > div > button[type] {
   justify-self: end; min-height: 44px; padding: 0 22px; font: 700 15px 'Noto Sans KR', sans-serif;
   color: #1b130b; background: linear-gradient(#ffe7a8, #e8b85a); border: 2px solid #1b130b; cursor: pointer;

@@ -105,7 +105,7 @@
 .gate-watch dialog .melee-audio .tactic-only { display: inline; }
 @media (max-width: 600px) {
   .gate-watch .melee-hp.s-hero { padding-left: 0; }
-  .gate-watch .melee-hp-face { display: none; }
+  .gate-watch .melee-hp-face, .melee-root .gate-watch .melee-hp-face.mood-face { display: none; }
 }
 @media (orientation: portrait), (max-width: 520px) {
   .gate-watch > header { grid-template-columns: minmax(0,1fr) 4em minmax(0,1fr) 44px; }
@@ -247,8 +247,7 @@
   font: 700 clamp(16px,2vw,22px)/1.33 'Noto Sans KR',sans-serif;
   text-wrap: balance;
 }
-.is-gate-practice .gate-precise-lesson ol { line-height: 1.43; }
-.is-gate-practice .gate-precise-lesson li b { color: #97e6d5; }
+.is-gate-practice .gate-precise-lesson .gate-precise-plain { margin: 0; font-size: 1.08em; line-height: 1.5; word-break: keep-all; }
 @media (orientation: landscape) {
   .is-gate-practice .gate-guide {
     top: max(calc(var(--watch-top) + 49px), min(16dvh,100px));

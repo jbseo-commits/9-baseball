@@ -30,16 +30,8 @@ export function PreciseLesson({ fighter = 'hero', index = firstPreciseLesson(fig
   const lesson = gateLessons(fighter)[index];
   const example = preciseExample(lesson);
   const target = ZONES[example.zone].name;
-  const quote = fighter === 'liv' ? '놈이 다음 화살을 꺼낼 때가 기회야.' : '시위를 다시 당기기 전에 들어간다.';
-  const payoff = lesson.followup === 'hookReap'
-    ? '같은 십자 안에서 서로 다른 두 부위를 막고 한 발을 튕기면 예약한 가시 휩쓸기가 나갑니다.'
-    : lesson.secured ? '밀착했습니다. 일섬을 예약하고 한 발을 튕기면 종줄을 끊습니다.'
-    : '돌파도 함께 예약하세요. 한 발도 맞지 않고 한 번 이상 튕기면 한 걸음 전진합니다.';
-  const points = [
-    ['정밀 받기', target + ' 한 칸을 짚으면 그곳에 오는 화살은 반드시 튕겨 냅니다. 한 턴에 한 장만 쓸 수 있어요.'],
-    [example.piercing ? '붉은 관통탄' : '패링', example.piercing ? PRECISE_POINTS[2][1] : '튕겨 낸 화살은 사수에게 돌아갑니다. 일반 가드는 확률에 따라 튕깁니다.'],
-    ['이번 턴', payoff],
-  ];
+  // 한 문장이면 된다. 나머지는 그림이 보여 주고, 더 궁금한 사람은 지침서에서 읽는다
+  const follow = lesson.followup ? '튕기고 나면 틈이 생겨요.' : lesson.secured ? '튕기면 바로 줄을 끊어요.' : '튕기고 나면 한 걸음 다가가요.';
   const modal = useRef(null);
   useEffect(() => {
     const d = modal.current;
@@ -51,12 +43,11 @@ export function PreciseLesson({ fighter = 'hero', index = firstPreciseLesson(fig
       onCancel={event => { event.preventDefault(); onClose(); }}>
       <div>
         <section>
-          <Speech as="h2" who={fighter} id="gate-precise-title">{lesson.followup === 'hookReap' ? '한 발을 돌려주고 매듭을 걷는다' :
-            lesson.distance === 'close' ? '마지막 한 발을 돌려준다' : quote}</Speech>
+          <h2 id="gate-precise-title">화살을 튕겨 내는 법</h2>
           <ParryReel fighter={fighter} {...example} />
         </section>
-        <ol>{points.map(([head, text]) => <li key={head}><b>{head}</b> {text}</li>)}</ol>
-        <button type="button" onClick={onClose}>알겠다</button>
+        <p className="gate-precise-plain">‘정밀 받기’ 카드를 누르면 {target}에 오는 화살을 꼭 튕겨 내요. {follow}</p>
+        <button type="button" onClick={onClose}>해 볼게요</button>
       </div>
     </dialog>
   );
@@ -69,50 +60,20 @@ export function gateGuidance(index, fighter, analysis, selected) {
   const next = tasks.some(item => !item.done && !item.optional) && tasks.find(item => !item.done);
   const base = { tasks, cue: lesson.cue };
   if (!analysis.valid) return { ...base, text: analysis.errors[0] };
-  if (!next) {
-    const first = analysis.covers[0];
-    let cue = lesson.cue;
-    if (index === 0 && first && tasks.length === 1)
-      cue = ZONES[first.zone].name + ' 중심 ' + first.cells.length + '칸 방어. 다시 누르면 회수합니다.';
-    else if (analysis.move && analysis.connect && analysis.shots.length === 2)
-      cue = '두 칸 연결 · 둘째 발 패링 ' + Math.round(analysis.shots[1].parry * 100) + '%';
-    else if (analysis.move)
-      cue = '한 발도 맞지 않고 튕겨 내면 전진합니다.';
-    else if (lesson.followup === 'hookReap') cue = tasks.some(t => t.optional && !t.done)
-      ? '한 발을 튕겨야 해. 정밀 받기를 보태면 확실해.'
-      : '한 발은 꼭 튕겨. 단련한 휩쓸기는 기력 0.';
-    else if (lesson.followup === 'ironPoint') cue = '밀착에서 정밀 패링하면 예약한 철야 찌르기가 나갑니다.';
-    else if (analysis.finisher) cue = '밀착에서 패링하면 예약한 일섬이 나갑니다.';
-    const result = analysis.move && analysis.moveChance != null ? '돌파 ' + Math.round(analysis.moveChance * 100) + '%' : '준비 완료';
-    return { ...base, cue, text: result + ' → 결정', ready: true };
-  }
+  if (!next) return { ...base, cue: !analysis.move ? '좋아. 준비됐어.' : fighter === 'liv' ? '좋아. 튕겨 내면 한 걸음 다가갈게.' : '좋아. 튕겨 내면 한 걸음 다가간다.', text: '이제 ‘결정’을 누르세요', ready: true };
   const placed = analysis.covers.find(c => c.kind === next.kind);
-  const name = CARD_DEFS[next.kind]?.name;
+  const name = NAMES[next.kind] ?? CARD_DEFS[next.kind]?.name;
   if (next.zone != null && placed) {
     const move = placed.source === selected;
-    if (move && next.optional)
-      return { ...base, cue: '정밀 받기가 ' + ZONES[placed.zone].name + '에 있어. 그쪽으론 안 와.',
-        text: '가슴이나 복부를 눌러 옮기세요.', adjust: true };
-    return { ...base, cue: name + ' · 지금은 ' + ZONES[placed.zone].name + ' 중심',
-      text: move ? '몸의 ' + ZONES[next.zone].name + ' 칸으로 옮기세요.' : '카드를 ' + ZONES[next.zone].name + ' 칸으로 끌어 놓으세요.',
+    return { ...base, cue: '지금은 ' + ZONES[placed.zone].name + particle(ZONES[placed.zone].name) + ' 막고 있어.',
+      text: move ? '몸에서 ' + (next.optional ? '가슴이나 복부' : ZONES[next.zone].name) + ' 칸을 누르세요' : '‘' + name + '’ 카드를 ' + ZONES[next.zone].name + ' 칸으로 끌어 놓으세요',
       focus: move ? null : next.kind, adjust: true };
   }
-  if (index === 0 && tasks.length === 1 && next.zone != null) {
-    return { ...base, focus: next.kind, text: name + ' 한 번 탭 · 자동 배치' };
-  }
-  let cue = lesson.cue;
-  if (lesson.followup === 'hookReap' && next.kind === 'precise')
-    cue = '한 발만 튕기면 돼. 확실히 하려면 정밀 받기도 써.';
-  else if (next.kind === 'ironPoint') cue = '한 발을 튕기면 그 틈으로 찌른다.';
-  else if (next.kind === 'hookReap') cue = '두 부위를 막고 한 발을 튕기면 쓸어 버릴 수 있어.';
-  else if (next.kind === 'advance') cue = '한 발도 맞지 않고 튕기면 한 걸음 전진합니다.';
-  else if (next.kind === 'finisher') cue = '밀착했으니, 튕겨 내는 순간 줄을 끊자.';
-  else if (analysis.preciseZone != null && (next.zone == null || next.kind === 'assist')) {
-    const lock = analysis.connect ? '두 칸 연결' : next.kind === 'assist' ? '다음 발 방어' : '한 칸 확정';
-    cue = ZONES[analysis.preciseZone].name + ' 패링 준비 · ' + lock;
-  }
-  return { ...base, cue, text: next.text, focus: next.kind };
+  // 빛나는 카드를 하나씩 누르면 알맞은 자리에 놓인다. 그것만 말한다
+  return { ...base, text: name ? '빛나는 ‘' + name + '’ 카드를 누르세요' : next.text, focus: next.kind };
 }
+const NAMES = { advance: '돌파', finisher: '일섬' };
+const particle = word => ((word.charCodeAt(word.length - 1) - 0xac00) % 28 ? '을' : '를');
 
 export function GateGuide({ index, fighter, guidance, effects, at }) {
   const lesson = gateLessons(fighter)[index];
@@ -130,14 +91,13 @@ export function GateGuide({ index, fighter, guidance, effects, at }) {
   return (<>
     {teaching && <PreciseLesson fighter={fighter} index={index} onClose={close} />}
     <aside className="gate-guide" aria-label="지금의 행동" style={at ? { left: at.left, width: at.width } : undefined}>
-      <div className="gate-guide-heading"><span>{index + 1}/{gateLessons(fighter).length}합</span><h2>{lesson.title}</h2></div>
+      <div className="gate-guide-heading"><span>{index + 1}/{gateLessons(fighter).length}</span><h2>{lesson.title}</h2></div>
       <Speech as="p" key={String(teaching)} who={fighter} live>{cue}</Speech>
-      {lesson.note && <p className="gate-note">{lesson.note}</p>}
       <p className="gate-next-action" id="gate-step" role="status" data-step={adjust ? 'adjust' : ready ? 'ready' : 'choose'}>
         <b aria-hidden="true">{adjust ? '↺' : ready ? '✓' : '›'}</b> {text}
       </p>
-      {lesson.hand.some(c => c.startsWith('precise')) && <button type="button" className="gate-precise-again" onClick={() => setTeaching(true)}>정밀 받기란?</button>}
-      <details ref={help} className="gate-guide-details"><summary>조작 도움</summary><ol>
+      {lesson.hand.some(c => c.startsWith('precise')) && <button type="button" className="gate-precise-again" onClick={() => setTeaching(true)}>튕겨 내는 법</button>}
+      <details ref={help} className="gate-guide-details"><summary>자세히</summary><ol>
         {tasks.map((item) => (
           <li key={item.text} className={item.done ? 'is-done' : ''}>
             <span aria-hidden="true">{item.done ? '✓' : '·'}</span> {item.optional && '선택 · '}{item.text}
@@ -171,7 +131,7 @@ export function GatePracticeResult({ index, fighter, report, onRetry, onSkip, ex
         <header>
           <img src={fighterPortrait(fighter, 'face')} alt="" />
           <div>
-            <span>{fighterFor(fighter).name} · {index + 1}합</span>
+            <span>{fighterFor(fighter).name} · {index + 1}번째 화살</span>
             <Speech as="h2" who={fighter} id="gate-result-title">“{retry.line}”</Speech>
           </div>
         </header>

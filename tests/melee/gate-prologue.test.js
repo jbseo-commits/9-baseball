@@ -85,7 +85,7 @@ describe('gate prologue', () => {
       const result = commitTurn(state, { ...emptyPlan(), covers, followup: 'lesson-3' });
       expect(result.events).toContainEqual(expect.objectContaining({ type: 'followup', kind: 'hookReap' }));
       expect(reviewGatePractice(3, result)).toMatchObject({
-        passed: true, receipt: '2발 방어 → 가시 휩쓸기', remedy: null,
+        passed: true, receipt: '화살 2발을 막았다 · 가시 휩쓸기', remedy: null,
       });
     }
   });
@@ -153,15 +153,15 @@ describe('gate prologue', () => {
 
 describe('checkpoint feedback', () => {
   it('distinguishes one possible shot across three zones from three incoming arrows', () => {
-    for (const [fighter, count] of [['hero', 1], ['liv', 3]]) {
+    for (const [fighter, count] of [['hero', '화살을 막았다'], ['liv', '화살 3발을 막았다']]) {
       const result = commitTurn(createGatePractice(0, fighter), { ...emptyPlan(), ...intendedPlans[fighter][0] });
-      expect(reviewGatePractice(0, result).receipt).toContain(count + '발');
+      expect(reviewGatePractice(0, result).receipt).toBe(count);
     }
   });
   it('names a missing reservation even on a perfect parry with no injury', () => {
     const safe = commitTurn(createGatePractice(1, 'hero'), { ...emptyPlan(), covers: [precise(4)] });
     expect(reviewGatePractice(1, safe)).toMatchObject({ passed: false, missing: '돌파 예약', receipt: null });
     const step = commitTurn(createGatePractice(1, 'hero'), { ...emptyPlan(), ...intendedPlans.hero[1] });
-    expect(reviewGatePractice(1, step).receipt).toContain('패링 → 중거리');
+    expect(reviewGatePractice(1, step).receipt).toBe('튕겨 내고 한 걸음 다가갔다');
   });
 });

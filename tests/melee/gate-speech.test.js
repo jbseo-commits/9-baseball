@@ -14,7 +14,7 @@ describe('the voices at the gate', () => {
 
   it('keeps the two sides of Liv’s farewell in script order, with a quiet closing thought', () => {
     const turns = gateTurns(egoExchange('map', STORY_START, 'liv', 'heard').lines);
-    expect(turns.map(t => t.who)).toEqual(['fighter', 'yeon', 'fighter']);
+    expect(turns.map(t => t.who)).toEqual(['fighter', 'yeon', 'yeon', 'fighter']);
     expect(turns.at(-1).thought).toMatchObject({ who: 'narrator', after: true });
     expect(turns[1].text).toContain('쌍종');
   });

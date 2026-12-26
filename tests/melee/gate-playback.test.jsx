@@ -34,8 +34,8 @@ it('keeps a failed exchange on a retry screen and does not progress the story', 
   await waitFor(() => expect(screen.queryByText('관문으로 가는 중…')).toBeNull());
   fireEvent.click(screen.getByRole('button', { name: '결정', exact: true }));
   fireEvent.click(screen.getByRole('button', { name: '넘기기', exact: true }));
-  const reply = await screen.findByRole('dialog', { name: /화살촉/ });
-  expect(reply.textContent).toContain('위쪽 세 칸');
+  const reply = await screen.findByRole('dialog', { name: /위쪽을 넓게/ });
+  expect(reply.textContent).toContain('빛나는 카드를 차례로 모두 누르고');
   expect(reply.textContent).toContain('피해 6');
   expect(reply.open).toBe(true);
   expect(document.activeElement.textContent).toBe('이 장면 다시');

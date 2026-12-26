@@ -58,11 +58,12 @@ import { isBoss, rememberFilm, watchedFilm } from '../art/cinema.js';
 import { BellCut, isBellCut } from './BellCut.jsx';
 import './battle-desk.css';
 import './bell-fight.css';
-import { EGO_GO, knownOrder, orderAdvice, orderGuide, orderHelp, orderRefusals, orderLabel, orderSay, volleyReading, egoAfterTurn, egoBeat, egoModeOn, egoDecoy, egoLine, egoOrdersFor, egoSpeechKey, egoStirring, egoTimeline, fitReport, syncReason } from './ego-mode.js';
+import { EGO_GO, knownOrder, orderAdvice, orderGuide, orderHelp, orderRefusals, orderLabel, orderSay, volleyReading, egoAfterTurn, egoBeat, LESSON_BEAT, egoModeOn, egoDecoy, egoLine, egoOrdersFor, egoSpeechKey, egoStirring, egoTimeline, fitReport, syncReason } from './ego-mode.js';
 import { lockedPicks } from './EgoPicks.jsx';
 import { blockReason, dealForecast, dealText } from './deal-forecast.js';
 import EgoOrders, { lastOrderReport, orderSignal, PreviousOrder } from './EgoOrders.jsx';
 import OrderLesson from './OrderLesson.jsx';
+import { lessonCoach } from './order-dialogue.js';
 import { createNightRange, followNight, nightDemo, nightRounds } from '../campaign/camp-night.js';
 import { RangeHint } from './RangeHint.jsx';
 import { backdrops } from '../art/encounter-assets.js';
@@ -73,7 +74,7 @@ import { carryTrust, egoDecide, readVolley, rightOrder } from '../engine/ego.js'
 import { darkSpan } from '../stage/blackout.js';
 import { LATE, grade, pickTarget, timed } from '../engine/timing.js';
 import { TimingRings, TouchContext } from './TimingLayer.jsx';
-import { createGateFight, gatePlans, gateUnion, GATE_ROUNDS, setGateRound } from '../campaign/trust-gate.js';
+import { createGateFight, gateAnswer, gatePlans, gateUnion, GATE_ROUNDS, setGateRound } from '../campaign/trust-gate.js';
 import { moodOf, restingMood } from '../art/key-art.js';
 import { KeyFigure, MoodFace } from './KeyArt.jsx';
 import './ego-mode.css';
@@ -896,6 +897,10 @@ function Battle({ touchParry = true, range, drill, onDrill, trust: startTrust = 
   const lentUnion = !!orderLesson && gateUnion(fighter, orderLesson.start.index, Math.min(lesson.rounds.length, GATE_ROUNDS - 1)) && lesson.rounds.length < GATE_ROUNDS;
   const egoUnited = reachedUnion || lentUnion;
   const [egoNote, setEgoNote] = useState(null);
+  // 1장: 무엇을 누를지 짚어 준다. 셋째 싸움은 먼저 스스로 고르게 하고, 빗나갔을 때만 짚는다
+  const lessonRight = orderLesson && egoMode && battle.phase === 'plan' ? rightOrder(battle, fighter) : null;
+  const coached = lessonRight && (gateAnswer(battle, fighter, orderLesson.start.index) || lesson.rounds.at(-1)?.order !== lesson.rounds.at(-1)?.decision.right && lesson.rounds.length);
+  const coachWord = coached ? orderLabel(lessonRight, fighter) : null;
   const [previousOrder, setPreviousOrder] = useState(null);
   const egoPending = useRef(null);
   const gaveOrder = useRef(false);
@@ -989,7 +994,7 @@ function Battle({ touchParry = true, range, drill, onDrill, trust: startTrust = 
       : null;
     // 고른 뒤에는 바로, 아니면 공격을 읽을 만큼 기다린다. 합일하면 고를 것이 없다
     // 1장의 둘째 합은 공격이 바뀐 걸 알아챌 틈을 더 준다
-    const think = egoUnited ? 700 : answeredTurn === battle.turn ? EGO_GO : orderLesson && lesson.rounds.length === 1 ? 4200 : egoBeat;
+    const think = egoUnited ? 700 : answeredTurn === battle.turn ? EGO_GO : orderLesson && lesson.rounds.length === 1 ? LESSON_BEAT : egoBeat;
     const { events } = egoTimeline(decision.plan, {
       refused: !!decision.refused, decoy: egoUnited ? null : egoDecoy(battle.hand, decision.plan, decision.active), think,
     });
@@ -1562,7 +1567,7 @@ function Battle({ touchParry = true, range, drill, onDrill, trust: startTrust = 
         <button type="button" onClick={() => { resumeBattle(); skipTurn(); }}>이번 턴 넘기기</button>
       </dialog>}
       {egoMode && !result && <EgoOrders onRules={openRules} plea={request && plea?.key} opening={showSignal && ready} waiting={awaitingOrder || (showSignal && !ready)} fighter={fighter} enemy={battle.enemy.id} previous={previousOrder} volley={reading} right={egoMode && battle.phase === 'plan' ? rightOrder(battle, fighter) : null} order={egoOrder} orders={egoOrders} stir={egoStir} note={egoNote} sync={egoSync} swing={egoSwing}
-        picks={cutInPhase ? null : playedOrder} contact={contact} united={egoUnited} round={orderLesson && lesson.rounds.length + 1} fight={orderLesson && orderLesson.start.index + 1} playing={playing} onOrder={key => {
+        picks={cutInPhase ? null : playedOrder} contact={contact} united={egoUnited} coach={orderLesson && !egoUnited ? { word: coachWord, ...lessonCoach({ note: egoNote, playing, volley: reading, word: coachWord, choose: '무슨 말을 해 줄까요?' }) } : null} round={orderLesson && lesson.rounds.length + 1} fight={orderLesson && orderLesson.start.index + 1} playing={playing} onOrder={key => {
           if (onDrill) recordAlpha(true, 'order', fighter);
           if (request?.turn === battle.turn && !request.answered) {
             setRequest({ ...request, answered:true });

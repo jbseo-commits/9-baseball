@@ -326,3 +326,12 @@ dialog.order-lesson[open] { display: flex; flex-direction: column; align-items: 
 /* 낮은 화면의 대화창은 말할 자리도 빠듯하고, 뒤의 종까지 가린다. 자세는 전투 단추에서 본다 */
 @media (max-height: 600px) { .order-lesson .lesson-order .order-pose { display: none; } }
 .order-lesson .lesson-order .order-pose[data-fighter=liv][data-order=hold] { background-position-y: -21px; }
+
+/* 싸움 뒤에는 한 문장과 두 맥박만. 숫자와 까닭은 펼쳐 본다 */
+.order-lesson .order-plain { margin: 0 0 .5em; font-size: 1.06em; line-height: 1.45; word-break: keep-all; color: #eef4ee; }
+.order-details summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: #a9bcbd; font-size: .9em; }
+/* 권하는 말은 숨 쉬듯 빛난다: 처음 하는 사람이 셋 가운데 무엇을 누를지 바로 안다 */
+@media (prefers-reduced-motion: no-preference) {
+  .order-lesson .order-choices button[data-primary], .ego-bar .ego-orders button[data-cue] { animation: order-call 1.5s steps(4) infinite alternate; }
+}
+@keyframes order-call { from { box-shadow: 0 0 0 0 #ffd98a00; } to { box-shadow: 0 0 0 3px #ffd98a, 0 0 16px 2px #ffb44a99; } }

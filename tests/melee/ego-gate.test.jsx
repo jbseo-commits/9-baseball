@@ -53,7 +53,7 @@ it.each(['hero','liv'].flatMap(fighter => ['knock','water'].map(answer => [fight
     await next('warning');
     await next('orders-face');
     fireEvent.click(screen.getByText('두 합 끝 0'));
-    expect(await screen.findByText(fighter === 'hero' ? /복부, 욱신/ : /따끔하네/)).toBeTruthy();
+    expect(await screen.findByText(fighter === 'hero' ? /복부에 한 발 맞았군/ : /따끔하네/)).toBeTruthy();
     await next('orders-wound');
     fireEvent.click(screen.getByText('두 합 끝 1'));
     await next('orders-gap');
@@ -65,7 +65,7 @@ it.each(['hero','liv'].flatMap(fighter => ['knock','water'].map(answer => [fight
     expect(readEgoGate(fighter)).toBeNull();
     await next('orders-map');
     expect(onMap).toHaveBeenCalledWith('completed');
-    expect(shots).toEqual(['wake','rise','courtyard','door',answer,'warning','face','signal-' + answer,'face','ankle','secured','reunion-' + answer,'map']);
+    expect(shots).toEqual(['wake','rise','courtyard','door',answer,'warning','face','signal-' + answer,'signal-' + answer,'ankle','secured','reunion-' + answer,'map']);
     expect(readGatePrologue(undefined, fighter)).toBeNull();
     const memory = readEgoGate(fighter);
     expect(memory.response).toBe(answer);
@@ -113,11 +113,11 @@ it('separates the player’s thought from spoken lines and pages the voices with
   await screen.findByText(/손은 검을 기억해/);
   expect(spoken().className).toContain('fighter');
   expect(document.querySelector('.gate-object-action')).toBeNull();
-  fireEvent.click(screen.getByText('다음 대사'));
+  fireEvent.click(screen.getByText('다음'));
   expect(spoken().className).toContain('voice');
   expect(spoken().textContent).toContain('고개 숙여');
   expect(document.querySelector('.gate-object-action')).toBeTruthy();
-  fireEvent.click(screen.getByText('앞 대사'));
+  fireEvent.click(screen.getByText('이전'));
   expect(spoken().className).toContain('fighter');
   expect(shots).toEqual(['wake', 'rise']);
   expect(readEgoGate('hero')).toBeNull();

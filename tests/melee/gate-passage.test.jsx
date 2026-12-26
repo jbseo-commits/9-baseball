@@ -89,7 +89,7 @@ it.each(['hero', 'liv'])('keeps the freed postern archer and Yeon where %s left 
   const met = gatePassage({ fighter, met: true });
   expect(met[0].lines[0][1]).toContain('다 왔');
   expect(gatePassage({ fighter, released: true })[0].lines[0][1]).toContain('여기 남아서');
-  expect(JSON.stringify(gateStoryScene(5, STORY_START, fighter).lines)).toContain('같이 가');
+  expect(JSON.stringify(gateStoryScene(5, STORY_START, fighter).lines)).toMatch(/같이 멈추러 가/);
   // The bow over the big gate belongs to someone else, in either way of fighting.
   for (const ego of [false, true]) {
     expect(said({ met: true, ego })).toContain('망루에서 다른 사수가');

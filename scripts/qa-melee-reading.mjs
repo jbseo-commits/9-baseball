@@ -73,7 +73,7 @@ try {
     await more(held + 2);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await still('motion preference changed');
-    await taps('바로 지시');
+    await taps('바로 싸우기');
     await scene('choose');
     const start = await count();
     await taps('몸부터 지켜');

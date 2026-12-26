@@ -158,7 +158,31 @@ export class GateStage extends MeleeStage {
     for (const actor of [this.hero, this.archer]) actor.show(actor.clock.settle(this.actorT));
     this.settleStory();
   }
+  // 이야기 동안 연 쪽을 보고 비켜서 있었다면, 싸움이 시작될 때 제자리로 돌아와 앞을 본다
+  takeBattleMark() {
+    if (this.hero.x !== 172) return;
+    this.hero.x = POS.far.hero; this.hero.view.scale.x = 1;
+    this.hero.setPose('hero-ready', this.actorT);
+  }
+  // 말하는 사람이 화면 밖이면 카메라가 찾아간다. 이미 보이면 그대로 둔다. 움직였을 때만 도착을 알리는 약속을 돌려준다.
+  lookAt(who) {
+    const actor = { fighter: this.hero, archer: this.archer, yeon: this.yeon }[who];
+    if (!actor || !this.app || this.destroyed || !this.storyMode || this.storyClock.active) return null;
+    const z = this.world.scale.x, half = (this.storyFrame?.w ?? this.app.screen.width) / (2 * this.fitScale * z);
+    // 작은 창 안의 연은 구석에 보이는 것만으로는 모자라다. 창을 화면 가운데로 데려온다
+    const near = who === 'yeon' && !this.flags.open ? 24 : half - 18;
+    if (Math.abs(actor.x - (W / 2 - this.world.position.x) / z) <= near) return null;
+    const to = { x: actor.x, y: who === 'yeon' ? 171 : this.camera.cur.y, z: Math.min(this.camera.cur.z, 1.45) };
+    if (this.reducedMotion) {
+      this.storyCamera = null; this.camera.cur = to;
+      this.updateCamera(0); this.app.render();
+      return null;
+    }
+    this.storyCamera = { from: { ...this.camera.cur }, fromZoom: z, to, t: 0, duration: .45 };
+    return new Promise(resolve => { this.arrived = resolve; });
+  }
   settleStory() {
+    this.arrived?.(); this.arrived = null;
     if (this.storyCamera) { this.camera.cur = this.storyCamera.to; this.storyCamera = null; }
     if (this.heroTravel) this.finishHeroReturn();
     if (this.slackStep) this.moveArcher(this.slackStep.duration);
@@ -233,6 +257,7 @@ export class GateStage extends MeleeStage {
   enterBattle() {
     this.storyClock.cancel(); this.settleStory(); this.storyMode = false; this.lastFrame = 0;
     this.hero.view.scale.x = 1;
+    this.takeBattleMark();
     this.hero.view.alpha = 1; this.archer.view.alpha = 1;
     this.layout();
   }
@@ -334,7 +359,7 @@ export class GateStage extends MeleeStage {
       z = mix(c.fromZoom, z, u);
       cam = u === 1 ? target : { x: mix(c.from.x, target.x, u), y: mix(c.from.y, target.y, u), z };
       this.camera.cur = u === 1 ? c.to : cam;
-      if (u === 1) this.storyCamera = null;
+      if (u === 1) { this.storyCamera = null; this.arrived?.(); this.arrived = null; }
     } else cam = target;
     if (this.activeShot === 'wake' && !this.reducedMotion && this.storyClock.active) {
       const t = this.storyClock.active.t;

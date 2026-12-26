@@ -59,14 +59,15 @@ export function PreviousOrder({ report }) {
   </div>;
 }
 
-export default function EgoOrders({ onRules, plea, opening, waiting, fighter, enemy, previous, order, orders, volley, right, stir, note, sync, swing, united, round, fight, playing, picks, contact, onOrder }) {
+export default function EgoOrders({ onRules, plea, opening, waiting, fighter, enemy, previous, order, orders, volley, right, coach, stir, note, sync, swing, united, round, fight, playing, picks, contact, onOrder }) {
   const next = picks && !united && order !== picks.order ? '다음 턴 · ' + orderLabel(order, fighter) : null;
   const echo = previous ? previous.echo : atTheThreshold(fighter, enemy);
   const percent = Math.round(sync * 100);
   // 나만 읽는 공격이 먼저, 전사의 버릇은 그 옆에 온다. 답은 알려 주지 않는다
   const tell = stir[0] && TELLS[stir[0]];
-  const cue = plea || opening && right;
-  const reading = united ? { tone: 'unite', head: '합일', sub: '같은 수를 본다' }
+  const cue = plea || (opening || coach?.word) && right;
+  const reading = united ? { tone: 'unite', head: '합일', sub: round ? '이번 한 번, 둘이 한 몸처럼 움직여요' : '같은 수를 본다' }
+    : coach ? coach
     : note && !opening ? note
     : volley && !playing ? { tone: volley.kind, head: volley.head, sub: [volley.sub, plea ? '먼저 부탁한다' : tell].filter(Boolean).join(' · ') || '전사는 아직 모른다' }
     : { head: '맞부딪치는 중', sub: '다음 턴의 지시를 미리 바꿔도 된다' };
@@ -83,7 +84,7 @@ export default function EgoOrders({ onRules, plea, opening, waiting, fighter, en
         : <span className="ego-auto">{round ? fight + '번째 싸움 ' + round + '/2' : '자동으로 싸움'}</span>}
       <TwinPulse trust={sync} united={united} fighter={fighter} swing={swing} />
     </div>
-    {!waiting && <div className="ego-stir ego-note" data-tone={reading.tone} role="status" aria-atomic="true">
+    {!waiting && <div className="ego-stir ego-note" data-coach={coach && !united || undefined} data-tone={reading.tone} role="status" aria-atomic="true">
       <strong>{reading.head}</strong>
       <span>{reading.sub}</span>
     </div>}

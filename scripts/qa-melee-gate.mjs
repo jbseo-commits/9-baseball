@@ -126,7 +126,7 @@ try {
           await submit();
           await control('.gate-missed').waitFor();
           assert.match(await control('.gate-missed').innerText(), /피해 없이 방어/);
-          assert.match(await control('#gate-remedy').innerText(), /돌파도 예약/);
+          assert.match(await control('#gate-remedy').innerText(), /빠진 카드는 ‘돌파’/);
           await shot('retry');
           const retry = page.getByRole('button', { name: '이 장면 다시' });
           const contrast = await retry.evaluate(button => {
@@ -194,7 +194,7 @@ try {
         const receipt = control('.gate-world-chapter strong');
         await receipt.waitFor();
         console.log(fighter, i, await receipt.innerText());
-        if (i === 1) assert.match(await receipt.innerText(), fighter === 'hero' ? /1발/ : /3발/);
+        if (i === 1) assert.match(await receipt.innerText(), fighter === 'hero' ? /화살을 막았다/ : /3발을 막았다/);
         if (i === 2) await shot('receipt');
       }
       await reach(6);

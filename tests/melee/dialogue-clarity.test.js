@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { STORY_START, advanceStory, storyScene } from '../../src/melee/campaign/gate-story.js';
+import { STORY_START, advanceStory, gateStoryScene, storyScene } from '../../src/melee/campaign/gate-story.js';
 import { egoExchange, egoOpening } from '../../src/melee/campaign/ego-gate.js';
-import { gateVoices, afterOrders } from '../../src/melee/ui/order-dialogue.js';
+import { FIGHT_CUES, gateVoices, afterOrders, lessonCoach, trustLine } from '../../src/melee/ui/order-dialogue.js';
+import { gateTurns } from '../../src/melee/ui/gate-speech.js';
+import { gateLessons } from '../../src/melee/campaign/gate-prologue.js';
 import { regionCut } from '../../src/melee/campaign/world-lore.js';
 
 // What a first-time reader must be told, in the order the scenes are played.
@@ -31,8 +33,7 @@ describe('the gate can be followed on a first reading', () => {
 
   it.each([['hero', true], ['hero', false], ['liv', true], ['liv', false]])('%s (ego %s) hears the rule of the bell before anyone fires', (fighter, ego) => {
     const { seen } = opening(fighter, ego);
-    expect(seen.answer).toMatch(/종이 울리면 스무 걸음 안/);
-    expect(seen.answer.indexOf('종줄')).toBeLessThan(seen.answer.indexOf('굳어'));
+    expect(seen.answer).toMatch(/묶인 줄이 저 위에 있는 종으로 이어져.*종이 울리면.*몸이 굳어/);
   });
 
   it('Liv names Naru as someone she waits for, walked with and sailed with, without fixing who they are to each other', () => {
@@ -63,6 +64,57 @@ describe('the gate can be followed on a first reading', () => {
     for (const step of ['face', 'ankle', 'secured']) {
       for (const [who, line] of egoExchange(step, state, 'liv', 'held').lines) if (who === 'yeon') expect(line).toMatch(/요[.!]/);
     }
+  });
+});
+
+// 처음 하는 사람은 환영에서 바로 문 앞에 선다. 앞 장면(깨어남, 흰 선, 화살촉)을 하나도 못 본 채로 끝까지 따라올 수 있어야 한다.
+function fromTheDoor(fighter, ego, response) {
+  const at = ego ? egoOpening : storyScene, scenes = [];
+  let state = { ...STORY_START, node: 'door' };
+  for (const id of [response, 'latch', 'approach']) { scenes.push({ id: state.node, ...at(state, fighter) }); state = advanceStory(state, id, fighter); }
+  if (ego) for (const step of ['face', 'wound', 'gap', 'ankle', 'secured', 'reunion', 'map'])
+    for (const echo of step === 'ankle' ? ['hurt', 'refused', 'held', 'trusted'] : ['held']) scenes.push({ id: step, ...egoExchange(step, state, fighter, echo, '복부') });
+  else for (const [i, secured] of [[0], [1], [2], [3], [3, true], [4], [5]]) scenes.push({ id: i + (secured ? '-secured' : ''), ...gateStoryScene(i, state, fighter, secured) });
+  return scenes;
+}
+const PATHS = ['hero', 'liv'].flatMap(f => [true, false].flatMap(ego => ['knock', 'water'].map(r => [f, ego, r])));
+const words = scene => [scene.title, scene.chapter, scene.sound, ...scene.lines.map(l => l[1]), ...(scene.actions?.map(a => a.label) ?? [scene.action])].join(' ');
+
+describe('chapter one can be followed by someone who has never played', () => {
+  it.each(PATHS)('%s (ego %s, %s): one word per thing, and no word is used before it is explained', (fighter, ego, response) => {
+    const scenes = fromTheDoor(fighter, ego, response), all = scenes.map(words);
+    // 설명 없이 나오던 말들. 물건 이름은 문, 줄, 종, 활 든 사람(저 사람)뿐이다
+    for (const text of all) expect(text).not.toMatch(/종줄|망루|빗장|걸쇠|쇠고리|종추|사선|쪽문|시위|스무 걸음|명부|문설주|패링|밀착|가드|예약|연사|사수/);
+    const first = pattern => all.findIndex(text => pattern.test(text));
+    expect(first(/줄이 저 위에 있는 종으로/)).toBe(first(/줄[이을만]/)); // 줄은 종과 함께 처음 나온다
+    expect(first(/몸이 굳어/)).toBeLessThan(first(/활/));
+    expect(first(/저 사람이 종을 지키고/)).toBeLessThan(first(/멈춰! 더 다가오면/));
+    expect(first(/발목에도 줄이 묶여/)).toBeLessThan(first(/줄을 끊어도|줄만 끊|이제 끊어도/));
+    if (fighter === 'liv') expect(all[first(/나루/)]).toMatch(/나랑 배를 타던 사람/);
+  });
+
+  it.each(PATHS)('%s (ego %s, %s): each page is one short thought from one person', (fighter, ego, response) => {
+    for (const scene of fromTheDoor(fighter, ego, response)) for (const turn of gateTurns(scene.lines)) {
+      expect((turn.text ?? '').length, turn.text).toBeLessThanOrEqual(64);
+      expect((turn.text ?? '').split(/[.!?…]+ /).length, turn.text).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it.each(['hero', 'liv'])('%s: every fight says which button to press, in the words on the button', fighter => {
+    const cues = FIGHT_CUES[fighter];
+    const press = fighter === 'liv' ? ['‘괜찮아, 쳐’', '‘괜찮아, 쳐’', null, '‘괜찮아, 쳐’'] : ['‘몸부터 지켜’', '‘몸부터 지켜’', null, '‘네가 정해’'];
+    press.forEach((word, i) => (word ? expect(cues[i]).toContain(word + '를 눌러') : expect(cues[i]).toMatch(/직접 골라/)));
+    for (const text of [...cues, ...Object.values(gateVoices[fighter])]) expect(text).not.toMatch(/전용기|일섬|턴|가드|종줄|쪽문|촉/);
+    for (const lesson of gateLessons(fighter)) expect(lesson.cue + lesson.title + lesson.retry).not.toMatch(/CONNECT|예약|관통|패링|밀착|연사|촉|합/);
+  });
+
+  it('coaches the live fight with a button to press, and never blames the player for being refused', () => {
+    expect(lessonCoach({ volley: { kind: 'heavy' }, word: '몸부터 지켜' })).toMatchObject({ head: '이번엔 많이 맞아요', sub: '‘몸부터 지켜’를 누르세요' });
+    expect(lessonCoach({ volley: { kind: 'safe' }, word: null, choose: '무슨 말을 해 줄까요?' }).sub).toBe('무슨 말을 해 줄까요?');
+    expect(lessonCoach({ note: { tone: 'refuse' } }).sub).toContain('괜찮아요');
+    const refused = { order: 'hold', delta: .05, decision: { right: 'hold', refused: { reason: 'scorn' } } };
+    expect(trustLine([refused, refused], 'hero')).toMatch(/말을 안 들었지만, 맞는 말.*올랐어요/);
+    expect(trustLine([{ order: 'free', delta: -.2, decision: { right: 'press' } }], 'hero')).toMatch(/다시 쌓으면 돼요/);
   });
 });
 

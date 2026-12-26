@@ -34,7 +34,7 @@ async function walk([mode, who, width, height]) {
   await step('knock'); await page.waitForTimeout(2700); await fits(); await shot(); await page.locator('.welcome-next').tap();
   await page.locator('.gate-world').waitFor(); await page.waitForTimeout(3000); await shot();
   assert.equal(new URL(page.url()).searchParams.get('ego'), mode === 'ego' ? '1' : '0'); assert.equal(new URL(page.url()).searchParams.get('fighter'), who); assert.deepEqual(errors, []);
-  await page.reload(); await page.locator('.gate-world').waitFor(); // 새로고침해도 튜토리얼에 머문다
+  await page.reload(); await page.locator('.gate-world[data-gate-scene=door]').waitFor(); // 새로고침해도 문 앞에서 이어진다. 다시 깨어나지 않는다
   await page.goto(base.href + 'melee.html'); await start.waitFor(); // 배우다 껐다 켜도 다시 환영한다
   await page.getByRole('button', { name: '해 본 적 있어요' }).tap(); await page.getByRole('button', { name: '게임 시작' }).waitFor(); await page.waitForTimeout(2500); await fits(); await shot();
   await page.reload(); await page.getByRole('button', { name: '처음이에요' }).waitFor();

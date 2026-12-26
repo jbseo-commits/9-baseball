@@ -82,7 +82,7 @@ export default function GateTutorial({ door = false, fighter, ego = false, repla
   const turn = turns[page] ?? turns[0];
   const hasMore = page + 1 < turns.length;
   const speakers = { fighter: chosen.name, archer: '관문의 사수', voice: '문 안의 목소리', yeon: '연' };
-  const objects = { hero: '나', door: '문 안쪽', rope: '종줄', archer: '사수', bottle: '물병', arrows: '화살', marks: '흰 선' };
+  const objects = { hero: chosen.name, door: '문 안쪽', rope: '줄', archer: '활 든 사람', bottle: '물병', arrows: '화살', marks: '흰 선' };
 
   useEffect(() => {
     let alive = true, built = null;
@@ -124,8 +124,10 @@ export default function GateTutorial({ door = false, fighter, ego = false, repla
     };
     syncMotion();
     motion?.addEventListener?.('change', syncMotion);
-    st.direct(scene.shot, story.response).then((completed) => {
+    st.direct(scene.shot, story.response).then(async (completed) => {
       if (!current || !completed) return;
+      await follow(turns[0]);
+      if (!current) return;
       inputLock.current = false; setBusy(false); heading.current?.focus({ preventScroll: true });
     });
     return () => { current = false; motion?.removeEventListener?.('change', syncMotion); };
@@ -186,9 +188,13 @@ export default function GateTutorial({ door = false, fighter, ego = false, repla
     if (!replay && !ego) saveGatePrologue(status, undefined, chosen.id, story.response);
     onMap(status);
   }
+  // 말하는 사람은 화면에 보여야 한다
+  function follow({ who }) { return who ? stage.current?.lookAt?.(who === 'voice' ? 'yeon' : who) : null; }
   function readLine(index) {
     if (inputLock.current || leaving.current || journal || index < 0 || index >= turns.length) return;
     setPage(index);
+    const pan = follow(turns[index]);
+    if (pan) { inputLock.current = true; setBusy(true); pan.then(() => { inputLock.current = false; setBusy(false); }); }
     sound.current?.unlock();
     heading.current?.focus({ preventScroll: true });
   }
@@ -221,7 +227,7 @@ export default function GateTutorial({ door = false, fighter, ego = false, repla
         <div className="gate-world-book"><GateMark name="bell" /><div>{prologueTitle(chosen.id)}<small>잿빛 국경 · 폐허 관문</small></div></div>
         <nav aria-label="프롤로그 메뉴">
           <button type="button" aria-pressed={!muted} onClick={() => { sound.current?.unlock(); rememberCombatSetting({ muted: !muted }); setMuted(!muted); }}>소리 {muted ? '끔' : '켬'}</button>
-          {memories.length > 0 && <button type="button" ref={memoryButton} aria-haspopup="dialog" aria-expanded={journal} onClick={() => setJournal(true)}>기억 {memories.length}</button>}
+          {!door && memories.length > 0 && <button type="button" ref={memoryButton} aria-haspopup="dialog" aria-expanded={journal} onClick={() => setJournal(true)}>기억 {memories.length}</button>}
           <button type="button" onClick={() => leave('skipped')}>{exitLabel}</button>
         </nav>
       </header>
@@ -249,12 +255,12 @@ export default function GateTutorial({ door = false, fighter, ego = false, repla
       <section ref={dialogue} className="gate-world-dialogue" aria-labelledby="gate-scene-title" aria-busy={busy}>
         <div className="gate-world-actions" role="group" aria-label="다음 행동">
           {hasMore ? <button type="button" className="gate-next-line is-primary" disabled={!ready || busy}
-            onClick={() => readLine(page + 1)}>다음 대사 <EntryArrow /></button>
+            onClick={() => readLine(page + 1)}>다음 <EntryArrow /></button>
             : actions.map((action, i) => <button key={action.id} type="button" disabled={!ready || busy} className={i === 0 ? 'is-primary' : ''} onClick={() => act(action.id)}>
               {i === 0 ? <EntryArrow /> : <GateMark name={action.id === 'water' ? 'hand' : 'in'} />}{action.label}
             </button>)}
         </div>
-        {page > 0 && <button type="button" className="gate-prev-line" onClick={() => readLine(page - 1)}>앞 대사</button>}
+        {page > 0 && <button type="button" className="gate-prev-line" onClick={() => readLine(page - 1)}>이전</button>}
         <footer>
           <p className="gate-unseen">{scene.sound}</p>
           {ready && busy && <button type="button" onClick={() => { sound.current?.unlock(); stage.current?.skipStory(); }}>연출 생략</button>}

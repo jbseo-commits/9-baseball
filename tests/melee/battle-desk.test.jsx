@@ -368,11 +368,11 @@ it.each([
   expect(prompt().querySelector('[data-sight]').getAttribute('aria-hidden')).toBe('true');
   choose('왼 어깨, 조심해!');
   expect(sight()).toBe(fighter === 'liv' ? 'line' : 'door');
-  expect(prompt().textContent).toContain(fighter === 'liv' ? '종줄' : '쪽문');
+  expect(prompt().textContent).toContain(fighter === 'liv' ? '넌 화살을 봐 줄래' : '앞으로 간다');
   expect(prompt().textContent).toContain('머릿속');
   choose('나를 믿어도 되겠어?');
   expect(sight()).not.toBe('draw');
-  expect(prompt().textContent).toContain(fighter === 'liv' ? '먼저' : '판단');
+  expect(prompt().textContent).toContain(fighter === 'liv' ? '먼저' : '내가 정하지');
   expect(played).not.toHaveBeenCalled();
   choose(order);
   expect(prompt()).toBeNull();
@@ -420,7 +420,7 @@ it.each(['hero', 'liv'])('%s borrows one united exchange in the last fight, then
   expect(played).toHaveBeenCalledTimes(2);
   const real = playGateFight(fighter, start);
   const left = Math.round(real.carry.trust * 100) + '%';
-  expect(prompt().querySelector('.order-parted').textContent).toContain('다시 둘로 갈라졌다');
+  expect(prompt().querySelector('.order-parted').textContent).toContain('잠깐 같이 뛰었다');
   expect(prompt().querySelector('.order-parted').textContent).toContain(left);
   expect(prompt().querySelector('.order-parted .twin-pulse').dataset.one).toBeUndefined();
   cue.mockClear();
@@ -436,7 +436,7 @@ it.each(['hero', 'liv'])('%s borrows one united exchange in the last fight, then
   choose('대화로 돌아가기');
   choose('다시 연습');
   expect(orderLesson.onAgain).toHaveBeenCalledWith(expect.objectContaining({ sync: Math.round(real.carry.trust * 100) }));
-  choose('걸쇠를 연에게 맡긴다');
+  choose('줄을 끊으러 간다');
   expect(orderLesson.onContinue).toHaveBeenCalledWith(expect.objectContaining({ hp: real.carry.hp }));
 });
 
@@ -447,13 +447,13 @@ it('the second fight opens with the same warrior answering, and three orders rea
   expect(prompt.textContent).toContain('다시 말해 봐');
   expect(prompt.textContent).toMatch(/다시 말한다.*말을 바꾼다.*기다려 준다/);
   expect(prompt.querySelector('[data-primary]').getAttribute('aria-label')).toBe('몸부터 지켜');
-  expect(prompt.querySelector('.order-volley').textContent).toMatch(/나만 보는 공격.*크게 맞는다.*다 막아도 −16/);
+  expect(prompt.querySelector('.order-volley').textContent).toMatch(/나만 보이는 화살.*크게 맞는다.*다 막아도 −16/);
   expect(root.querySelector('.s-hero .melee-hp-bar span').textContent).toContain(String(start.hp));
 });
 
 it('can change the second order without overwriting the first response', async () => {
   const root = await preview('hero', 2, { encounterAssets: undefined, orderLesson: { start: GATE_START } });
-  fireEvent.click(screen.getByRole('button', { name: '바로 지시' }));
+  fireEvent.click(screen.getByRole('button', { name: '바로 싸우기' }));
   fireEvent.click(screen.getByRole('button', { name: '몸부터 지켜' }));
   await tick(15000);
   expect(root.querySelector('dialog.order-lesson[open]')).toBeNull();
@@ -467,7 +467,7 @@ it('can change the second order without overwriting the first response', async (
 
 it.each(['hero', 'liv'])('keeps going even with no trust change when %s is left alone', async fighter => {
   const root = await preview(fighter, 2, { encounterAssets: undefined, orderLesson: { start: GATE_START } });
-  fireEvent.click(screen.getByRole('button', { name: '바로 지시' }));
+  fireEvent.click(screen.getByRole('button', { name: '바로 싸우기' }));
   fireEvent.click(screen.getByRole('button', { name: '네가 정해' }));
   for (let i = 0; i < 50 && !root.querySelector('.order-report'); i++) await tick(1000);
   expect(played).toHaveBeenCalledTimes(2);

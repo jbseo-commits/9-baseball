@@ -16,12 +16,12 @@ export function egoOpening(story, fighter) {
     base.lines.at(-1),
   ], actions: [{ ...base.actions[0], label: '경고가 들린 쪽을 본다' }] };
   if (story.node === 'door') return { ...base,
-    lines: [...base.lines, ['inner', '대답하고 싶은데 내 목소리는 안 나온다. 대신 머릿속으로 떠올려 볼까?']],
-    actions: base.actions.map(choice => ({ ...choice, label: choice.id === 'water' ? '물병을 건네는 모습' : '문을 두드리는 모습' })),
+    lines: [...base.lines, ['inner', '대답하고 싶은데 내 목소리는 안 나온다. 문을 두드리는 모습을 떠올려 볼까?']],
+    actions: base.actions.map(choice => ({ ...choice, label: choice.id === 'water' ? '물병을 건네는 모습을 떠올린다' : '문을 두드리는 모습을 떠올린다' })),
   };
   if (story.node === 'answer') return { ...base, lines: [
-    ['inner', story.response === 'water' ? '물병을 떠올리자 그 손이 정말로 물병을 꺼냈다. 내 생각이 닿는다!' :
-      '두드리는 모습을 떠올리자 그 손이 정말로 문을 두드렸다. 내 생각이 닿는다!'],
+    ['inner', story.response === 'water' ? '떠올린 대로, 이 사람 손이 물병을 건넸다. 내 생각이 닿는다!' :
+      '떠올린 대로, 이 사람 손이 문을 두드렸다. 내 생각이 닿는다!'],
     ...base.lines,
   ] };
   return base;
@@ -40,17 +40,17 @@ export function gateEcho(rounds) {
 const answers = {
   hero: {
     hurt: '아까 맞은 데는 괜찮아. 다음 화살도 네가 먼저 봐 줘.',
-    refused: '내 고집을 부렸지. 그래도 네 목소리 덕에 저 줄이 보였어.',
-    held: '네가 날 붙들지 않았으면 저 줄까지 베었겠군.',
-    trusted: '내게 맡겨 줘서 고맙다. 이번엔 네가 내 눈이 돼 줘.',
-    heard: '네가 알려 준 덕에 봤다. 저 사수, 발목이 종줄에 묶여 있어.',
+    refused: '내가 고집을 부렸군. 그래도 네 말은 다 들렸어.',
+    held: '네가 말려 줘서 덜 다쳤다. 이번에도 부탁한다.',
+    trusted: '믿고 맡겨 줘서 고맙다. 다음 화살도 봐 줘.',
+    heard: '네가 알려 준 덕에 봤다. 저 사람, 발목이 줄에 묶여 있어.',
   },
   liv: {
     hurt: '조금 따갑네. 그래도 네 목소리는 놓치지 않았어.',
     refused: '들었어. 발이 안 떨어졌을 뿐이야. 한 번만 더 불러 줄래?',
-    held: '네가 박자를 짚어 주니까, 떨리던 손이 멎었어.',
-    trusted: '내 박자를 기다려 줬구나. 이번엔 내가 널 따라갈게.',
-    heard: '네가 알려 준 덕에 봤어. 저 사수, 발목이 종줄에 묶여 있어.',
+    held: '네가 말을 걸어 주니까, 떨리던 손이 멎었어.',
+    trusted: '나를 믿고 기다려 줬구나. 이번엔 네 말대로 해 볼게.',
+    heard: '네가 알려 준 덕에 봤어. 저 사람, 발목이 줄에 묶여 있어.',
   },
 };
 
@@ -64,14 +64,16 @@ export function gateMemory(rounds) {
 // 싸움 사이의 짧은 장면. 방금 실제로 일어난 일에만 답한다 (가안).
 const between = {
   hero: {
-    hurt: spot => `${spot}, 욱신거리는군. 한 발이 샜어.`, whole: '스치지도 않았다. …네가 본 건 거기까지인가?',
-    sound: '막은 화살은 떨어지고, 돌려보낸 화살은 저쪽으로 간다. 소리부터 다르지.',
-    gap: '쏘고 나서 다음 화살을 꺼내기 전. 그때 한 걸음 들어간다.',
+    hurt: spot => `${spot}에 한 발 맞았군. 이 정도는 괜찮아.`, whole: '한 발도 안 맞았군. …네가 본 대로였어.',
+    sound: '그냥 막으면 화살은 떨어진다. 제대로 튕기면, 쏜 사람한테 돌아가지.',
+    gap: '쏘고 나면 다음 화살을 꺼내느라 틈이 생긴다. 그때 다가가지.',
+    kin: '…너도 갇혀 있었군. 조금만 버텨.', cut: '가만히 있어. 줄만 끊을 테니.',
   },
   liv: {
-    hurt: spot => `${spot}, 따끔하네. 그래도 네 목소리는 들렸어.`, whole: '안 맞았어. 나 방금, 숨도 안 쉬고 있었어.',
-    sound: '막으면 툭 떨어지고, 돌려보내면 핑 울려. 들려? 소리가 달라.',
-    gap: '다음 화살을 꺼낼 때, 저 사람 손이 활에서 떨어져. 그때 가면 돼.',
+    hurt: spot => `${spot}, 따끔하네. 그래도 네 목소리는 들렸어.`, whole: '안 맞았어! 나 방금, 숨도 안 쉬고 있었어.',
+    sound: '그냥 막으면 화살은 툭 떨어져. 잘 튕기면, 쏜 사람한테 돌아가고!',
+    gap: '쏘고 나면 다음 화살을 꺼내느라 틈이 생겨. 그때 가면 돼.',
+    kin: '당신도 갇혀 있었군요. 조금만 버텨요!', cut: '가만히 계세요. 줄만 끊을게요.',
   },
 };
 
@@ -79,45 +81,41 @@ export function egoExchange(step, story, fighter, echo, wound = null) {
   const liv = fighter === 'liv';
   const water = story.response === 'water';
   const say = between[liv ? 'liv' : 'hero'];
+  const yeon = (hero, polite) => ['yeon', liv ? polite : hero];
   switch (step) {
     case 'wound':
-      return { ...gateStoryScene(1, story, fighter), title: wound ? '맞은 자리' : '첫 합이 지나갔다',
+      return { ...gateStoryScene(1, story, fighter), chapter: '첫 싸움이 끝났다', title: wound ? '한 발 맞았다' : '한 발도 안 맞았다',
         lines: [
           ['fighter', wound ? say.hurt(wound) : say.whole],
-          ['yeon', liv ? '빗장은 제가 받치고 있어요. 문 쪽으로 물러나서 숨부터 고르세요!' : '빗장은 내가 받치고 있어. 문 쪽으로 물러나서 숨부터 골라!'],
+          yeon('괜찮아? 문에 붙어서 숨 좀 돌려!', '괜찮으세요? 문에 붙어서 숨 좀 돌리세요!'),
           ['fighter', say.sound],
-        ], action: '다시 사수를 본다' };
-    case 'gap':
-      return { ...gateStoryScene(3, story, fighter), shot: 'face', chapter: '스무 걸음', title: '멀수록 깊이 박힌다', sound: '활시위가 오래, 끝까지 당겨진다.',
+        ], action: '다시 활 든 사람을 본다' };
+    case 'gap': // 연과 전사가 말하는 장면이라 문 앞을 비춘다
+      return { ...gateStoryScene(1, story, fighter), chapter: '점점 세지는 화살', title: '멀리 있으면 더 아프다',
         lines: [
-          ['inner', '멀리서 버틸수록 화살이 깊어진다. 오래 겨눌 틈을 주면 안 된다.'],
-          ['yeon', water ? (liv ? '물 드세요! 한 모금이면 돼요. 숨부터 고르고요.' : '물 마셔! 한 모금이면 돼. 숨부터 고르고.')
-            : (liv ? '똑, 똑… 똑. 제 박자에 맞춰서 숨 쉬세요!' : '똑, 똑… 똑. 내 박자에 맞춰서 숨 쉬어!')],
+          ['inner', '저 사람, 점점 오래 겨눈다. 오래 겨눈 화살은 더 아프다. 어서 다가가야 한다.'],
+          water ? yeon('물 마셔! 한 모금이면 돼. 숨부터 고르고.', '물 드세요! 한 모금이면 돼요. 숨부터 고르고요.')
+            : yeon('천천히 숨 쉬어! 똑, 똑… 똑. 이렇게.', '천천히 숨 쉬세요! 똑, 똑… 똑. 이렇게요.'),
           ['fighter', say.gap],
-        ], action: '“지금 들어가!”' };
+        ], action: '“지금이야, 다가가!”' };
     case 'face':
-      return { ...gateStoryScene(0, story, fighter), title: '시위가 먼저 움직였다.',
-        lines: [
-          ['yeon', liv ? '제가 안에서 빗장을 들게요. 그동안 사수 좀 막아 주세요!' :
-            '내가 안에서 빗장을 들게. 그동안 저 사수 좀 막아 줘!'],
-          ['fighter', liv ? '저 사람이 나루 일을 알지도 몰라. 해치지 말고 활만 놓게 하자.' :
-            '빗장을 들면 연이 화살 앞에 드러나. 난 저 문을 지켜야 해.'],
-        ], action: '사수의 화살촉을 본다' };
+      return { ...gateStoryScene(0, story, fighter),
+        lines: [['archer', '멈춰! 더 다가오면 쏜다.'], ['inner', '저 활을 지나야 줄에 닿는다. 이 사람 혼자 괜찮을까?']],
+        action: '화살이 어디로 올지 본다' };
     case 'ankle':
-      return { ...gateStoryScene(2, story, fighter), title: '발목에 감긴 종줄',
+      return { ...gateStoryScene(2, story, fighter),
         lines: [
           ['fighter', answers[fighter][echo]],
-          ['archer', '쏘고 싶어서 쏜 줄 알아? 이 줄 때문에 내가 한 발만 물러나도 종이 울려!'],
-          ['yeon', liv ? '빗장 들었어요! 이제 저 줄이 안 당겨지게 걸어 주세요!' :
-            '빗장 들었어! 이제 저 줄이 안 당겨지게 걸어 줘!'],
-        ], action: water ? '연이 숨을 고를 때까지 기다린다' : '두 번, 쉬고 한 번을 속으로 센다' };
+          ['archer', '오지 마! 내 발목에도 줄이 묶여 있어. 내가 한 발만 움직여도 종이 울린다고!'],
+          ['fighter', say.kin],
+        ], action: '저 사람도 풀어 주러 간다' };
     case 'secured':
-      return { ...gateStoryScene(3, story, fighter, true), title: '걸쇠가 무게를 받는다.',
+      return { ...gateStoryScene(3, story, fighter, true),
         lines: [
-          ['yeon', water ? (liv ? '물 한 모금 덕에 숨이 돌아왔어요. 지금이에요!' : '물 마시길 잘했다. 이젠 버틸 수 있어. 지금이야!') :
-            (liv ? '똑, 똑… 똑. 잘 들렸어요. 꽉 잡았어요!' : '똑, 똑… 똑. 들었어. 꽉 잡았어!')],
-          ['fighter', liv ? '갈고리에 걸렸어요. 발을 빼세요. 그래요, 천천히.' : '활을 내려. 줄만 벨 테니.'],
-        ], action: liv ? '매듭을 풀어도 된다고 알린다' : '지금이야, 줄을 베!' };
+          water ? yeon('물 마시니까 힘이 나! 줄은 내가 꽉 잡았어. 이제 끊어도 종이 안 울려.', '물 마시니까 힘이 나요! 줄은 제가 꽉 잡았어요. 이제 끊어도 종이 안 울려요.')
+            : yeon('똑, 똑… 똑! 줄은 내가 꽉 잡았어. 이제 끊어도 종이 안 울려.', '똑, 똑… 똑! 줄은 제가 꽉 잡았어요. 이제 끊어도 종이 안 울려요.'),
+          ['fighter', say.cut],
+        ], action: '“지금이야, 줄을 끊어!”' };
     case 'reunion': return gateStoryScene(4, story, fighter);
     case 'map': {
       const map = gateStoryScene(5, story, fighter);

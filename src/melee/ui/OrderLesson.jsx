@@ -2,7 +2,7 @@ import { Speech } from './Speech.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { fighterPortrait } from '../art/premiere.js';
 import { egoOrdersFor, ORDER_HINT, orderGuide, orderLabel, orderSay, refusalRule, REFUSAL_LABEL, volleyReading } from './ego-mode.js';
-import { afterOrders, fightOpener, FIGHT_CUES, gateVoices, lastFight, peaceOf, warningFor } from './order-dialogue.js';
+import { afterOrders, fightOpener, FIGHT_CUES, gateVoices, lastFight, peaceOf, trustLine, warningFor } from './order-dialogue.js';
 import TwinPulse from './TwinPulse.jsx';
 import { OrderPose } from './EgoOrders.jsx';
 import { gateAnswer, GATE_FIGHTS } from '../campaign/trust-gate.js';
@@ -64,7 +64,8 @@ function TrustReport({ rounds, trust, fighter }) {
       <Speech as="p" who={fighter} delay={160}>{reply}</Speech></div>
     <TwinPulse trust={trust} fighter={fighter} swing={rounds.at(-1).delta < 0 ? 'down' : null} />
     <h2 id="order-step">신뢰 {Math.round(trust * 100)}%</h2>
-    <div id="order-explain"><TrustRows rounds={rounds} /></div>
+    <p id="order-explain" className="order-plain">{trustLine(rounds, fighter)}</p>
+    <details className="order-details"><summary>자세히 보기</summary><TrustRows rounds={rounds} /></details>
   </section>;
 }
 function Replay({ rounds, record, previous, fighter }) {
@@ -79,10 +80,10 @@ function Replay({ rounds, record, previous, fighter }) {
 
 function Guide({ battle }) {
   return <section className="order-book">
-    <h2 id="order-step">지시와 신뢰</h2>
-    <p id="order-explain">공격이 어디로 얼마나 올지는 나만 봐요. 전사는 첫 발만 보고 나머지는 짐작해요.</p>
+    <h2 id="order-step">무슨 말을 해 줄까</h2>
+    <p id="order-explain">화살은 나만 봐요. 어울리는 말을 하나 눌러 주세요. 싸움은 전사가 해요.</p>
     {orderGuide(battle.player.fighter).map(({ kind, volley, order, why }) => <p key={kind}><b>{volley}</b>　{order} · {why}</p>)}
-    <p>맞는 말을 하면 신뢰가 올라요. 신뢰가 높을수록 화살을 더 많이 들려줄 수 있어요. 틀린 말을 따르다 다치면 크게 떨어져요.</p>
+    <p>맞는 말을 하면 신뢰가 올라요. 신뢰가 높을수록 말을 더 잘 들어요. 틀린 말에 다치면 내려가요.</p>
     <p>신뢰는 한 원정 동안 이어져요. 지면 사라지고, 완주하면 조금 남아요.</p>
   </section>;
 }
@@ -139,8 +140,8 @@ export default function OrderLesson({ battle, rounds, trust = 0, order, actions,
       fallback={<Glimpse {...{ scene, liv, answer }} />} /> : <Glimpse {...{ scene, liv, answer, last }} />}
     <header>
       <span>{scene === 'memory' ? (liv ? '빈 배' : '쪽문 너머') : '폐허 관문'}</span>
-      {inStory && <button type="button" onClick={() => go('choose')}>바로 지시</button>}
-      {scene === 'choose' && <button type="button" onClick={() => go('guide')}>지시 도움말</button>}
+      {inStory && <button type="button" onClick={() => go('choose')}>바로 싸우기</button>}
+      {scene === 'choose' && <button type="button" onClick={() => go('guide')}>도움말</button>}
       {scene === 'after' && last && <button type="button" className="order-review" aria-label="네 싸움 돌아보기"
         aria-description={'신뢰 ' + record.sync + '%'} onClick={() => go('replay')}>네 싸움 돌아보기 <b>신뢰 {record.sync}%</b></button>}
       <button type="button" onClick={onExit}>{exitLabel}</button>
@@ -164,8 +165,8 @@ export default function OrderLesson({ battle, rounds, trust = 0, order, actions,
       </div>}
       {scene === 'choose' && <>
         {previous && <p className="order-compare">앞선 연습　{summary(previous, fighter)}</p>}
-        <p className="order-volley" data-kind={volley.kind}><small>나만 보는 공격</small> <b>{volley.head}</b>{volley.sub && <em>{volley.sub}</em>}</p>
-        <p className="order-cue">{FIGHT_CUES[liv ? 'liv' : 'hero'][fight]}{!fight && <> 카드는 {liv ? '리브' : '검사'}가 내요. 지시는 바꿀 때까지 유지돼요.</>}</p>
+        <p className="order-volley" data-kind={volley.kind}><small>나만 보이는 화살</small> <b>{volley.head}</b>{volley.sub && <em>{volley.sub}</em>}</p>
+        <p className="order-cue">{FIGHT_CUES[liv ? 'liv' : 'hero'][fight]}</p>
         <div className="order-choices">
           {egoOrdersFor(fighter).map(key => <button type="button" key={key} data-primary={key === suggested || undefined}
             aria-label={orderLabel(key, fighter)} aria-description={ORDER_HINT[key]} onClick={() => onOrder(key)}>
@@ -174,19 +175,19 @@ export default function OrderLesson({ battle, rounds, trust = 0, order, actions,
         </div>
       </>}
       {scene === 'after' && !last && <button type="button" className="order-onward" data-primary onClick={() => actions.onContinue({ hp: battle.player.hp, enemyHp: battle.enemy.hp, trust, order, rounds })}>
-        {fight === 0 ? '몸을 살핀다' : fight === 1 ? '숨을 고른다' : '종줄을 따라간다'}</button>}
+        {fight === 0 ? '몸을 살핀다' : fight === 1 ? '숨을 고른다' : '더 다가간다'}</button>}
       {scene === 'after' && last && <>
         <div className="order-parted"><TwinPulse trust={trust} fighter={fighter} />
-          <p className="order-cue">하나였던 맥박이 다시 둘로 갈라졌다. <strong>신뢰 {record.sync}%</strong></p></div>
+          <p className="order-cue">두 심장이 잠깐 같이 뛰었다. <strong>신뢰 {record.sync}%</strong></p></div>
         <button type="button" className="order-question" aria-label={voice.question} onClick={() => setScene('memory')}>{voice.question}</button>
         <div className="order-replies">
           <button type="button" onClick={() => actions.onAgain(record)}>다시 연습</button>
-          <button type="button" data-primary onClick={() => actions.onContinue({ hp: battle.player.hp, enemyHp: battle.enemy.hp, trust, order, rounds })}>걸쇠를 연에게 맡긴다</button>
+          <button type="button" data-primary onClick={() => actions.onContinue({ hp: battle.player.hp, enemyHp: battle.enemy.hp, trust, order, rounds })}>줄을 끊으러 간다</button>
         </div>
       </>}
-      {scene === 'memory' && <p className="order-cue">원정에서 쓰러져도 이야기는 귀환록에 남습니다.</p>}
+      {scene === 'memory' && <p className="order-cue">들은 이야기는 사라지지 않고 적혀 있어요.</p>}
       {aside && <button type="button" className="order-back" data-primary onClick={back}>
-        {done ? '대화로 돌아가기' : '지시로 돌아가기'}
+        {done ? '대화로 돌아가기' : '돌아가기'}
       </button>}
     </div>
   </dialog>;

@@ -276,10 +276,12 @@ describe('gate camera on interrupted presentation', () => {
     expect(stage.hero.x + 55).toBeLessThan(278);
     stage.cleanup();
   });
-  it.each(['face', 'signal-water', 'signal-knock'])('%s returns to the engine battle mark before presentation ends', async (id) => {
+  it.each(['face', 'signal-water', 'signal-knock'])('%s returns to the engine battle mark before the fight', async (id) => {
     const stage = stageFixture();
     stage.storyClock = new StoryClock((cue, silent) => stage.storyCue(cue, silent));
     const done = stage.storyClock.start(gateShot(id)); stage.storyClock.skip(); stage.settleStory(); await done;
+    if (id !== 'face') expect(stage.hero.x).toBe(172); // 연과 마주 보며 듣는다
+    stage.takeBattleMark();
     expect(stage.hero.x).toBe(118);
     expect(stage.hero.view.scale.x).toBe(1);
     expect(stage.hero.setPose).toHaveBeenLastCalledWith('hero-ready', 0);
@@ -301,6 +303,25 @@ describe('gate camera on interrupted presentation', () => {
     expect(stage.hero.x).toBe(207);
     expect(stage.hero.view.scale.x).toBe(-1);
   });
+  it('turns the camera to whoever is speaking, and leaves it alone when they are already in view', async () => {
+    const make = (reducedMotion) => {
+      const stage = Object.create(GateStage.prototype);
+      Object.assign(stage, { app: { screen: { width: 390, height: 600 }, render: vi.fn() }, storyMode: true, storyClock: { active: null }, storyFrame: { w: 390, h: 540 }, fitScale: 2, reducedMotion, activeShot: 'cooperate',
+        flags: {}, renderSet: vi.fn(), camera: { cur: { x: 219, y: 205, z: 1.6 } }, hero: { x: 200 }, archer: { x: 250 }, yeon: { x: 82 },
+        world: { scale: { x: 1.6, set(v) { this.x = v; } }, position: { x: 240 - 219 * 1.6, set(x) { this.x = x; } } } });
+      return stage;
+    };
+    const stage = make(false);
+    expect(stage.lookAt('archer')).toBeNull();
+    const arrived = stage.lookAt('yeon');
+    stage.updateCamera(.2); stage.updateCamera(.4);
+    await arrived;
+    expect(stage.camera.cur.x).toBe(82);
+    const still = make(true);
+    expect(still.lookAt('yeon')).toBeNull();
+    expect(still.camera.cur.x).toBe(82);
+    expect(still.app.render).toHaveBeenCalled();
+  });
   it('settles a pose already started at time zero when skipping', () => {
     const stage = Object.create(GateStage.prototype);
     const actor = () => ({ show: vi.fn(), clock: { settle: vi.fn(() => 'held-frame') } });
@@ -314,7 +335,7 @@ describe('gate camera on interrupted presentation', () => {
     Object.assign(stage, {
       camera: { cur: { x: 80, y: 170, z: 1 } }, world: { scale: { x: 1 } }, flags: {},
       sound: { play: vi.fn() }, archer: { x: 390, y: 214, setPose: vi.fn() },
-      hero: { setPose: vi.fn(), show: vi.fn(), view: { scale: { x: 1 } } }, renderSet: vi.fn(),
+      hero: { setPose: vi.fn(), show: vi.fn(), clock: { settle: vi.fn() }, view: { scale: { x: 1 } } }, renderSet: vi.fn(),
     });
     const clock = new StoryClock((cue, silent) => stage.storyCue(cue, silent));
     const shot = gateShot(id), done = clock.start(shot);

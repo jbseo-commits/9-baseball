@@ -21,13 +21,13 @@ describe('one correction for a failed gate exchange', () => {
       const stalled = feedback(fighter, 1, [first]);
       expect(stalled).toMatchObject({ kind: 'advance', hit: false, lost: 0, outcome: '피해 없이 방어' });
       expect(stalled.instruction).toContain('돌파');
-      expect(stalled.instruction).not.toContain('정밀');
       const gap = feedback(fighter, 2, [red], { move: true });
       expect(gap).toMatchObject({ kind: fighter === 'liv' ? 'wide' : 'assist', lost: 9, outcome: target + ' 피격 · 피해 9' });
       expect(gap.instruction).toContain(fighter === 'liv' ? '넓은 가드' : '보조 받기');
       const pierced = feedback(fighter, 2, []);
       expect(pierced).toMatchObject({ kind: 'precise', lost: 23 });
-      expect(pierced.instruction).toContain('관통탄');
+      expect(pierced.line).toContain('붉은 화살');
+      expect(pierced.instruction).toMatch(/빛나는 카드.*‘결정’.*‘정밀 받기’/);
       expect(pierced.outcome).toContain('총 피해 23');
     });
 

@@ -51,7 +51,7 @@ const finalFighter = params.get('finalDeck');
 const finalDeck = canPlay(finalFighter);
 const initialScreen = blocked ? 'roster' : params.get('trial') === '1' ? 'trial' : finalDeck ? 'final-deck' : ashComparison || Object.hasOwn(TECHNIQUE_DRILLS, requestedTechnique) ? 'technique-drill'
   : reviewLength ? 'exchange-review' : params.has('run') ? 'expedition' : requestedFight || params.has('map') ? 'map' : duel ? 'duel' : params.has('tutorial') ? 'tutorial-preview'
-    : params.get('learn') === '1' ? 'tutorial' : params.get('learn') === '2' ? 'expedition' : 'title';
+    : params.get('learn') === 'door' ? 'door' : params.get('learn') === '1' ? 'tutorial' : params.get('learn') === '2' ? 'expedition' : 'title';
 
 function seed() {
   const value = params.get('seed');
@@ -113,7 +113,7 @@ function Entry() {
   if (screen === 'welcome') return <Welcome onLeave={() => { rememberKnown(); setNewcomer(false); setScreen('title'); }} onDone={(mode, id) => {
     const url = new URL(window.location.href);
     url.searchParams.set('ego', mode ? '1' : '0');
-    url.searchParams.set('learn', '1'); // 새로고침해도 튜토리얼에 머문다
+    url.searchParams.set('learn', 'door'); // 새로고침해도 문 앞에서 이어진다. '1'이면 처음부터 다시 깨어난다
     url.searchParams.set('fighter', id);
     window.history.replaceState(window.history.state, '', url);
     setEgo(mode);
@@ -172,7 +172,7 @@ function Entry() {
   }
   if (screen === 'door' || screen === 'tutorial' || screen === 'tutorial-preview') return <GateTutorial door={screen === 'door'} fighter={fighter} ego={ego} replay={screen === 'tutorial-preview'}
     onExit={screen !== 'tutorial-preview' && ego ? () => leave('roster') : undefined}
-    exitLabel={screen !== 'tutorial-preview' ? '건너뛰고 원정' : '지도'}
+    exitLabel={screen !== 'tutorial-preview' ? '건너뛰기' : '지도'}
     onMap={(status) => (afterPrologue(status, screen === 'door' ? 'tutorial' : screen) === 'expedition' ? startExpedition(undefined, status === 'completed') : leave('map'))} />;
   if (screen === 'exchange-review') return <ExchangeReview length={reviewLength} fighter={fighter} initialRiposte={params.get('riposte')} />;
   if (screen === 'technique-drill') return <TechniqueDrill ash={ashComparison} kind={requestedTechnique} lane={params.get('branch')} />;
