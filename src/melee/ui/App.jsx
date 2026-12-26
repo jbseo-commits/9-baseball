@@ -1914,7 +1914,7 @@ function Result({ result, onDrill, accord, farewell, study, highlight, ego, advi
   const recap = useMemo(() => result === 'lost' ? describeDefeat(worst) : null, [result, worst]);
   return (
     <div className={`melee-result r-${result}`} role="dialog" aria-modal="true" aria-label={result === 'won' ? '승리' : '패배'}>
-      {result === 'won' && <KeyFigure className="result-figure" fighter={battle.player.fighter} view="win" />}
+      <KeyFigure className="result-figure" fighter={battle.player.fighter} view={result === 'won' ? 'win' : 'lose'} />
       <h2>{result === 'won' ? (!s.hits ? '무피격 승리' : onRoute ? '전투 승리' : '관문 돌파') : '쓰러졌다'}</h2>
       {study && <strong>기억 속 연습 · 원정 기록은 그대로입니다</strong>}
       {accord && <strong className="accord-receipt">마지막 합일　“{accord.call}”　“{accord.reply}”</strong>}

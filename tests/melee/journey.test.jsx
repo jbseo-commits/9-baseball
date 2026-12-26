@@ -60,8 +60,12 @@ describe('why the expedition crosses three acts', () => {
       const end = journeyEnding(3, f.id);
       expect(end.final).toBe(true);
       expect(end.lines).toContain(FIGHTER_EPILOGUES[f.id]);
-      expect(end.lines.at(f.id === 'liv' ? -2 : -1)).toContain('스무 걸음의 법은 끝났다');
+      expect(end.lines.at(f.id === 'liv' ? -3 : -1)).toContain('스무 걸음의 법은 끝났다');
     }
+    // 검은 검사는 노을 지는 문 앞에 선 다음 칼을 집어넣는다. 문장은 빠지지 않는다
+    const hero = journeyEnding(3, 'hero').lines;
+    expect(hero.indexOf('해 질 녘의 관문.')).toBe(hero.indexOf(FIGHTER_EPILOGUES.hero) - 1);
+    expect(hero.join(' ')).toContain('문지기가 어머니의 빵을 두 손으로 받는다.');
     expect(FIGHTER_EPILOGUES.liv).not.toMatch(/나룻배|멈춘 배|물길|뱃사공/);
     expect(journeyEnding(1, 'liv').lines.join(' ')).toContain('빈 자리');
     expect(journeyEnding(1, 'liv').lines.join(' ')).not.toContain('네 이름이 있다');

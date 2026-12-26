@@ -2,7 +2,7 @@
 const files = import.meta.glob('../../../assets/melee/key-art/*.webp', { eager: true, import: 'default', query: '?url' });
 const file = name => files[`../../../assets/melee/key-art/${name}.webp`] ?? null;
 
-/** view: stand 고를 때 선 모습, back 떠나며 뒤돌아보는 모습, win 이겼을 때. 원화가 없는 전사는 null */
+/** view: stand 고를 때 선 모습, back 떠나며 뒤돌아보는 모습, win 이겼을 때, lose 쓰러졌을 때, dusk 결말의 노을. 원화가 없는 전사는 null */
 export const keyFigure = (fighter, view) => file(`${fighter}-${view}`);
 /** 덱의 대표 그림 */
 export const deckVisual = doctrine => file(doctrine);

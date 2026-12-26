@@ -10,13 +10,19 @@ export function Petals() {
 }
 
 /** 선 모습. leaving이면 뒤돌아보며 떠난다. 원화가 없는 전사는 fallback을 보인다 */
-export function KeyFigure({ fighter, view = 'stand', alt = '', className = '', petals = true, children }) {
+export function KeyFigure({ fighter, view = 'stand', alt = '', className = '', children }) {
   const src = keyFigure(fighter, view);
   if (!src) return children ?? null;
   return <span className={'key-figure ' + className} data-fighter={fighter} data-view={view}>
     <img key={view} src={src} alt={alt} draggable={false} />
-    {petals && <Petals />}
+    <Petals />
   </span>;
+}
+
+/** 결말의 노을 장면. 물결과 빛은 그림에 있으니 아주 천천히 다가가기만 한다 */
+export function DuskScene({ fighter }) {
+  const src = keyFigure(fighter, 'dusk');
+  return src && <span className="key-dusk" data-fighter={fighter} aria-hidden="true"><img src={src} alt="" draggable={false} /></span>;
 }
 
 /** 고른 덱의 대표 그림. 없으면 fallback */
