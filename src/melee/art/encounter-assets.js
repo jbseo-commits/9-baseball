@@ -63,7 +63,7 @@ export async function loadEncounter(enemyId, regionBackdrop) {
   const url = enemyId === 'ASH-E02' ? ashBurstUrl : atlases[`${path}/atlas.webp`];
   if (!url) throw new Error(`${enemyId} has no runtime atlas`);
   return {
-    encounter: createEncounter(ENEMIES[enemyId], manifest, displayShots[enemyId]),
+    encounter: { ...createEncounter(ENEMIES[enemyId], manifest, displayShots[enemyId]), rule: true }, // 고유 기믹 (engine/rules)
     art: manifestArt(manifest, url, edgeLight[enemyId.split('-', 1)[0]]),
     backdrop: backdrops[backdrop],
     backdropKey: backdrops[backdrop] ? backdrop : 'gate',

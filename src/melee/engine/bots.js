@@ -1,7 +1,7 @@
 // Test/simulation bots. They choose among legal plans with public information only (intent weights and
 // the red target), never the hidden draw. Shared with the optional Ego planner.
 
-import { ARCHER, TUNING, CARD_DEFS, forecastVolleyDamage, parryDamage } from './content.js';
+import { armored, ARCHER, TUNING, CARD_DEFS, forecastVolleyDamage, parryDamage } from './content.js';
 import { approachSkill, closeMastery, availableMastery, masteryDamage } from './tech-combat.js';
 import { ZONE_IDS, coverCells } from './zones.js';
 import { followupOption } from './followups.js';
@@ -101,7 +101,7 @@ export function scorePlan(state, a, { risk = 1, moveValue = MOVE_VALUE, finisher
     const live = flash && TUNING.finisherCancelsVolley ? survive : 1;
     if (o.ground) {
       if (o.evade && !evaded) {
-        ev += live * (d === 'close' ? ARCHER.counter.close : advance);
+        ev += live * (d === 'close' ? armored(state, ARCHER.counter.close) : advance);
         evaded = true;
       }
       continue;
@@ -117,7 +117,7 @@ export function scorePlan(state, a, { risk = 1, moveValue = MOVE_VALUE, finisher
     survive *= 1 - o.parry;
   }
   if (a.followup?.possible) {
-    ev += a.followup.def.damage ? (a.followup.def.damage + a.concept.reapDamage) * 0.7
+    ev += a.followup.def.damage ? armored(state, a.followup.def.damage + a.concept.reapDamage) * 0.7
       + (a.followup.kind === 'scarfBreak' ? advance : 0) : ({
       shieldRush: advance * 0.8, shieldHold: 4, shadowStep: 3, haftBrace: 4, hookBind: 4,
     }[a.followup.kind] ?? 0);
@@ -148,7 +148,7 @@ function depthValue(state, a, contactCount, risk) {
   const stack = payoff ? DEPTH_WORTH.stack : 0;
   const parries = a.shots.slice(0, contactCount).reduce((n, o) => n + o.parry, 0);
   const guards = a.shots.slice(0, contactCount).reduce((n, o) => n + (o.ground ? 0 : o.guard - o.parry), 0);
-  let ev = depth.strikeCards.length ? depth.strike + depth.woundStrike * hits : 0;
+  let ev = depth.strikeCards.length ? armored(state, depth.strike + depth.woundStrike * hits) : 0;
   ev -= risk * depth.hpCost;
   ev += DEPTH_WORTH.card * depth.draw + DEPTH_WORTH.energy * (depth.energy + Math.min(depth.woundEnergy, hits));
   ev += stack * (depth.gain.flat + depth.gain.parry * parries + depth.gain.guard * guards + depth.gain.hit * hits);

@@ -56,7 +56,7 @@ export function intentChips(battle, analysis) {
     const odds = analysis.shots[i] ?? {};
     const answered = kind === 'ground' ? odds.evade >= 0.999 : odds.guard >= 0.999;
     const group = groups.get(kind) ?? { kind, damage: 0, count: 0, answered: 0, mitigated: 0, partial: 0, orders: [] };
-    const damage = splitPower(landedDamage(battle, kind !== 'normal'), shot.split);
+    const damage = splitPower(landedDamage(battle, kind !== 'normal', shot.power), shot.split);
     if (shot.split || group.total != null) group.total = (group.total ?? group.count * group.damage) + damage;
     group.damage = Math.max(group.damage, damage);
     group.count += 1;
