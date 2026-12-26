@@ -1,6 +1,6 @@
 """작가가 준 원화를 게임에 옮긴다 (2026-12-26): 선 모습, 뒤돌아보는 모습, 승리, 패배, 덱의 대표 그림, 결말의 노을, 표정 여섯.
 
-python3 scripts/melee-key-art.py <원화 폴더>   원화 이름은 18106.webp ~ 18125.webp
+python3 scripts/melee-key-art.py <원화 폴더>   원화 이름은 18106.webp ~ 18130.webp
 그림은 고치지 않는다. 한 색 배경만 비우고, 도트의 가운데를 뽑아 줄인다. 나온 파일을 fighter-key.js가 읽는다.
 """
 import sys
@@ -41,7 +41,7 @@ def clear(a):
     return np.dstack([a, np.where(gone, 0, 255).astype(np.uint8)])
 
 
-for n, name in {18114: 'hero-stand', 18115: 'liv-stand', 18106: 'hero-back', 18107: 'liv-back', 18116: 'hero-win', 18117: 'liv-win', 18122: 'hero-lose', 18123: 'liv-lose'}.items():
+for n, name in {18114: 'hero-stand', 18129: 'liv-stand', 18106: 'hero-back', 18107: 'liv-back', 18116: 'hero-win', 18117: 'liv-win', 18122: 'hero-lose', 18123: 'liv-lose'}.items():
     cut = Image.fromarray(clear(read(n)[2::5, 2::5]))
     cut.crop(cut.getbbox()).save(out / f'{name}.webp', lossless=True, method=6)
 for n, name in {18108: 'red-oath', 18109: 'iron-point', 18110: 'thorn-reap', 18111: 'hinge-hook', 18124: 'hero-dusk', 18125: 'liv-dusk'}.items():

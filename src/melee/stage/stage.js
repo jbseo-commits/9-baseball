@@ -632,7 +632,7 @@ export class MeleeStage {
     this.debugSockets = debugSockets;
     this.encounterAssets = encounterAssets;
     const battle = heroArt.masteryMotion ? battleArt(heroArt) : heroArt;
-    this.heroArt = reel && !reducedMotion ? withReel(battle) : battle;
+    this.heroArt = reel ? withReel(battle) : battle; // 움직임을 줄여도 같은 사람이어야 한다. 이어지는 동작(flowOn)만 끈다
     this.steelCues = [];
     this.enemyArt = encounterAssets?.art ?? ARCHER_ART;
     this.enemyPhase = 1;

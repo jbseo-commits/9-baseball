@@ -307,10 +307,10 @@
       "file": "liv-hookReap.png",
       "focus": [
         102,
-        21
+        19
       ],
       "caption": "리브 / 가시 휩쓸기 / CARD",
-      "palette": 62,
+      "palette": 60,
       "look": 0
     },
     "pursuitBeat": {
@@ -332,7 +332,7 @@
         18
       ],
       "caption": "리브 / 지렛대 받기 / CARD",
-      "palette": 44,
+      "palette": 46,
       "look": 62
     },
     "midnightSteel": {
@@ -405,7 +405,7 @@
       "owner": "hero",
       "file": "hero-ironSet.png",
       "focus": [
-        56,
+        59,
         66
       ],
       "caption": "검은 검사 / 철침의 초점 / CARD",
@@ -471,7 +471,7 @@
       "owner": "hero",
       "file": "hero-heroLunge.png",
       "focus": [
-        54,
+        58,
         30
       ],
       "caption": "검은 검사 / 파고드는 베기 / CARD",
@@ -508,7 +508,7 @@
         17
       ],
       "caption": "리브 / 낫 돌려막기 / CARD",
-      "palette": 37,
+      "palette": 39,
       "look": 20
     },
     "livFurl": {
@@ -552,7 +552,7 @@
         21
       ],
       "caption": "리브 / 감아쥐기 / CARD",
-      "palette": 62,
+      "palette": 60,
       "look": 8
     },
     "heroScar": {
@@ -570,11 +570,11 @@
       "owner": "liv",
       "file": "liv-livBleed.png",
       "focus": [
-        33,
+        34,
         50
       ],
       "caption": "리브 / 피 묻은 가시 / CARD",
-      "palette": 58,
+      "palette": 60,
       "look": 39
     },
     "heroRelease": {
@@ -640,7 +640,7 @@
         64
       ],
       "caption": "리브 / 가시밭 쓸기 / CARD",
-      "palette": 30,
+      "palette": 33,
       "look": 78
     },
     "scarfBreak-tempo": {
@@ -662,7 +662,7 @@
         9
       ],
       "caption": "리브 / 회전의 날끝 / CARD",
-      "palette": 31,
+      "palette": 34,
       "look": 39
     },
     "ironPoint-rip": {
