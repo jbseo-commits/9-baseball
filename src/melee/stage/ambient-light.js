@@ -231,8 +231,9 @@ export class AmbientLight {
       // the rim sits inside the (possibly flipped) view: its local x turns with the fighter
       s.tint = lamp.amount > .22 ? lamp.color : (a.keyLight ?? lamp.color);
       const side = lamp.side || Math.sign(240 - a.view.x);
-      s.position.set(2 * side * Math.sign(a.view.scale.x || 1), -2);
-      s.alpha = Math.min(0.62, .15 + this.rimBoost + .34 * lamp.amount);
+      // 한 칸만 비친다. 두 칸이면 오려 붙인 것처럼 보인다 (작가 확정 2026-12-26)
+      s.position.set(side * Math.sign(a.view.scale.x || 1), -1);
+      s.alpha = Math.min(0.44, .14 + this.rimBoost * .6 + .24 * lamp.amount);
     }
   }
 

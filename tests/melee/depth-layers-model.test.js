@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  DEPTH, FIGHT_FRAME, NEAR_K, NEAR_REACH, SHAPES, SIDE_REACH, bloomsFor, breathe, defocusAt, depthPresetFor, hazeAt,
+  DEPTH, FIGHT_FRAME, pixelSilhouette, NEAR_K, NEAR_REACH, SHAPES, SIDE_REACH, bloomsFor, breathe, depthPresetFor, hazeAt,
   moteAt, motesFor, nearInk, nearTransform, placeNear, shaftQuad,
 } from '../../src/melee/stage/depth-layers-model.js';
 import { BACKDROP_LIGHTS } from '../../src/melee/stage/ambient-model.js';
@@ -63,14 +63,6 @@ describe('depth layers (option C, 가안)', () => {
       expect(haze.alpha).toBeLessThanOrEqual(0.32);
     });
 
-    it(`${key}: only the far painting goes out of focus, the fighters' floor stays sharp`, () => {
-      const { haze } = preset;
-      expect(defocusAt(preset, haze.y - 40)).toBeCloseTo(preset.defocus);
-      expect(defocusAt(preset, 20)).toBeCloseTo(preset.defocus);
-      for (let y = haze.y + 8; y <= 270; y += 4) expect(defocusAt(preset, y)).toBe(0);
-      expect(preset.defocus).toBeLessThan(0.8); // the painting's detail still shows through
-    });
-
     it(`${key}: light comes from the painting's own lamps, soft and faint`, () => {
       const blooms = bloomsFor(key);
       expect(blooms.map(({ x, y, color }) => ({ x, y, color })))
@@ -125,4 +117,14 @@ describe('depth layers (option C, 가안)', () => {
     expect(stage).toMatch(/addChildAt\(this\.depth\.near, this\.root\.getChildIndex\(this\.parallax\.front\) \+ 1\)/);
     expect(stage.indexOf('this.depth.near')).toBeLessThan(stage.indexOf('this.root.addChild(this.screen)'));
   });
+});
+
+it('앞 소품은 반투명한 칸 없이 도트로 잘리고 장면 쪽만 밝다', () => {
+  const w = 5, h = 3, px = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) for (const [x, a] of [[0, 90], [1, 255], [2, 255], [3, 160]]) px[(y * w + x) * 4 + 3] = a;
+  pixelSilhouette(px, w, h, { ink: 0x101010, lit: 0xffffff });
+  const at = (x, y) => [...px.slice((y * w + x) * 4, (y * w + x) * 4 + 4)];
+  for (let i = 3; i < px.length; i += 4) expect([0, 255]).toContain(px[i]);
+  expect(at(0, 1)[3]).toBe(0);
+  expect(at(3, 1)[0]).toBeGreaterThan(at(1, 1)[0]);
 });

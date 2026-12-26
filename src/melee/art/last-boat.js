@@ -23,6 +23,6 @@ export function lastBoatLayout(width, height) {
   const left = Math.min(0, Math.max(w - WORLD[0], Math.round(w * .625) - 370));
   return {
     scale, w, h, place: [left, -top],
-    seat: [Math.min(-2, Math.round(-88 + (w - 304) * (w < 304 ? .625 : .28))), HEAD - 2 - top],
+    seat: [Math.min(-2, Math.round(-62 + (w - 304) * (w < 304 ? .625 : .28))), HEAD - 2 - top],
   };
 }

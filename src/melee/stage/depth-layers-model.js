@@ -1,9 +1,8 @@
 // Pure model of the depth layers (option C of docs/melee/CHRONO-SEOUL-FRAME-ANALYSIS.ko.md §8-3, 가안 2026-12-16):
-// the air between the painted backdrop and the fighters, and an out-of-focus near plane between the fighters and
+// the air between the painted backdrop and the fighters, and a near plane of pixel silhouettes between the fighters and
 // the lens. Behind the fighters: a horizon haze band in the arena's own air colour, soft light shafts from its sky
-// light and smooth blooms on its fires. In front: dark, blurred silhouettes at the screen's edges and a few soft
-// motes that drift past the lens. Smooth (non-pixel) layers on purpose: the fighters and the painting stay pixel
-// art, and only light, air and focus blur read as a lens. No Pixi here; every number is deterministic and testable.
+// light and smooth blooms on its fires. In front: dark, hard-edged silhouettes at the screen's edges and a few square
+// motes. Only light and air are smooth: every object is pixel art (작가 확정 2026-12-26). No Pixi here; every number is deterministic and testable.
 // Coordinates: the 480x270 frame (the same as the backdrop's and the combat plane's).
 
 import { BACKDROP_LIGHTS } from './ambient-model.js';
@@ -31,14 +30,13 @@ const mix = (a, b, t) => {
  * - haze: { y: the horizon line where the floor meets the far painting, up, down: fade lengths, alpha }
  * - shafts: [{ x, y: source, angle: degrees from straight down (+ leans right), length, w0, w1: widths at the
  *   source and the far end, alpha }]
- * - near: out-of-focus silhouettes, { kind, edge: left|right|top|bottom, at: 0..1 along the edge, size }
+ * - near: silhouettes, { kind, edge: left|right|top|bottom, at: 0..1 along the edge, size }
  * - motes: { count, color, r: [min, max] radius, drift: [vx, vy] px/s, alpha }
  */
 export const DEPTH = {
   cinder: {
     air: 0xb08482, key: 0xff9246,
     haze: { y: 196, up: 70, down: 22, alpha: 0.21 },
-    defocus: 0.56,
     shafts: [{ x: 404, y: 167, angle: -66, length: 176, w0: 22, w1: 68, alpha: 0.12 }],
     bloom: 0.95,
     near: [
@@ -50,7 +48,6 @@ export const DEPTH = {
   ashroad: {
     air: 0x988ca0, key: 0xff8b72,
     haze: { y: 197, up: 94, down: 21, alpha: 0.23 },
-    defocus: 0.42,
     shafts: [{ x: 408, y: 65, angle: -57, length: 231, w0: 20, w1: 76, alpha: 0.065 }],
     bloom: 0.98,
     near: [
@@ -62,7 +59,6 @@ export const DEPTH = {
   causeway: {
     air: 0x758de5, key: 0xc3d6ff,
     haze: { y: 199, up: 67, down: 22, alpha: 0.18 },
-    defocus: 0.53,
     shafts: [{ x: 90, y: 29, angle: 15, length: 172, w0: 12, w1: 67, alpha: 0.12 }],
     bloom: 0.83,
     near: [
@@ -74,7 +70,6 @@ export const DEPTH = {
   quarry: {
     air: 0x74a8a7, key: 0xa1ffe8,
     haze: { y: 199, up: 89, down: 22, alpha: 0.21 },
-    defocus: 0.5,
     shafts: [
       { x: 57, y: 85, angle: 43, length: 157, w0: 3, w1: 16, alpha: 0.105 },
       { x: 427, y: 128, angle: -53, length: 132, w0: 14, w1: 53, alpha: 0.08 },
@@ -89,7 +84,6 @@ export const DEPTH = {
   flats: {
     air: 0x98aecf, key: 0xffcb86,
     haze: { y: 197, up: 71, down: 22, alpha: 0.23 },
-    defocus: 0.56,
     shafts: [{ x: 78, y: 64, angle: 70, length: 195, w0: 5, w1: 51, alpha: 0.085 }],
     bloom: 0.87,
     near: [
@@ -101,7 +95,6 @@ export const DEPTH = {
   ironmile: {
     air: 0xb187ac, key: 0xffc15a,
     haze: { y: 201, up: 86, down: 22, alpha: 0.2 },
-    defocus: 0.54,
     shafts: [{ x: 380, y: 85, angle: -27, length: 158, w0: 10, w1: 56, alpha: 0.095 }],
     bloom: 0.88,
     near: [
@@ -113,7 +106,6 @@ export const DEPTH = {
   gate: {
     air: 0x8aa6bf, key: 0xbfe2ff,
     haze: { y: 192, up: 84, down: 26, alpha: 0.3 },
-    defocus: 0.72,
     shafts: [
       { x: 108, y: 40, angle: 22, length: 230, w0: 16, w1: 64, alpha: 0.1 },
       { x: 108, y: 40, angle: 40, length: 250, w0: 12, w1: 54, alpha: 0.08 },
@@ -130,7 +122,6 @@ export const DEPTH = {
   kiln: {
     air: 0x9a8058, key: 0xff9a4a,
     haze: { y: 196, up: 86, down: 24, alpha: 0.26 },
-    defocus: 0.72,
     shafts: [
       { x: 432, y: 128, angle: -72, length: 320, w0: 26, w1: 100, alpha: 0.16 },
       { x: 432, y: 140, angle: -82, length: 300, w0: 20, w1: 76, alpha: 0.12 },
@@ -147,7 +138,6 @@ export const DEPTH = {
   high: {
     air: 0xa47c9a, key: 0xffd2dc,
     haze: { y: 200, up: 90, down: 22, alpha: 0.28 },
-    defocus: 0.72,
     shafts: [
       { x: 135, y: 44, angle: 16, length: 240, w0: 18, w1: 76, alpha: 0.13 },
       { x: 135, y: 44, angle: 34, length: 250, w0: 14, w1: 60, alpha: 0.1 },
@@ -164,7 +154,6 @@ export const DEPTH = {
   grave: {
     air: 0x8c969e, key: 0xdde8f0,
     haze: { y: 186, up: 84, down: 30, alpha: 0.3 },
-    defocus: 0.72,
     shafts: [
       { x: 128, y: 50, angle: 24, length: 220, w0: 14, w1: 60, alpha: 0.08 },
     ],
@@ -180,7 +169,6 @@ export const DEPTH = {
   ash: {
     air: 0x9a6a5c, key: 0xff6a44,
     haze: { y: 208, up: 96, down: 22, alpha: 0.28 },
-    defocus: 0.72,
     shafts: [
       { x: 290, y: 34, angle: -24, length: 230, w0: 22, w1: 90, alpha: 0.12 },
       { x: 290, y: 34, angle: 4, length: 210, w0: 20, w1: 72, alpha: 0.1 },
@@ -197,7 +185,6 @@ export const DEPTH = {
   camp: {
     air: 0x7a7088, key: 0xd8d0ff,
     haze: { y: 202, up: 86, down: 24, alpha: 0.24 },
-    defocus: 0.72,
     shafts: [
       { x: 296, y: 40, angle: -18, length: 210, w0: 12, w1: 56, alpha: 0.09 },
       { x: 296, y: 40, angle: -38, length: 230, w0: 10, w1: 48, alpha: 0.07 },
@@ -257,17 +244,38 @@ export function hazeAt({ y: h, up, down, alpha }, y) {
   return alpha * u * u * (3 - 2 * u);
 }
 
-/**
- * How much of the softened backdrop lies over the sharp one at height y: the far painting above the horizon is out
- * of focus (`defocus`), the floor the fighters stand on stays sharp, with a short blend between (the focal plane).
- */
-export function defocusAt(preset, y) {
-  const { y: h } = preset.haze;
-  const u = Math.min(1, Math.max(0, (h + 8 - y) / 34));
-  return preset.defocus * u * u * (3 - 2 * u);
+/** 돌기둥 한 칸의 밝기: 장면 쪽으로 갈수록 밝아지는 네 단과, 엇갈려 쌓은 줄눈 */
+export function stoneTone(x, y, w, flip, smooth = false) {
+  const u = (flip ? w - 1 - x : x) / w, course = Math.floor(y / 17), row = y % 17;
+  const step = u * 4 + ((x + y) % 2 ? .25 : -.25); // 단이 바뀌는 자리는 바둑무늬로 섞는다
+  if (smooth) return Math.max(0, Math.floor(Math.min(3, step))) * .14; // 쇠기둥은 줄눈이 없다
+  const joint = row === 0 || Math.abs((x + (course % 2 ? 11 : 0)) % 22) < 1;
+  if (joint) return 0;
+  return Math.max(0, Math.floor(Math.min(3, step))) * .1 + (row === 1 ? .1 : 0) + ((course * 7 + Math.floor((x + (course % 2 ? 11 : 0)) / 22) * 5) % 4 === 0 ? .06 : 0);
 }
 
-/** Near-plane piece sizes before `size` scaling: w x h of the drawn shape (its blur pads it further). */
+/**
+ * 그려진 모양을 도트로 자른다: 절반 넘게 덮인 칸만 남기고, 오른쪽(장면 쪽)과 위의 가장자리에만 빛을 한 칸 얹는다.
+ * 빛은 두 칸에 한 번 끊어 놓아 외곽선처럼 보이지 않게 한다. stone은 돌기둥의 너비: 쌓은 줄눈과 둥근 면의 명암을 넣는다.
+ */
+export function pixelSilhouette(px, w, h, { ink, lit, stone = 0, smooth = false, x0 = 0, flip = false }) {
+  const solid = new Uint8Array(w * h);
+  for (let i = 0; i < solid.length; i++) solid[i] = px[i * 4 + 3] > 127 ? 1 : 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x, k = i * 4;
+    if (!solid[i]) { px[k + 3] = 0; continue; }
+    const right = x + 1 < w && solid[i + 1], up = y > 0 && solid[i - w];
+    const edge = !right ? .62 : !up ? .4 : (x + 2 < w && !solid[i + 2] && (x + y) % 2) ? .24 : 0;
+    const tone = stone ? Math.max(edge * .8, stoneTone(x - x0, y, stone, flip, smooth)) : edge;
+    for (const [c, shift] of [[0, 16], [1, 8], [2, 0]]) {
+      const a = (ink >> shift) & 255, b = (lit >> shift) & 255;
+      px[k + c] = Math.round(a + (b - a) * tone * .55);
+    }
+    px[k + 3] = 255;
+  }
+}
+
+/** Near-plane piece sizes before `size` scaling: w x h of the drawn shape. */
 export const SHAPES = {
   column: { w: 60, h: 300 },
   pipe: { w: 44, h: 300 },
