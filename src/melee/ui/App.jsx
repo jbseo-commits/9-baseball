@@ -70,6 +70,8 @@ import { darkSpan } from '../stage/blackout.js';
 import { LATE, grade, pickTarget, timed } from '../engine/timing.js';
 import { TimingRings, TouchContext } from './TimingLayer.jsx';
 import { createGateFight, gatePlans, gateUnion, GATE_ROUNDS, setGateRound } from '../campaign/trust-gate.js';
+import { moodOf, restingMood } from '../art/key-art.js';
+import { KeyFigure, MoodFace } from './KeyArt.jsx';
 import './ego-mode.css';
 
 const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
@@ -347,8 +349,18 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
     return () => { window.removeEventListener('pagehide', leave); leave(); };
   }, []);
   const skipTurn = () => { timingTurn.current?.finish(); stageRef.current?.skip(); };
+  // 체력 옆의 얼굴: 일어난 일에 잠깐 표정을 짓고, 가만히 있을 때의 표정으로 돌아온다
+  const [mood, setMood] = useState(null);
+  const moodTimer = useRef(0);
+  useEffect(() => () => clearTimeout(moodTimer.current), []);
   const onCueRef = useRef(() => {});
   onCueRef.current = (c) => {
+    const feel = moodOf(c);
+    if (feel) {
+      setMood(feel);
+      clearTimeout(moodTimer.current);
+      moodTimer.current = setTimeout(() => setMood(null), 1000);
+    }
     if (c.type === 'hp') {
       setShownHp({ player: c.player, enemy: c.enemy });
       if (c.fatigue) {
@@ -1462,7 +1474,7 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
       {practice?.stage && <div className="gate-architecture" aria-hidden="true" />}
       {practice && <GateWatch battle={battle} analysis={planning ? analysis : null} controls={controls}
         playing={playing} onSkip={skipTurn} report={practiceReport}
-        hero={<Hp side="hero" fighter={battle.player.fighter} name={fighterFor(battle.player.fighter).name}
+        hero={<Hp side="hero" mood={mood} result={result} fighter={battle.player.fighter} name={fighterFor(battle.player.fighter).name}
           hp={hp.player} max={battle.player.maxHp} forecast={analysis.valid ? verdict : null} />}
         enemy={<Hp side="enemy" name={battle.enemy.name} hp={hp.enemy} max={battle.enemy.maxHp} />} />}
       <div className="melee-frame-wrap" data-order-scene={awaitingOrder || undefined}>
@@ -1470,7 +1482,7 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
           <FinisherCutIn art={finisherArt} phase={isBellCut(cutInPhase) ? null : cutInPhase} speed={replay ? 1 : speed} />
           {egoMode && !egoBubble?.refusal && <EgoBubble bubble={egoBubble} fighter={battle.player.fighter} />}
           {egoMode && <EgoCursor cursor={playing ? null : egoCursor} anchor={egoAnchor} fighter={battle.player.fighter} united={egoUnited} severed={rupture} />}
-          {!practice && <TopBar lessonComplete={lessonComplete} forecast={analysis.valid ? verdict : null} deal={deal} battle={replay?.before ?? battle} hp={hp} analysis={planning || (playing && !cutInPhase) ? replay?.analysis ?? analysis : null}
+          {!practice && <TopBar mood={mood} result={result} lessonComplete={lessonComplete} forecast={analysis.valid ? verdict : null} deal={deal} battle={replay?.before ?? battle} hp={hp} analysis={planning || (playing && !cutInPhase) ? replay?.analysis ?? analysis : null}
             playing={playing} received={received} fatigue={fatigue} aim={aim} aimOrder={displayPlan.aimOrder}
             onPlace={planning && selected && !drag ? zone => { if (planEditable()) placeCover(selected, zone); } : undefined}
             onAim={(zone, index) => setHoveredShot(zone == null ? null : { zone, index })}
@@ -1747,11 +1759,11 @@ function ExchangeScore({ contact, received }) {
   </div>;
 }
 
-function TopBar({ battle, hp, lessonComplete, forecast, deal, analysis, onDetails, playing, received, fatigue, aim, aimOrder, onPlace, onAim }) {
+function TopBar({ battle, hp, lessonComplete, forecast, deal, analysis, onDetails, playing, received, fatigue, aim, aimOrder, onPlace, onAim, mood, result }) {
   const d = DISTANCES.indexOf(battle.distance);
   return (
     <div className="melee-top">
-      <Hp side="hero" forecast={forecast} fatigue={fatigue} fighter={battle.player.fighter} name={battle.pilot?.vow ?? fighterFor(battle.player.fighter).name} hp={hp.player} max={battle.player.maxHp} />
+      <Hp side="hero" mood={mood} result={result} forecast={forecast} fatigue={fatigue} fighter={battle.player.fighter} name={battle.pilot?.vow ?? fighterFor(battle.player.fighter).name} hp={hp.player} max={battle.player.maxHp} />
       {lessonComplete ? <div aria-hidden="true" /> : <div className="melee-distance" aria-label={`거리 ${DISTANCE_LABEL[battle.distance]}`}>
         <span className="melee-turn">{battle.turn}턴</span>
         <ol className="battle-range" aria-label="접근 거리">
@@ -1779,13 +1791,13 @@ function RageClock({ left }) {
     : <span className="melee-rage" title={`${left}턴 뒤 격앙 · 매 턴 빈 부위에 1발 추가`}>격앙까지 {left}턴</span>;
 }
 
-function Hp({ side, fighter, name, hp, max, aim, phase, rage = null, forecast, fatigue, deal }) {
+function Hp({ side, fighter, name, hp, max, aim, phase, rage = null, forecast, fatigue, deal, mood, result }) {
   const [ghost, setGhost] = useState(hp);
   useEffect(() => { const t = setTimeout(() => setGhost(hp), 380); return () => clearTimeout(t); }, [hp]);
   const pct = (v) => `${Math.max(0, (v / max) * 100)}%`;
   return (
     <div className={`melee-hp s-${side}${hp / max < 0.3 ? ' is-low' : ''}`} data-fatigue={fatigue?.damage}>
-      {fighter && <img className="melee-hp-face" src={fighterPortrait(fighter)} alt="" />}
+      {fighter && <MoodFace fighter={fighter} mood={mood ?? restingMood(hp, max, result)}><img className="melee-hp-face" src={fighterPortrait(fighter)} alt="" /></MoodFace>}
       <div className="melee-hp-name">
         {fighter ? <>
           <span className="battle-identity">{name}</span>
@@ -1902,6 +1914,7 @@ function Result({ result, onDrill, accord, farewell, study, highlight, ego, advi
   const recap = useMemo(() => result === 'lost' ? describeDefeat(worst) : null, [result, worst]);
   return (
     <div className={`melee-result r-${result}`} role="dialog" aria-modal="true" aria-label={result === 'won' ? '승리' : '패배'}>
+      {result === 'won' && <KeyFigure className="result-figure" fighter={battle.player.fighter} view="win" />}
       <h2>{result === 'won' ? (!s.hits ? '무피격 승리' : onRoute ? '전투 승리' : '관문 돌파') : '쓰러졌다'}</h2>
       {study && <strong>기억 속 연습 · 원정 기록은 그대로입니다</strong>}
       {accord && <strong className="accord-receipt">마지막 합일　“{accord.call}”　“{accord.reply}”</strong>}

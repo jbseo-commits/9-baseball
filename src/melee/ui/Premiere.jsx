@@ -1,3 +1,5 @@
+import { keyFigure } from '../art/key-art.js';
+import { KeyFigure } from './KeyArt.jsx';
 import { HighlightShelf } from './Highlights.jsx';
 import { Speech } from './Speech.jsx';
 import { storagePrefix } from '../storage-scope.js';
@@ -182,6 +184,15 @@ export function Title({ ego = false, onMode, onStart, onStory, onTrial, saves = 
 export function Roster({ fighter, ego, onSelect, onBack, canContinue, mapAvailable = canContinue, saves = {}, savedRun = false, onMap, onExpedition = onMap, onPrologue, onFinalDeck }) {
   const heading = useRef(null);
   const [closeUp, setCloseUp] = useState(false);
+  // 떠나는 순간 뒤돌아본다. 기다리기 싫으면 한 번 더 누르면 바로 간다
+  const [leaving, setLeaving] = useState(null);
+  const turns = keyFigure(fighter.id, 'back') && !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const depart = go => () => { if (!turns || leaving) go(); else setLeaving(() => go); };
+  useEffect(() => {
+    if (!leaving) return undefined;
+    const timer = setTimeout(leaving, 700);
+    return () => clearTimeout(timer);
+  }, [leaving]);
   useEffect(() => { heading.current?.focus(); }, []);
   const resume = saves[fighter.id];
   const doctrine = resume && doctrineFor(fighter.id, resume.doctrine);
@@ -191,7 +202,7 @@ export function Roster({ fighter, ego, onSelect, onBack, canContinue, mapAvailab
   for (const kind of deck) counts.set(kind, (counts.get(kind) ?? 0) + 1);
 
   return (
-    <main className="melee-premiere premiere-roster" data-fighter={fighter.id} style={{ '--roster-scene': `url(${gate})` }}>
+    <main className="melee-premiere premiere-roster" data-fighter={fighter.id} data-leaving={leaving ? '' : undefined} style={{ '--roster-scene': `url(${gate})` }}>
       <div className="premiere-roster-layout">
         <header className="premiere-roster-header">
           <h1 ref={heading} tabIndex={-1}>캐릭터 선택</h1>
@@ -214,9 +225,12 @@ export function Roster({ fighter, ego, onSelect, onBack, canContinue, mapAvailab
           })}
         </div>
         <section className="premiere-actor" aria-label={`${fighter.name} · ${fighter.weapon}`}>
-          <div className="premiere-portrait" data-close={closeUp}>
-            <img key={fighter.id + closeUp} src={fighterPortrait(fighter.id, closeUp ? 'face' : 'full')}
-              alt={fighter.name + (closeUp ? '의 초상' : '의 전신')} />
+          <div className="premiere-portrait" data-close={closeUp && !keyFigure(fighter.id, 'stand')}>
+            {leaving || !closeUp
+              ? <KeyFigure key={fighter.id} fighter={fighter.id} view={leaving ? 'back' : 'stand'} alt={fighter.name + '의 전신'}>
+                <img src={fighterPortrait(fighter.id, 'full')} alt={fighter.name + '의 전신'} />
+              </KeyFigure>
+              : <img key={fighter.id} src={fighterPortrait(fighter.id, keyFigure(fighter.id, 'stand') ? 'full' : 'face')} alt={fighter.name + '의 초상'} />}
           </div>
           <HighlightShelf fighter={fighter.id} />
           <button type="button" className="premiere-view" aria-label={closeUp ? '전신 보기' : '초상 보기'} title={closeUp ? '전신 보기' : '초상 보기'} aria-pressed={closeUp} onClick={() => setCloseUp(value => !value)}>
@@ -261,10 +275,10 @@ export function Roster({ fighter, ego, onSelect, onBack, canContinue, mapAvailab
         <footer className="premiere-roster-footer">
           <div className="premiere-roster-entry">
             <div>
-              <button type="button" className="premiere-back" onClick={canContinue ? onPrologue : onExpedition}>
+              <button type="button" className="premiere-back" onClick={depart(canContinue ? onPrologue : onExpedition)}>
                 {canContinue ? (ego ? '에고 튜토리얼' : '프롤로그 다시 보기') : '바로 원정'}
               </button>
-              <button type="button" className="premiere-primary" title={canContinue || ego ? undefined : prologueTitle(fighter.id)} onClick={canContinue ? onExpedition : onPrologue}>
+              <button type="button" className="premiere-primary" title={canContinue || ego ? undefined : prologueTitle(fighter.id)} onClick={depart(canContinue ? onExpedition : onPrologue)}>
                 {canContinue ? (savedRun ? '원정 이어하기' : '원정 출전') : (ego ? '에고 튜토리얼' : '프롤로그 시작')} <EntryArrow />
               </button>
             </div>

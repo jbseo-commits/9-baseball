@@ -1,3 +1,4 @@
+import { DeckVisual } from './KeyArt.jsx';
 import { recordAlpha } from '../alpha.js';
 import { keepStudy, readStudy } from './turn-study.js';
 import ScarPractice from './ScarPractice.jsx';
@@ -668,7 +669,7 @@ function DoctrineSelection({ seed, starterMeta, reroll, onSound, ego, memory, co
   const tactics = Object.values(FIGHTER_DRAFT_CARDS).filter(({ owner }) => owner === fighter);
   return <main className="melee-campaign deck-run deck-doctrines bell-run" data-fighter={fighter} data-doctrine={doctrine?.id}>
     <header className="deck-run-heading">
-      <img className="starter-hero" src={fighterPortrait(fighter, 'full')} alt="" />
+      <DeckVisual fighter={fighter} doctrine={doctrine?.id}><img className="starter-hero" src={fighterPortrait(fighter, 'full')} alt="" /></DeckVisual>
       <div><p className="campaign-kicker">{fighterFor(fighter).name}</p><h1 ref={heading} tabIndex={-1}>원정 덱 선택</h1>
         {fighterFor(fighter).hook && <Speech as="p" className="deck-doctrine-bridge" who={fighter}>{fighterFor(fighter).hook}</Speech>}
         <span className="deck-mode-note">{ego ? '에고 · 덱은 내가, 카드 배치는 동료가' : '직접 배치 · 손패로 아홉 칸을 지킨다'}</span>
