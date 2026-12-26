@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import React from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { ARROWS } from '../../src/melee/campaign/welcome-story.js';
 import Welcome from '../../src/melee/ui/Welcome.jsx';
 import { createRun, openDeckCheckpoint, readDeckMeta, saveDeckMeta, saveDeckRun } from '../../src/melee/campaign/deck-run.js';
 import { saveHearth } from '../../src/melee/campaign/hearth.js';
@@ -25,15 +26,33 @@ it('처음 켠 사람에게는 시작하기 하나만 크게 보인다', () => {
   expect(onKnown).toHaveBeenCalledOnce();
 });
 
-it('환영은 게임 말을 쓰지 않고 네 장 만에 고른 대로 시작한다', () => {
-  const onDone = vi.fn();
-  const { container } = render(<Welcome onDone={onDone} onLeave={() => {}} />);
-  const plain = () => expect(container.textContent).not.toMatch(/덱|패링|에고|원정|가드|기력/);
-  plain(); fireEvent.click(screen.getByRole('button', { name: '다음' }));
-  plain(); fireEvent.click(screen.getByRole('button', { name: '알겠어요' }));
-  plain(); fireEvent.click(screen.getByRole('button', { name: /지켜보며 한마디씩/ }));
-  plain(); fireEvent.click(screen.getByRole('button', { name: /리브/ }));
-  expect(onDone).toHaveBeenCalledExactlyOnceWith(true, 'liv');
+it('심장을 골라 두드리고, 화살을 막고, 고른 대로 문 앞에 선다', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance'] });
+  try {
+    const onDone = vi.fn(), pass = ms => act(() => { vi.advanceTimersByTime(ms); });
+    const { container } = render(<Welcome onDone={onDone} onLeave={() => {}} />);
+    const plain = () => expect(container.textContent).not.toMatch(/덱|패링|에고|원정|가드|기력/);
+    const scene = () => container.querySelector('.welcome-scene');
+    plain(); fireEvent.click(screen.getByRole('button', { name: /조심스러운 심장/ }));
+    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole('button', { name: '심장을 두드린다' })); // 더 두드려도 괜찮다
+    pass(1000); plain(); fireEvent.click(screen.getByRole('button', { name: '눈을 뜬다' }));
+    for (const early of [false, true]) {
+      fireEvent.click(scene()); expect(scene().dataset.state).toBe('aim'); // 아직 놓지 않은 화살
+      if (early) while (scene().dataset.state === 'aim') pass(20);
+      else { pass(9000); expect(scene().dataset.state).toBe('held'); } // 누를 때까지 기다린다
+      fireEvent.click(scene()); pass(2500);
+      expect(scene().dataset.state).toBe('done');
+      expect(screen.getByText(early ? '완벽해요!' : '막았어요!')).toBeTruthy();
+      plain(); fireEvent.click(scene());
+    }
+    plain(); fireEvent.click(screen.getByRole('button', { name: /말을 걸어 본다/ }));
+    fireEvent.click(screen.getByRole('button', { name: '소리 나는 문으로 가 본다' }));
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(true, 'liv');
+  } finally { vi.useRealTimers(); }
+});
+
+it('환영에서 전사는 아직 나를 모른다', () => {
+  for (const arrows of Object.values(ARROWS)) for (const { say } of arrows) expect(say).not.toMatch(/너|네가|네 |누구/);
 });
 
 it('배운 기록이 남기 전까지는 처음 온 사람이다', () => {

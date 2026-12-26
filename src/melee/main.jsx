@@ -81,7 +81,6 @@ function Entry() {
   const [night, setNight] = useState(params.get('learn') === '2'); // 2장 모닥불
   // 처음 켠 사람: 저장도, 본 적도 없다. 주소에 모드가 적혀 있으면 누가 보내 준 길이니 원래 화면을 보인다
   const [newcomer, setNewcomer] = useState(() => initialScreen === 'title' && !params.has('ego') && isNewcomer());
-  const [coached, setCoached] = useState(false); // 환영을 지나온 사람은 고르는 화면을 거치지 않고 튜토리얼로 간다
   function showTitle(mode) {
     // Clear a stale run/fight link when returning to the menu. Keep the
     // existing ?ego=1 contract for battles, refreshes and shared links.
@@ -91,7 +90,6 @@ function Entry() {
     window.history.replaceState(window.history.state, '', url);
     setEgo(mode);
     setNight(false);
-    setCoached(false);
     leave('title');
   }
   function leave(next) {
@@ -107,9 +105,9 @@ function Entry() {
   }
   if (screen === 'intro' || screen === 'intro-hand' || screen === 'intro-replay') {
     const replay = screen === 'intro-replay';
-    return <WorldIntro onGate={() => { markIntroSeen(ego); setScreen('door'); }} fighter={fighter} onPick={setFighter} ego={ego} coach={coached && !replay} replay={replay} lastOnly={screen === 'intro-hand'} onDone={() => {
+    return <WorldIntro onGate={() => { markIntroSeen(ego); setScreen('door'); }} fighter={fighter} onPick={setFighter} ego={ego} replay={replay} lastOnly={screen === 'intro-hand'} onDone={() => {
       markIntroSeen(ego);
-      setScreen(replay ? 'title' : coached ? 'door' : 'roster');
+      setScreen(replay ? 'title' : 'roster');
     }} />;
   }
   if (screen === 'welcome') return <Welcome onLeave={() => { rememberKnown(); setNewcomer(false); setScreen('title'); }} onDone={(mode, id) => {
@@ -121,8 +119,8 @@ function Entry() {
     setEgo(mode);
     setFighter(id);
     setNewcomer(false);
-    setCoached(true);
-    setScreen('intro');
+    markIntroSeen(mode); // 환영이 첫 장면을 대신한다. 문 두드리는 소리에서 1장이 이어진다
+    setScreen('door');
   }} />;
   if (screen === 'trial') return <NightTrial initialFighter={fighter} onBack={() => {
     showTitle(ego);
@@ -133,7 +131,6 @@ function Entry() {
     recordAlpha(ego, 'continue');
     enterDeckRun(id);
     setNight(false);
-    setCoached(false);
     setChooseDeck(false);
     leave('expedition');
   }} onTrial={() => leave('trial')} onStart={() => setScreen(openingEntry(ego, Object.keys(savedSlots(ego)).length > 0))} onStory={() => setScreen('intro-replay')}>

@@ -29,7 +29,7 @@ const script = {
 };
 
 const WAKE = 'hero-brace-hit-low';
-async function loadCast(fighter) {
+export async function loadCast(fighter) {
   const { castArt, castCell, castSheets } = await import('../art/cast.js');
   const art = castArt(fighter), { zone } = script[fighter];
   const enemy = new Image();
@@ -48,7 +48,29 @@ export function flashFrame(art, zone, t, block) {
   return { ...frame, enemy: parryFrame(art, zone, 2600).enemy, tip: null, returning: false };
 }
 
-export default function FirstClash({ coach = false, fighter, onPick, ego, listen, sound, onStory, onSkip, onGate, short }) {
+/** 두 사람과 화살 한 장. 첫 싸움과 환영이 같이 쓴다. rise: 숨이 돌아와 일어서는 그림 */
+export function paintClash(ctx, cast, t, guard, target, rise = null) {
+  const frame = flashFrame(cast.art, target, t, guard);
+  if (rise != null) frame.actor = cast.wake[rise];
+  paintParry(ctx, frame, cast.actor, cast.enemy);
+  ctx.globalCompositeOperation = 'destination-over';
+  ctx.fillStyle = '#130f21a6';
+  for (const foot of [80,254]) {
+    ctx.fillRect(foot - 40,126,80,4);
+    ctx.fillRect(foot - 32,124,64,7);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  if (guard && t >= 1620 && t < 2080) {
+    const u = (t - 1620) / 460;
+    const [x,y] = frame.point;
+    for (let i = 0; i < 29; i++) {
+      ctx.fillStyle = i < 5 ? '#ffe2b0' : '#c78844';
+      ctx.fillRect(Math.round(x+6*u+i*Math.cos(4*u)),Math.round(y-16+(144-y)*u*u+i*Math.sin(4*u)),2,2);
+    }
+  }
+}
+
+export default function FirstClash({ fighter, onPick, ego, listen, sound, onStory, onSkip, onGate, short }) {
   const draw = useRef(null);
   const [choice, setChoice] = useState(null);
   const [phase, setPhase] = useState('aim');
@@ -77,26 +99,7 @@ export default function FirstClash({ coach = false, fighter, onPick, ego, listen
       setMissing(false);
       const ctx = draw.current.getContext('2d');
       ctx.imageSmoothingEnabled = false;
-      draw.current.paint = (t, guard, target = role.zone, rise = null) => {
-        const frame = flashFrame(cast.art, target, t, guard);
-        if (rise != null) frame.actor = cast.wake[rise];
-        paintParry(ctx, frame, cast.actor, cast.enemy);
-        ctx.globalCompositeOperation = 'destination-over';
-        ctx.fillStyle = '#130f21a6';
-        for (const foot of [80,254]) {
-          ctx.fillRect(foot - 40,126,80,4);
-          ctx.fillRect(foot - 32,124,64,7);
-        }
-        ctx.globalCompositeOperation = 'source-over';
-        if (guard && t >= 1620 && t < 2080) {
-          const u = (t - 1620) / 460;
-          const [x,y] = frame.point;
-          for (let i = 0; i < 29; i++) {
-            ctx.fillStyle = i < 5 ? '#ffe2b0' : '#c78844';
-            ctx.fillRect(Math.round(x+6*u+i*Math.cos(4*u)),Math.round(y-16+(144-y)*u*u+i*Math.sin(4*u)),2,2);
-          }
-        }
-      };
+      draw.current.paint = (t, guard, target = role.zone, rise = null) => paintClash(ctx, cast, t, guard, target, rise);
       draw.current.paint(720, false);
       setLoaded(fighter);
     }).catch(fail);
@@ -175,7 +178,7 @@ export default function FirstClash({ coach = false, fighter, onPick, ego, listen
   return <main className="first-clash" data-recital="" data-phase={phase} data-fighter={fighter}
     style={{ '--gate': 'url(' + bgGateUrl + ')' }}>
     <header>
-      {!coach && Object.entries(script).map(([id, s]) => <button key={id} type="button" disabled={!!choice} aria-pressed={id === fighter}
+      {Object.entries(script).map(([id, s]) => <button key={id} type="button" disabled={!!choice} aria-pressed={id === fighter}
         onClick={() => onPick(id)}><img src={fighterPortrait(id)} alt="" />{s.name}</button>)}
       <button type="button" onClick={onSkip}>건너뛰기</button>
     </header>
@@ -199,7 +202,6 @@ export default function FirstClash({ coach = false, fighter, onPick, ego, listen
         <b>{!asked && (answer || first || !ego) ? role.name : '나'}</b>
         <Speech who={!asked && (answer || first || !ego) ? fighter : 'inner'}>{caption}</Speech>
       </div>
-      {coach && (!choice || second) && <p className="clash-coach">{second ? '한 번 더 와요. 이번에도 하나를 누르세요.' : ego ? '전사에게 해 줄 말을 하나 누르세요. 틀려도 괜찮아요.' : '아래에서 하나를 누르세요. 틀려도 괜찮아요.'}</p>}
       <div className="clash-acts">
         {answer && first && <button type="button" onClick={onGate}>쪽문으로 간다</button>}
         {(!choice || second) && (ego ? <>
