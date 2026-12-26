@@ -71,9 +71,9 @@
 [data-state=caught] .welcome-field { animation: welcome-shake .34s steps(6); } [data-state=caught] .welcome-flash { animation: welcome-pop .3s ease-out; }
 @keyframes welcome-pop { from { opacity: .85; } }
 @keyframes welcome-shake { 0% { translate: -9px 4px; } 30% { translate: 8px -5px; } 60% { translate: -5px 3px; } 100% { translate: 0; } }
-.welcome-stamp { position: absolute; top: 7%; font: 800 clamp(30px, 9vw, 56px)/1.2 'Noto Serif KR', serif; color: #ffe08a; text-shadow: 0 3px 0 #5a2410, 0 0 18px #ffb84a; rotate: -5deg; animation: welcome-stamp .35s cubic-bezier(.2, 1.7, .4, 1) both; }
+.welcome-stamp { position: absolute; top: 24%; left: 0; right: 0; font: 800 clamp(30px, 9vw, 56px)/1.2 'Noto Serif KR', serif; color: #ffe08a; text-shadow: 0 3px 0 #5a2410, 0 0 18px #ffb84a; rotate: -5deg; animation: welcome-stamp .35s cubic-bezier(.2, 1.7, .4, 1) both; }
 @keyframes welcome-stamp { from { scale: 2; opacity: 0; } }
-.welcome-scene .welcome-words { position: relative; z-index: 2; min-height: 7.6em; max-width: none; margin: 0 -20px; padding: 14px 20px 0; background: linear-gradient(transparent, #04060b 18px); }
+.welcome-scene .welcome-words { position: relative; z-index: 2; min-height: 7.6em; max-width: none; margin: 0 -20px -30px; padding: 14px 20px 30px; background: linear-gradient(transparent, #04060b 18px); }
 .welcome-scene :is(b, q, small) { display: block; } .welcome-scene b { font: 700 clamp(20px, 5.6vw, 28px)/1.5 'Noto Serif KR', serif; }
 .welcome-scene q { quotes: none; color: var(--lit); font: 700 clamp(18px, 4.8vw, 24px)/1.5 'Noto Serif KR', serif; }
 .welcome-scene small { margin-top: .5em; font-size: clamp(16px, 4.2vw, 19px); color: #a9f0dc; }
@@ -107,7 +107,7 @@
   .welcome-eyes img { left: 30%; top: 4%; height: 92%; } .welcome-eyes .welcome-words { left: 46%; bottom: 26%; text-align: left; }
   [data-state=held] .welcome-field { scale: 1.22; } [data-state=caught] .welcome-field { scale: 1.1; }
   .welcome-field::before { top: calc(50% + min(42.78cqh, 19.44cqw)); } .welcome-field > canvas { height: min(110cqh, 50cqw); }
-  .welcome-scene .welcome-words { min-height: 4.9em; } .welcome-scene b { font-size: 19px; display: inline; } .welcome-scene q { font-size: 18px; display: inline; margin-right: 12px; } .welcome-scene small { margin-top: 2px; font-size: 16px; } .welcome-scene small[data-now] { font-size: 21px; }
+  .welcome-stamp { top: 14%; } .welcome-scene .welcome-words { min-height: 4.9em; } .welcome-scene b { font-size: 19px; display: inline; } .welcome-scene q { font-size: 18px; display: inline; margin-right: 12px; } .welcome-scene small { margin-top: 2px; font-size: 16px; } .welcome-scene small[data-now] { font-size: 21px; }
   .welcome-way { grid-template-columns: auto 1fr; column-gap: 16px; } .welcome-way > img { width: 66px; } .welcome-way .welcome-words { justify-self: start; text-align: left; } .welcome-way > :is(.welcome-choices, .welcome-guide) { grid-column: 1 / 3; }
   .welcome-choices { grid-template-columns: 1fr 1fr; width: min(100%, 780px); } .welcome .welcome-choices button { padding: 8px 14px; line-height: 1.4; }
   .welcome-knocks { font-size: 24dvh; } .welcome .welcome-next { min-height: 50px; }
