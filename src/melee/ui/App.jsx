@@ -66,6 +66,7 @@ import EgoCursor from './EgoCursor.jsx';
 import EgoBubble from './EgoBubble.jsx';
 import EgoRefusal, { prepareRefusal } from './EgoRefusal.jsx';
 import { carryTrust, egoDecide, readVolley, rightOrder } from '../engine/ego.js';
+import { darkSpan } from '../stage/blackout.js';
 import { LATE, grade, pickTarget, timed } from '../engine/timing.js';
 import { TimingRings, TouchContext } from './TimingLayer.jsx';
 import { createGateFight, gatePlans, gateUnion, GATE_ROUNDS, setGateRound } from '../campaign/trust-gate.js';
@@ -301,6 +302,7 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
           wideShot: practice || params.get('wide') === '0' ? null : actionStage ? 'opening' : battle.enemy.id,
           // 이어 그린 공격 동작 (가안). QA hook: ?reel=0
           reel: params.get('reel') !== '0',
+          dark: params.get('dark') !== '0', // 암전 연출. QA hook: ?dark=0
           flow: params.get('reel') !== '0' && params.get('flow') !== '0', // 동작 잇기. QA hook: ?flow=0
           sound: auto ? null : sound, heroArt: FIGHTER_ART[fighterFor(fighter).id], reducedMotion, debugSockets: params.get('sockets') === '1', encounterAssets,
           hitFeel: params.get('feel') !== '0', // hit-feel trial; QA hook: ?feel=0 plays the old shake and no bloom
@@ -680,7 +682,7 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
       tech: battle.pilot?.tech,
       exchangeMoves: stageRef.current?.heroArt?.exchangeMoves,
       liveDefense: stageRef.current?.heroArt?.liveDefense, whirl: stageRef.current?.heroArt?.whirl, cutChain: stageRef.current?.heroArt?.cutChain,
-      plunge: !!stageRef.current?.heroArt?.plunge, drawnCuts: stageRef.current?.heroArt?.drawnCuts, slip: !!stageRef.current?.heroArt?.slip, guardFilms: stageRef.current?.heroArt?.catches, filmTechniques: stageRef.current?.heroArt?.filmTechniques, sprint: !reducedMotion && stageRef.current?.heroArt?.sprint, leapThrust: !!stageRef.current?.heroArt?.climax, grandWin: isBoss(battle.enemy.id), cinema: !!film && !skip,
+      plunge: !!stageRef.current?.heroArt?.plunge, drawnCuts: stageRef.current?.heroArt?.drawnCuts, slip: !!stageRef.current?.heroArt?.slip, guardFilms: stageRef.current?.heroArt?.catches, filmTechniques: stageRef.current?.heroArt?.filmTechniques, sprint: !reducedMotion && stageRef.current?.heroArt?.sprint, leapThrust: !!stageRef.current?.heroArt?.climax, darkFilm: stageRef.current?.blackout ? darkSpan(stageRef.current.blackout.film) : null, grandWin: isBoss(battle.enemy.id), cinema: !!film && !skip,
       doctrineArt: !!stageRef.current?.heroArt?.doctrineUrl,
       masteryMotion: stageRef.current?.heroArt?.masteryMotion,
       cutFighter: stageRef.current?.heroArt?.cutFighter,
