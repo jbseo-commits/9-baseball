@@ -67,7 +67,7 @@ function ModeSwitch({ ego, onMode }) {
   </div>;
 }
 
-export function Title({ ego = false, onMode, onStart, onStory, onTrial, saves = {}, onResume, children }) {
+export function Title({ newcomer = false, onWelcome, onKnown, ego = false, onMode, onStart, onStory, onTrial, saves = {}, onResume, children }) {
   const returning = onResume ? ROSTER.filter(({ id }) => canPlay(id) && saves[id]) : [];
   const heading = useRef(null);
   const previewDialog = useRef(null);
@@ -116,7 +116,7 @@ export function Title({ ego = false, onMode, onStart, onStory, onTrial, saves = 
       <TitleAtmosphere />
       {strike && <div key={strike.n} className="premiere-impact" aria-hidden="true"
         style={strike.point ? { '--impact-x': `${strike.point.x}px`, '--impact-y': `${strike.point.y}px` } : undefined} />}
-      {onTrial && <button type="button" className="premiere-night" onClick={onTrial}>
+      {onTrial && !newcomer && <button type="button" className="premiere-night" onClick={onTrial}>
         <GateMark name="bell" />오늘의 시련
       </button>}
       <section className="premiere-title-copy">
@@ -124,7 +124,8 @@ export function Title({ ego = false, onMode, onStart, onStory, onTrial, saves = 
           <span>원딜밖에 없는 세계에</span>
           <strong>근딜로 <span>환생했다</span></strong>
         </h1>
-        {onMode && <ModeSwitch ego={ego} onMode={onMode} />}
+        {newcomer && <p className="premiere-newcomer">화살을 막으며 다가가 이기는 게임이에요.<br />처음이어도 괜찮아요. 하나씩 알려 드릴게요.</p>}
+        {onMode && !newcomer && <ModeSwitch ego={ego} onMode={onMode} />}
         {returning.length ? <div className="premiere-continues" role="group" aria-label="원정 이어하기">
           {returning.map(({ id, name }) => <button type="button" key={id} onClick={() => onResume(id)}>
             <img src={fighterPortrait(id)} alt="" />
@@ -132,7 +133,11 @@ export function Title({ ego = false, onMode, onStart, onStory, onTrial, saves = 
             <b aria-hidden="true">→</b>
           </button>)}
         </div> : null}
-        <div className="premiere-title-actions">
+        {newcomer ? <div className="premiere-title-actions">
+          <button type="button" className="premiere-primary" onClick={() => { recordAlpha(ego, 'start'); onWelcome(); }}>시작하기 <EntryArrow /></button>
+          <button type="button" className="premiere-preview-button" onClick={onKnown}>해 본 적 있어요</button>
+        </div> : <div className="premiere-title-actions">
+          {onWelcome && <button type="button" className="premiere-preview-button premiere-help" onClick={onWelcome}>처음이에요</button>}
           <button type="button" className={returning.length ? 'premiere-preview-button' : 'premiere-primary'} onClick={() => { recordAlpha(ego, 'start'); onStart(); }}>{returning.length ? '캐릭터 선택' : '게임 시작'} <EntryArrow /></button>
           <button type="button" className="premiere-preview-button" ref={previewButton} aria-haspopup="dialog" onClick={() => {
             previewDialog.current.showModal();
@@ -151,7 +156,7 @@ export function Title({ ego = false, onMode, onStart, onStory, onTrial, saves = 
           }}>
             <GateMark name="seal" />
           </button>
-        </div>
+        </div>}
         <dialog ref={credits} className="premiere-sound-credits" aria-labelledby="premiere-credits-heading">
           <header>
             <h2 id="premiere-credits-heading">제작 출처</h2>

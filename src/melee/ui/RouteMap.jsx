@@ -8,7 +8,7 @@ import nodeDone from '../../../assets/ui-kit/A10-map-node-facility.png';
 import { fighterPortrait } from '../art/premiere.js';
 import { routeWhisper } from '../campaign/bonds.js';
 import { HIDDEN_ROAD, routeLayer } from '../campaign/expedition.js';
-import { stopSpoils } from '../campaign/deck-run.js';
+import { campUsed, stopSpoils } from '../campaign/deck-run.js';
 import { fieldBriefing } from '../campaign/field-preparation.js';
 import { ENEMIES } from '../campaign/route.js';
 import { ROUTE_PATHS, routeLayerNote } from '../campaign/route-lore.js';
@@ -206,7 +206,7 @@ export function RouteMap({ run, schedule, options = [], onChoose, onCamp, mode =
   const roads = options.map(id => ({
     id, path: ROUTE_PATHS[id]?.path ?? ENEMIES[id].name,
     warning: (b => b?.rule?.name ?? b?.label)(id === picked ? brief : fieldBriefing({ ...stop, enemy: id })), // 길을 가르는 것은 적의 기믹이다
-    spoils: stopSpoils(schedule, target, id, { compact: true }),
+    spoils: campUsed(run, target) ? '유물' : stopSpoils(schedule, target, id, { compact: true }),
   }));
   const otherMarks = brief?.marks;
   const sameReward = roads.every(road => road.spoils === roads[0].spoils);

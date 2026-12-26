@@ -18,10 +18,14 @@ const mood = run => (run.hp <= 50 ? 'hurt' : 'calm');
 
 /** 이번 보상에서 전사가 손을 뻗는 카드. 후보가 하나뿐이거나 이야기 없는 인물이면 없다. */
 export function cardWish(run, stop) {
+  if (!TASTE[run.fighter] || !run.pending || run.relicPending || rewardStopKind(run, stop) === 'camp') return null;
+  return reachFor(run, rewardOptions(run, stop));
+}
+
+/** 놓인 카드들 가운데 전사가 손을 뻗는 것. 전투 보상과 2장의 모닥불이 같이 쓴다. */
+export function reachFor(run, offers) {
   const taste = TASTE[run.fighter];
-  if (!taste || !run.pending || run.relicPending || rewardStopKind(run, stop) === 'camp') return null;
-  const offers = rewardOptions(run, stop);
-  if (offers.length < 2) return null;
+  if (!taste || offers.length < 2) return null;
   let top = null, best = -Infinity;
   for (const { kind, entry } of offers) {
     const score = taste(deckEntryDef(entry ?? kind));

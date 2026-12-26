@@ -63,6 +63,9 @@ import { lockedPicks } from './EgoPicks.jsx';
 import { blockReason, dealForecast, dealText } from './deal-forecast.js';
 import EgoOrders, { lastOrderReport, orderSignal, PreviousOrder } from './EgoOrders.jsx';
 import OrderLesson from './OrderLesson.jsx';
+import { createNightRange, followNight, nightDemo, nightRounds } from '../campaign/camp-night.js';
+import { RangeHint } from './RangeHint.jsx';
+import { backdrops } from '../art/encounter-assets.js';
 import EgoCursor from './EgoCursor.jsx';
 import EgoBubble from './EgoBubble.jsx';
 import EgoRefusal, { prepareRefusal } from './EgoRefusal.jsx';
@@ -111,7 +114,7 @@ export default function App(props) {
   return <Battle {...props} onStageFailure={setFailure} />;
 }
 
-function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gateBond, study = false, allowEgo = false, orderLesson, firstSignal = false, encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, nextStop, expeditionDeck, runMods, gateLights = 0, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, openingFight = !encounterAssets, startDistance: askedDistance, exitLabel = '지도', initialMuted = false, onMute }) {
+function Battle({ touchParry = true, range, drill, onDrill, trust: startTrust = 0, gateBond, study = false, allowEgo = false, orderLesson, firstSignal = false, encounterAssets, onRoute, onExit, onVictory, onDefeat, onStageFailure, nextStop, expeditionDeck, runMods, gateLights = 0, retry = true, fighter = 'hero', playerHp, seedInput, auto = false, practice, prepareBattle, resultRouteLabel, chainHints, openingFight = !encounterAssets, startDistance: askedDistance, exitLabel = '지도', initialMuted = false, onMute }) {
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const soundRef = useRef(null);
@@ -124,13 +127,14 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
   const rally = openingFight && !egoMode && !practice && !orderLesson && askedDistance == null && !params.has('start') && params.get('rally') !== '0';
   // 타이밍 패링 (작가 확정 2026-12-26): 손으로 두는 전투에서 막은 화살을 맞춰 누르면 패링한다. 설정의 '자동 패링'이면 확률로 정한다.
   // 배우는 관문, 되짚는 연습, 지시만 하는 에고 모드는 예전 그대로다. QA hook: ?touch=0
-  const canTouch = touchParry && !egoMode && !practice && !auto && !orderLesson && !study && !drill && params.get('touch') !== '0';
+  const canTouch = touchParry && !egoMode && !practice && !auto && !orderLesson && !study && !drill && !range?.watch && params.get('touch') !== '0';
   const [autoParry, setAutoParry] = useState(() => readCombatSettings().autoParry);
   const timingTurn = useRef(null);
   const startDistance = askedDistance ?? START;
   const makeBattle = (value) => {
     if (practice) return createGatePractice(practice.index, fighter, practice.checkpoint);
     if (orderLesson) return createGateFight(fighter, orderLesson.start);
+    if (range) return createNightRange(fighter, range.scene);
     const initial = createBattle(value, { startDistance, encounter: encounterAssets?.encounter, fighter, playerHp, expeditionDeck, run: runMods, rally });
     // The one freed at the postern does not come back as the first foe.
     if (openingFight && !encounterAssets) initial.enemy = { ...initial.enemy, name: WATCHTOWER_ARCHER };
@@ -144,7 +148,8 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
   const largestHit = useRef(null);
   const played = useRef([]);
   const [comparison, setComparison] = useState(null);
-  const highlights = useHighlights({ fighter, enabled: !practice && !auto && !orderLesson && !study });
+  const highlights = useHighlights({ fighter, enabled: !practice && !auto && !orderLesson && !study && !range });
+  const shotAt = useRef([]); // 과녁에서 겪은 합 (2장 모닥불)
   // The parent can persist a victory or a death before its playback ends.
   const [bond] = useState(() => gateBond);
   const [request, setRequest] = useState(null);
@@ -297,7 +302,7 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
         ]);
         if (!alive) return;
         stage = new MeleeStage(hostRef.current, {
-          openStage: !practice, gateLights,
+          openStage: !practice, gateLights, place: range ? { key: 'camp', url: backdrops.camp } : null,
           // Keep the original moonlit gate in the #309 preview. Manual play keeps the hearth scene.
           sunset: !egoMode && params.get('night') !== '1',
           actionStage,
@@ -628,7 +633,7 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
   };
-  const planEditable = () => !result && !comparison && !egoMode && ready && !playing && !practiceReport && !detachDrag.current && battle.phase === 'plan' && !stageRef.current?.script;
+  const planEditable = () => !result && !comparison && !egoMode && !range?.watch && ready && !playing && !practiceReport && !detachDrag.current && battle.phase === 'plan' && !stageRef.current?.script;
 
   // drag from a card onto the body
   const startDrag = (source, e) => {
@@ -667,10 +672,12 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
       soundRef.current?.play('confirm');
     }
     setTutorial(false);
-    let outcome = commitTurn(battle, nextPlan);
+    // 과녁은 다음 합의 손패와 화살을 정해 두었다. 나머지는 진짜 규칙이 정한다
+    const resolve = (...args) => range ? followNight(commitTurn(battle, ...args), range.scene, battle.turn - 1) : commitTurn(battle, ...args);
+    let outcome = resolve(nextPlan);
     // 누를 화살이 하나도 없는 턴은 결과가 이미 정해져 있다
     const timing = touch && !skip && outcome.events.some(e => e.type === 'shot' && timed(e)) ? { marks: [] } : null;
-    if (timing) outcome = commitTurn(battle, nextPlan, timing);
+    if (timing) outcome = resolve(nextPlan, timing);
     if (orderLesson && lesson.rounds.length + 1 < GATE_ROUNDS) {
       // 1장의 다음 합: 규칙이 정한 체력과 거리에 정해 둔 손패와 화살만 얹는다
       outcome.state = setGateRound(outcome.state, fighter, orderLesson.start.index, lesson.rounds.length + 1);
@@ -768,7 +775,7 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
       st.setGateResolution?.(practice ? { last: practice.index === gateLessons(fighter).length - 1, passed: reviewGatePractice(practice.index, outcome).passed } : null);
       const pending = egoPending.current;
       // 명장면은 모두 맞춘 턴으로 준비했다가, 실제로 다르면 버린다
-      const ideal = timing && commitTurn(battle, nextPlan, { marks: Array(16).fill('hit') });
+      const ideal = timing && resolve(nextPlan, { marks: Array(16).fill('hit') });
       const end = highlights.begin(st, { before:battle, ...(ideal ? { events: ideal.events, state: ideal.state, script: direct(ideal.events) } : { events, state, script }),
         accord:together ? lastAccord(fighter, events) : null,
         refusal:pending?.decision.refused?.reason, order:pending?.order, line:pending?.reply ?? response });
@@ -776,7 +783,7 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
         const play = st.play(first, { speed: timing ? 1 : speed });
         const told = new Set();
         const rewrite = (from) => {
-          outcome = commitTurn(battle, nextPlan, timing);
+          outcome = resolve(nextPlan, timing);
           ({ state, events } = outcome);
           script = direct(events);
           st.retarget(script, from);
@@ -814,7 +821,7 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
             if (recorded) return;
             const gone = new Set(timingTurn.current.shots().filter(x => x.offset > LATE).map(x => x.shot));
             for (let i = 0; i < 16; i++) if (!gone.has(i)) timing.marks[i] ??= 'auto';
-            outcome = commitTurn(battle, nextPlan, timing);
+            outcome = resolve(nextPlan, timing);
             ({ state, events } = outcome);
             script = direct(events);
             record();
@@ -849,7 +856,10 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
     setPlayedOrder(null);
     setPlaying(false);
     st?.showState(state, { snap: true });
-    if (drill) {
+    if (range) {
+      shotAt.current.push(outcome.done);
+      if (shotAt.current.length === nightRounds(range.scene).length) range.onDone(shotAt.current);
+    } else if (drill) {
       setComparison(compareTurn(drill, outcome));
       setResult('study');
     } else if (practice) {
@@ -859,6 +869,14 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
     }
     else if (!orderLesson && state.phase !== 'plan') setResult(state.phase);
   };
+
+  // 에고의 과녁: 전사가 받는 것을 지켜본다. 말을 읽을 틈을 두고 수를 놓은 뒤 받는다
+  useEffect(() => {
+    if (!range?.watch || !ready || playing || shotAt.current.length >= battle.turn) return undefined;
+    const demo = nightDemo(battle, range.scene, battle.turn - 1);
+    const lay = setTimeout(() => setPlan(() => demo), 1500), go = setTimeout(() => commit(demo, false, true), 3400);
+    return () => { clearTimeout(lay); clearTimeout(go); };
+  }, [range?.watch, ready, playing, battle]);
 
   useEffect(() => {
     if (practice || !auto || !ready || playing) return undefined;
@@ -1175,7 +1193,7 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
   const planning = ready && !result && !playing && !practiceReport && !awaitingOrder && battle.phase === 'plan';
   const ground = evadeOption(battle);
   // The gate teaches placement. Later fights keep the same instructions in the menu.
-  const firstLesson = !practice && !encounterAssets && !chainHints && tutorial;
+  const firstLesson = !practice && !encounterAssets && !chainHints && !range && tutorial;
   const showPlanningTip = firstLesson && planning && !selected && !drag && !inspectSource && plan.covers.length === 0 && battle.turn === 1 && !ground && !analysis.followup && !battle.pilot?.opening;
   const suggestion = useMemo(() => !auto && !practice &&
     (battle.encounter?.openingMove != null || battle.enemy.id === 'BELL-B01') ? trySignature(battle) : null, [battle, auto, practice]);
@@ -1533,6 +1551,7 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
         <b>연습 · {drill.index + 1}타 {drill.ground ? '바닥' : ZONES[drill.zone].short} −{drill.lost}</b>
         <span>원정 기록은 그대로</span>
       </div>}
+      {range && ready && (playing || planning) && !cutInPhase && <RangeHint scene={range.scene} at={battle.turn - 1} was={shotAt.current[battle.turn - 2]} fighter={fighter} watch={range.watch} touch={touch} playing={playing} />}
       {touch && playing && !replay && !cutInPhase && <TimingRings stage={stageNow} targets={timingTargets} passed={timingPassed} beat={timingBeat} onTap={timingTap} />}
       {playing && contact && !egoMode && !practice && !cutInPhase && <ExchangeScore contact={contact} received={received} />}
       {playing && !practice && <dialog ref={pause} className="pause-sheet" aria-label="일시 정지"
@@ -1558,7 +1577,7 @@ function Battle({ touchParry = true, drill, onDrill, trust: startTrust = 0, gate
           if (!playing) { setEgoNote(null); interruptOrder(); }
           setEgoOrder(key);
         }} />}
-      {!practice && planning && <div className="melee-frame melee-planner-frame" inert={egoMode ? '' : undefined} data-ego-mode={egoMode || undefined}>{planner}</div>}
+      {!practice && planning && <div className="melee-frame melee-planner-frame" inert={egoMode || range?.watch ? '' : undefined} data-ego-mode={egoMode || undefined}>{planner}</div>}
       {!practice && planning && <dialog ref={tactics} onClose={() => setEgoMenuOpen(false)} className="melee-tactics" aria-label="전투 정보">
         <header>
           <h2>전투 정보</h2>

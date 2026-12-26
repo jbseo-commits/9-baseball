@@ -199,6 +199,10 @@ export function openingEntry(ego, hasSave) {
     return localStorage.getItem(gesture(ego)) === '1' ? 'roster' : 'intro-hand';
   } catch { return 'intro'; }
 }
+/** 한 번도 시작해 본 적이 없는가. 읽을 수 없으면 원래 화면을 보인다. */
+export function firstVisit() {
+  try { return localStorage.getItem(INTRO) !== '1'; } catch { return false; }
+}
 export function markIntroSeen(ego) {
   try {
     localStorage.setItem(INTRO, '1');

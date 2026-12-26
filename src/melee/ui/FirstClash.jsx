@@ -48,7 +48,7 @@ export function flashFrame(art, zone, t, block) {
   return { ...frame, enemy: parryFrame(art, zone, 2600).enemy, tip: null, returning: false };
 }
 
-export default function FirstClash({ fighter, onPick, ego, listen, sound, onStory, onSkip, onGate, short }) {
+export default function FirstClash({ coach = false, fighter, onPick, ego, listen, sound, onStory, onSkip, onGate, short }) {
   const draw = useRef(null);
   const [choice, setChoice] = useState(null);
   const [phase, setPhase] = useState('aim');
@@ -175,7 +175,7 @@ export default function FirstClash({ fighter, onPick, ego, listen, sound, onStor
   return <main className="first-clash" data-recital="" data-phase={phase} data-fighter={fighter}
     style={{ '--gate': 'url(' + bgGateUrl + ')' }}>
     <header>
-      {Object.entries(script).map(([id, s]) => <button key={id} type="button" disabled={!!choice} aria-pressed={id === fighter}
+      {!coach && Object.entries(script).map(([id, s]) => <button key={id} type="button" disabled={!!choice} aria-pressed={id === fighter}
         onClick={() => onPick(id)}><img src={fighterPortrait(id)} alt="" />{s.name}</button>)}
       <button type="button" onClick={onSkip}>건너뛰기</button>
     </header>
@@ -199,14 +199,15 @@ export default function FirstClash({ fighter, onPick, ego, listen, sound, onStor
         <b>{!asked && (answer || first || !ego) ? role.name : '나'}</b>
         <Speech who={!asked && (answer || first || !ego) ? fighter : 'inner'}>{caption}</Speech>
       </div>
+      {coach && (!choice || second) && <p className="clash-coach">{second ? '한 번 더 와요. 이번에도 하나를 누르세요.' : ego ? '전사에게 해 줄 말을 하나 누르세요. 틀려도 괜찮아요.' : '아래에서 하나를 누르세요. 틀려도 괜찮아요.'}</p>}
       <div className="clash-acts">
         {answer && first && <button type="button" onClick={onGate}>쪽문으로 간다</button>}
         {(!choice || second) && (ego ? <>
           <button type="button" aria-label={orderLabel(second ? 'hold' : role.order, fighter)} onClick={() => act(second ? 'hold' : 'refuse')}>{orderSay(second ? 'hold' : role.order, fighter)}</button>
           <button type="button" aria-label={orderLabel('free')} onClick={() => act('free')}>{orderSay('free')}</button>
         </> : <>
-          <button type="button" onClick={() => act('parry')}>정밀 받기</button>
-          <button type="button" onClick={() => act('block')}>넓은 가드</button>
+          <button type="button" aria-label="정밀 받기" onClick={() => act('parry')}>정밀 받기<small>되돌려 보낸다</small></button>
+          <button type="button" aria-label="넓은 가드" onClick={() => act('block')}>넓은 가드<small>넓게 막는다</small></button>
         </>)}
         <button type="button" className="clash-story" disabled={!!choice && !answer} onClick={onStory}>{answer && !second ? (short ? '종이 울린 순간으로' : '첫 종이 울리던 날로') : '이야기로'}</button>
       </div>

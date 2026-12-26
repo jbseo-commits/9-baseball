@@ -613,7 +613,7 @@ export function queueStrikes(stage, next, k, realDt) {
 }
 
 export class MeleeStage {
-  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true, depthLayers = true, openStage = false, sunset = true, gateLights = 0, actionStage = false, wideShot = null, reel = false, flow = reel, dark = false } = {}) {
+  constructor(host, { sound = null, reducedMotion = false, onCue = () => {}, debugSockets = false, encounterAssets, place = null, heroArt = FIGHTER_ART.hero, hitFeel = false, cameraSnap = false, valueMass = true, depthLayers = true, openStage = false, sunset = true, gateLights = 0, actionStage = false, wideShot = null, reel = false, flow = reel, dark = false } = {}) {
     this.dark = dark;
     this.flowOn = flow && reel && !reducedMotion;
     this.shot = SHOTS[wideShot] ?? null;
@@ -625,7 +625,8 @@ export class MeleeStage {
     this.valueMassOn = valueMass;
     this.depthOn = depthLayers;
     this.openStage = openStage;
-    this.sunset = gateAtDusk(openStage, encounterAssets?.backdropKey ?? 'gate', sunset);
+    this.place = place; // 관문의 사수를 다른 곳에서 만날 때의 배경 { key, url } (2장 모닥불)
+    this.sunset = gateAtDusk(openStage, encounterAssets?.backdropKey ?? place?.key ?? 'gate', sunset);
     this.sound = sound;
     this.reducedMotion = reducedMotion;
     this.onCue = onCue;
@@ -674,7 +675,7 @@ export class MeleeStage {
       if (!this.destroyed) this.onCue({ type: 'contextRestored' });
     });
 
-    const backdropKey = this.encounterAssets?.backdropKey ?? 'gate';
+    const backdropKey = this.encounterAssets?.backdropKey ?? this.place?.key ?? 'gate';
     this.backdropKey = backdropKey;
     this.atmosphere = atmosphereFor(backdropKey);
     // Night and the road after the storm share gameplay, but no weather or lamps.
@@ -684,7 +685,7 @@ export class MeleeStage {
     const [heroTex, archerTex, bgTex, doctrineTex, masteryTex, turnTex, stepTex, formTex, responseTex, readyTex, travelTex, strikeTex, reelTex, guardTex, wideTex, parallax, gateLayers] = await Promise.all([
       Assets.load(this.heroArt.url),
       this.encounterAssets ? this.loadEnemyTexture() : Assets.load(this.enemyArt.url),
-      Assets.load(this.sunset ? gateUrl : this.encounterAssets?.backdrop ?? bgGateUrl),
+      Assets.load(this.sunset ? gateUrl : this.encounterAssets?.backdrop ?? this.place?.url ?? bgGateUrl),
       !this.heroArt.cells && this.heroArt.doctrineUrl && Assets.load(this.heroArt.doctrineUrl),
       this.heroArt.masteryUrl && Assets.load(this.heroArt.masteryUrl),
       this.heroArt.turnUrl && Assets.load(this.heroArt.turnUrl),
@@ -2534,7 +2535,7 @@ export class MeleeStage {
   updateRule(dt) {
     if (!this.rule) return;
     const { state } = this, g = state?.intent?.gimmick;
-    const live = g && state.phase === 'plan' && !this.archer.fall;
+    const live = g && state.encounter && state.phase === 'plan' && !this.archer.fall; // 관문의 사수는 소품이 없다
     const veil = this.blackout?.cover.visible ? this.blackout.cover.alpha : 0; // 암전 영상 위에 소품만 떠 있지 않게 함께 거둔다
     this.rule.alpha = (this.script ? .72 : 1) * (1 - veil);
     if (!live) { this.rule.update(dt, null); return; }

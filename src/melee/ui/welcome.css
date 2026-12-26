@@ -1,0 +1,45 @@
+/* 처음 켠 사람의 화면: 큰 글씨, 한 장에 한 가지, 큰 단추 하나 */
+.welcome { box-sizing: border-box; position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; overflow: hidden;
+  padding: max(12px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  color: #fdf3df; background: linear-gradient(#0a0f1acc, #0a0f1ae6 55%, #0a0f1a), var(--gate) 50% 30% / cover; font: 500 clamp(18px, 4.9vw, 22px)/1.6 'Noto Sans KR', sans-serif; word-break: keep-all; }
+.welcome header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.welcome button { font: inherit; color: inherit; cursor: pointer; background: #111a2be6; border: 2px solid #a98a58; min-height: 48px; }
+.welcome header button { font-size: 15px; min-height: 44px; padding: 4px 10px; background: none; border-color: transparent; text-decoration: underline; text-underline-offset: 4px; }
+.welcome-dots { display: flex; gap: 8px; } .welcome-dots i { width: 10px; height: 10px; rotate: 45deg; background: #4a4a58; } .welcome-dots i[data-on] { background: #ffd98c; }
+.welcome section { min-height: 0; min-width: 0; overflow: hidden auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: clamp(10px, 2.4dvh, 24px); }
+.welcome h1 { margin: 0 0 .3em; font: 800 clamp(28px, 8vw, 42px)/1.25 'Noto Serif KR', serif; color: #ffe6b2; outline: none; }
+.welcome p { margin: .35em 0; } .welcome p b { color: #ffd98c; }
+.welcome-words { max-width: 24em; text-align: center; }
+.welcome-figure { height: min(38dvh, 340px); image-rendering: pixelated; filter: drop-shadow(0 8px 10px #000a); }
+.welcome-duel { display: flex; align-items: end; justify-content: center; gap: 10px; width: min(100%, 420px); }
+.welcome-duel img { min-width: 0; max-width: 42%; object-fit: contain; height: min(26dvh, 190px); image-rendering: pixelated; }
+.welcome-duel span { flex: 1; align-self: center; display: flex; flex-direction: row-reverse; gap: 9px; }
+.welcome-duel i { flex: 1; height: 4px; background: #ffd98c; opacity: .25; animation: welcome-arrow 1.5s infinite; }
+.welcome-duel i:nth-child(2) { animation-delay: .2s; } .welcome-duel i:nth-child(3) { animation-delay: .4s; }
+@keyframes welcome-arrow { 30% { opacity: 1; } 60% { opacity: .25; } }
+.welcome-choices { display: grid; gap: 14px; width: min(100%, 620px); }
+.welcome-choices button { display: grid; gap: 2px; padding: 16px 18px; text-align: left; }
+.welcome-choices button:is(:hover, :focus-visible) { border-color: #ffe6b2; background: #2c2117; }
+.welcome-choices b { font-size: 1.18em; color: #ffe6b2; } .welcome-choices span { font-size: .92em; line-height: 1.5; }
+.welcome-choices small { font-size: 15px; color: #a9f0dc; }
+.welcome-choices.is-who button { grid-template-columns: 76px 1fr; column-gap: 14px; align-items: center; }
+.welcome-choices.is-who img { grid-row: 1 / 3; width: 76px; height: 76px; object-fit: cover; image-rendering: pixelated; }
+.welcome-next { width: 100%; max-width: 520px; display: block; margin: 0 auto; min-height: 60px !important; font-weight: 800 !important; color: #2b1707 !important; background: linear-gradient(#ffe0a0, #d99a54) !important; border-color: #ffe9bd !important; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .welcome { font-size: 17px; gap: 4px; padding-top: 6px; padding-bottom: 10px; }
+  .welcome section { grid-template-columns: none; grid-auto-flow: column; align-items: center; justify-content: center; gap: 28px; }
+  .welcome[data-page="2"] section, .welcome[data-page="3"] section { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; gap: 8px; }
+  .welcome-words { max-width: 21em; text-align: left; } .welcome h1 { font-size: 26px; }
+  .welcome[data-page='2'] .welcome-words, .welcome[data-page='3'] .welcome-words { max-width: none; text-align: center; }
+  .welcome-figure { height: 52dvh; } .welcome-duel { width: 260px; } .welcome-duel img { height: 34dvh; }
+  .welcome-choices { grid-template-columns: 1fr 1fr; width: min(100%, 760px); } .welcome-choices button { padding: 10px 14px; }
+  .welcome-next { min-height: 48px !important; }
+}
+@media (max-height: 340px) { .welcome { font-size: 15px; } .welcome-choices.is-who img { width: 52px; height: 52px; } .welcome-choices.is-who button { grid-template-columns: 52px 1fr; } }
+@media (max-width: 340px) and (orientation: portrait) { .welcome { font-size: 17px; } .welcome-figure { height: 30dvh; } .welcome-choices button { padding: 11px 13px; } .welcome-choices.is-who img { width: 56px; height: 56px; } .welcome-choices.is-who button { grid-template-columns: 56px 1fr; } }
+@media (prefers-reduced-motion: reduce) { .welcome-duel i { animation: none; opacity: .8; } }
+
+/* 처음 켠 사람의 첫 화면과 첫 싸움 */
+.premiere-newcomer { margin: 0 0 14px; font-size: 17px; line-height: 1.55; color: #f3e4c8; text-shadow: 0 1px 4px #000; }
+.first-clash .clash-acts button small { display: block; font-size: 12px; font-weight: 500; line-height: 1.3; opacity: .85; }
+.clash-coach { margin: 0 0 8px; font-size: 16px; color: #a9f0dc; }

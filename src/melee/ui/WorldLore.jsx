@@ -29,7 +29,7 @@ function canAdvance(event) {
 }
 
 /** The opening: five painted places, one or two lines each. Tap to go on; skip at any time. */
-export function WorldIntro({ onDone, onGate, fighter, onPick, ego = false, replay = false, lastOnly = false }) {
+export function WorldIntro({ coach = false, onDone, onGate, fighter, onPick, ego = false, replay = false, lastOnly = false }) {
   const [clash, setClash] = useState(() => !!onPick && ['hero', 'liv'].includes(fighter));
   const [slide, setSlide] = useState(lastOnly ? WORLD_INTRO.length - 1 : 0);
   const [short, setShort] = useState(lastOnly);
@@ -54,7 +54,7 @@ export function WorldIntro({ onDone, onGate, fighter, onPick, ego = false, repla
     if (index) listen();
     setSlide(index);
   };
-  if (clash) return <FirstClash onGate={replay ? undefined : onGate} short={lastOnly} fighter={fighter} ego={ego} onPick={onPick} listen={listen} sound={sound}
+  if (clash) return <FirstClash coach={coach} onGate={replay ? undefined : onGate} short={lastOnly} fighter={fighter} ego={ego} onPick={onPick} listen={listen} sound={sound}
     onStory={() => { listen(); setClash(false); }} onSkip={onDone} />;
   const advance = () => (last ? onDone() : go(slide + 1));
   return <main className="world-cut world-intro" data-recital="" data-slide={slide} data-location={art} onClick={(e) => { if (canAdvance(e)) advance(); }}>
