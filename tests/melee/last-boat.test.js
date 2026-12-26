@@ -58,7 +58,7 @@ describe('the last boat', () => {
       sees([seat[0] + 205, seat[1] + 80]);
       sees([seat[0] + 185, seat[1] + 128]); // chin
       for (const [wx, wy] of [[345, 350], [405, 350], [445, 311], [343, 290]]) sees([x + wx, y + wy]);
-      // Her hair may cross the bow, never the middle seat.
-      expect(seat[0] + 249).toBeLessThan(x + 345);
+      // 몸은 202칸에서 끝난다. 뱃머리는 가려도 가운데 자리는 가리지 않는다.
+      expect(seat[0] + 202).toBeLessThan(x + 345);
     });
 });

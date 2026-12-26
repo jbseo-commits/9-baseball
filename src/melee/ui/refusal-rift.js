@@ -6,12 +6,12 @@ export const RIFT_MS = OPEN.length * 40;
 export const ECHO_MS = ECHO.length * 40;
 const ink = '#09050c';
 const blood = [ink, '#580c20', '#d52534', '#ff9866'];
-const sap = [ink, '#50411b', '#b7b529', '#ffef9c'];
+const sap = [ink, '#50371b', '#c99c2c', '#ffef9c'];
 const gold = [ink, '#663119', '#e68a2a', '#fff4a0'];
 // Catchlights measured on the 400 × 167 portraits. Closed lids get none.
 const catchlights = {
-  'hero-scorn': [249, 67], 'hero-pride': [182, 77],
-  'liv-fear': [228, 56], 'liv-pride': [171, 66],
+  'hero-scorn': [242, 78], 'hero-pride': [245, 77],
+  'liv-fear': [197, 82], 'liv-pride': [200, 92],
 };
 const round = Math.round;
 

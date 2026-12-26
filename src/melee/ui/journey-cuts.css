@@ -18,6 +18,7 @@
 .journey-cut[data-shot=fall] .return-body { left: 42%; }
 .journey-cut:is([data-shot=wake],[data-shot=knock],[data-shot=bridge],[data-shot=advance],[data-shot=distant]) .return-body { left: 54%; }
 .journey-cut .return-profile { right: 1%; top: auto; bottom: -16%; width: 43%; }
+.journey-cut .return-profile { mask-image: linear-gradient(90deg, transparent, #000 22%); } /* 원화 칸에서 잘린 머리카락 끝 */
 .cut-opponent { position:absolute; left: 69%; width: 29%; height: auto; aspect-ratio: 1; bottom: 14%; background-size: 800% 600%; }
 .cut-lines { position: relative; width: 51%; text-shadow: 0 2px 2px #060911; }
 .cut-lines h2 { font-size: clamp(21px, 3vw, 35px); margin: 0; line-height: 1.3; }
