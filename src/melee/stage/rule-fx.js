@@ -132,9 +132,9 @@ const DRAW = {
   },
   // 불: 눈금만큼 불꽃이 오른다
   heat({ b, f, e, t, c, v, max, tone }) {
-    const k = tone === 'open' ? 0 : max ? v / max : .5, n = tone === 'open' ? 0 : Math.max(1, Math.round(k * 6));
+    const k = tone === 'open' ? 0 : max ? v / max : .5, n = tone === 'open' ? 0 : Math.max(1, Math.round(k * e.w / 8));
     b.glow(e.x, e.y - 8, 20 + k * 42, c[2], .16 + k * .42);
-    for (let i = 0; i < n; i++) { const x = e.x + (i - (n - 1) / 2) * e.w / Math.max(3, n) * 1.1, tall = Math.round(1 + wave(t, 7, i * 1.7)); put(i % 2 ? b : f, c, Math.floor(t * 8 + i) % 2 ? 'flameA' : 'flameB', x, e.y + 1 - tall); }
+    for (let i = 0; i < n; i++) { const x = e.x + (i - (n - 1) / 2) * e.w / Math.max(3, n) * 1.1, tall = Math.round(1 + wave(t, 7, i * 1.7)); put(i % 2 ? b : f, c, Math.floor(t * 8 + i) % 2 ? 'flameA' : 'flameB', x, e.y + 1 - tall); if (k > .6 && i % 2) put(b, c, Math.floor(t * 8 + i) % 2 ? 'flameB' : 'flameA', x + 3, e.y - 6 - tall * 2); }
     for (let i = 0; i < Math.round(k * 9); i++) { const u = (t * (.5 + i % 4 * .12) + i * .31) % 1; f.rect(e.x + ((i * 37) % 60 - 30) * e.w / 60 + wave(t, 3, i) * 3, e.y - 8 - u * e.h * (.6 + k * .7), u < .5 ? 2 : 1, u < .5 ? 2 : 1, c[u < .4 ? 3 : 2]); }
     if (tone === 'open') for (let i = 0; i < 4; i++) { const u = (t * .3 + i / 4) % 1; b.disc(e.x + (i - 1.5) * 11, e.y - e.h * .8 - u * 26, 5 + u * 6, hex('#9aa0ac'), .4 * (1 - u)); }
     if (max) pips(f, e, t, c, v, max);
@@ -212,7 +212,7 @@ const DRAW = {
   // 물: 눈금만큼 차오른다
   water({ f, b, e, hero, t, c, v, max, tone }) {
     const level = tone === 'open' ? 1 : 3 + Math.round((max ? v / max : tone === 'threat' ? 1 : .35) * 15);
-    for (let x = hero.x - 60; x < e.x + 74; x += 2) { const top = Math.round(e.y + 4 - level + wave(t, 2.4, x * .11) * 1.6); f.rect(x, top + 2, 2, level + 3, c[1], .55); f.rect(x, top + 1, 2, 1, c[1]); f.rect(x, top, 2, 1, c[(x >> 1) % 9 < 2 + Math.floor(t * 4) % 3 ? 3 : 2]); if ((x >> 1) % 23 === Math.floor(t * 6) % 23) f.rect(x, top - 3, 2, 2, c[3]); }
+    for (let x = 0; x < 480; x += 2) { const top = Math.round(e.y + 4 - level + wave(t, 2.4, x * .11) * 1.6); f.rect(x, top + 2, 2, level + 3, c[1], .55); f.rect(x, top + 1, 2, 1, c[1]); f.rect(x, top, 2, 1, c[(x >> 1) % 9 < 2 + Math.floor(t * 4) % 3 ? 3 : 2]); if ((x >> 1) % 23 === Math.floor(t * 6) % 23) f.rect(x, top - 3, 2, 2, c[3]); }
     if (tone === 'threat') b.glow((hero.x + e.x) / 2, e.y - 10, 80, c[2], .22);
     if (max) pips(f, e, t, c, v, max);
   },

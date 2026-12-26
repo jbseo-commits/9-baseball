@@ -15,7 +15,9 @@
 @media (prefers-reduced-motion: reduce) { .enemy-rule em { animation: none; } }
 
 @media (orientation: landscape) {
-  .enemy-rule[data-place=top] { display: flex; position: relative; z-index: 6; width: 0; margin: .3em auto 0; justify-self: center; align-self: center; }
+  .enemy-rule[data-place=top] { display: flex; position: relative; z-index: 6; width: 0; margin: .3em auto 0; grid-column: 1 / -1; justify-self: center; align-self: center; }
+  /* 맞고 막은 결과 글은 기믹 줄 아래에 뜬다 */
+  .melee-root.is-playing:not(.is-gate-practice) .melee-frame:has(.enemy-rule) .melee-contact { margin-top: calc(24px / var(--s)); }
   .enemy-rule[data-place=top] .enemy-rule-text { width: max-content; }
 }
 @media (orientation: portrait) {
