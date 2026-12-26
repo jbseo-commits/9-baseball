@@ -252,7 +252,9 @@ export function captureExchange(st, moment) {
   let resolve;
   const done = new Promise(r => { resolve = r; });
   const hide = () => { if (document.hidden) cancel(); };
-  function finish(discard = false) {
+  /** now: 손으로 패링한 턴은 끝나야 이름과 등급이 정해진다. 찍은 그림은 그대로 두고 설명만 바꾼다 */
+  function finish(discard = false, now = null) {
+    if (now) moment = now;
     if (closed) return;
     closed = true;
     clearTimeout(limit);

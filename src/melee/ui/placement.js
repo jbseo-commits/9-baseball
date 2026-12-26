@@ -1,3 +1,4 @@
+import { touchGain } from '../engine/touch-text.js';
 import { forecastVolleyDamage } from '../engine/content.js';
 import { ZONES } from '../engine/zones.js';
 import { approachSkill } from '../engine/tech-combat.js';
@@ -71,13 +72,13 @@ const shapeNames = { point: '한 곳', row: '가로', cross: '십자' };
 export function echoText(e) {
   if (e.lock) return e.lock.map(name).join('·') + ' 일반탄 확정';
   if (e.row != null) return ['상단', '중단', '하단'][e.row] + ' 일반탄 확정';
-  if (e.bonus) return '첫 십자 +' + pct(e.bonus) + '%p';
+  if (e.bonus) return '첫 십자 반격 +' + touchGain(e.bonus);
   if (e.free) return '첫 ' + shapeNames[e.free] + ' 무료' + (e.pin ? ' · 중심 일반탄 확정' : '');
   if (e.discounts) return '가로·십자 각 −1';
   if (e.mobility) return '이동·일섬 −1';
   if (e.dodge) return '바닥 자동 회피';
   if (e.pierce) return '관통 가드 −' + e.pierce;
-  if (e.pair) return '첫 연결 +' + pct(e.pair) + '%p';
+  if (e.pair) return '첫 연결 반격 +' + touchGain(e.pair);
   if (e.slip) return '중심 ' + e.slip + '곳 일반탄 확정';
   if (e.counter) return '반격 +' + e.counter;
   return '';

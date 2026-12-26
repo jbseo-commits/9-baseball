@@ -1,7 +1,8 @@
 // Cards earned at the first fork. Each belongs to the fighter, including in older deck views.
+import { touchText } from './touch-text.js';
 const cover = (owner, name, shape, parryBonus, needsLink = false) => ({
   owner, name, role: 'cover', shape, cost: shape === 'point' ? 1 : 2, parryBonus, needsLink,
-  text: `${{ point: '한 부위', row: '가로 한 줄', cross: '십자' }[shape]} · ${needsLink ? '연결된 카드로 놓으면 ' : ''}범위 패링 +${Math.round(parryBonus * 100)}%p`,
+  text: `${{ point: '한 부위', row: '가로 한 줄', cross: '십자' }[shape]} · ${needsLink ? '연결된 카드로 놓으면 ' : ''}${touchText('범위를', parryBonus)}`,
 });
 const edge = (owner, name, counterBonus, preciseBonus) => ({
   owner, name, role: 'mod', cost: counterBonus ? 1 : 0, counterBonus, preciseBonus,

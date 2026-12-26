@@ -1,4 +1,7 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { touchBonus } from '../engine/timing.js';
+import { touchGain } from '../engine/touch-text.js';
+import { TouchContext } from './TimingLayer.jsx';
 import { TUNING, ZONES } from '../engine/index.js';
 import { landedDamage, splitPower } from '../engine/content.js';
 import { shotZone } from '../engine/suggest.js';
@@ -72,6 +75,7 @@ export function intentChips(battle, analysis) {
 }
 
 export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
+  const touch = useContext(TouchContext);
   const ref = useRef(null);
   const [size, setSize] = useState({ w: 76, h: 76 });
   useMeasureEffect(() => {
@@ -129,10 +133,10 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
         {special.tier === 'elite' && <span>끝 타격 관통</span>}
       </>}
     </div>}
-    {battle.enemy.staggered && <div>자세 붕괴 · 패링 +{Math.round(TUNING.staggerParry * 100)}%p</div>}
+    {battle.enemy.staggered && <div>자세 붕괴 · {touch ? '맞추면 반격 +' + touchGain(TUNING.staggerParry) : `패링 +${Math.round(TUNING.staggerParry * 100)}%p`}</div>}
     {analysis.connect > 0 && <div className="is-linked">
       <b>CONNECT ×{analysis.connect}</b>
-      {chances.length > 0 && <span>일반 패링 {parryOdds}%</span>}
+      {chances.length > 0 && <span>{touch ? '맞추면 반격 +' + touchBonus(high / 100) : `일반 패링 ${parryOdds}%`}</span>}
       {analysis.preciseZone != null && <span>정밀 1곳 확정</span>}
     </div>}
   </div>;
@@ -142,8 +146,8 @@ export function OverheadIntent({ battle, analysis, at, keepTipClear = false }) {
       <span>{analysis.liveCount ? `후속 ${analysis.shots.length - analysis.liveCount}타 취소`
         : `${lead.ground ? '바닥' : leadZone}부터 · 총 ${analysis.shots.length}타${special.tier === 'elite' ? ' · 끝 타격 관통' : ''}`}</span>
     </div>}
-    {battle.enemy.staggered && <div className="melee-overhead-opening" role="status">자세 붕괴 · 이번 턴 패링 +{Math.round(TUNING.staggerParry * 100)}%p</div>}
-    {analysis.connect > 0 && <div className="melee-connect">CONNECT ×{analysis.connect}{chances.length > 0 && ` · 일반 패링 ${parryOdds}%`}{analysis.preciseZone != null && <small>정밀 1곳 확정</small>}</div>}
+    {battle.enemy.staggered && <div className="melee-overhead-opening" role="status">자세 붕괴 · 이번 턴 {touch ? '맞추면 반격 +' + touchGain(TUNING.staggerParry) : `패링 +${Math.round(TUNING.staggerParry * 100)}%p`}</div>}
+    {analysis.connect > 0 && <div className="melee-connect">CONNECT ×{analysis.connect}{chances.length > 0 && (touch ? ' · 맞추면 반격 +' + touchBonus(high / 100) : ` · 일반 패링 ${parryOdds}%`)}{analysis.preciseZone != null && <small>정밀 1곳 확정</small>}</div>}
   </>;
   return (<>
     <div ref={ref} className={`melee-overhead${framed ? '' : ' is-bare'}${red ? ' is-red' : ''}${side ? ` is-side is-${side}` : ''}${special && !compact ? ' has-gimmick' : ''}${dock ? ' is-docked' : ''}`} style={dock || { left, top, '--intent-lift':lift + 'px' }} role="group"

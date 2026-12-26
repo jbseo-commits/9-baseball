@@ -27,6 +27,9 @@ export function readStudy(fighter, ego, trace) {
   return null;
 }
 
+// 손으로 맞춘 턴은 그때 누른 결과까지 있어야 같은 턴이 된다
+const byHand = action => action.marks ? { marks: action.marks } : null;
+
 export function rebuildTurn(receipt, encounter) {
   try {
     const { fighter, startDistance, rally = false, deck, hp, mods, plans, seed, turn } = receipt;
@@ -35,9 +38,9 @@ export function rebuildTurn(receipt, encounter) {
       encounter = chooseOpening({ encounter }, { move:receipt.opening, pair:receipt.pair, hp:receipt.enemyHp }).encounter;
     }
     let before = createBattle(seed, { fighter, startDistance, encounter, expeditionDeck:deck, playerHp:hp, run:mods, rally });
-    for (const action of plans.slice(0, -1)) before = commitTurn(before, action.plan).state;
+    for (const action of plans.slice(0, -1)) before = commitTurn(before, action.plan, byHand(action)).state;
     const attempt = plans.at(-1);
-    const original = commitTurn(before, attempt.plan);
+    const original = commitTurn(before, attempt.plan, byHand(attempt));
     const worst = worstContact(null, before, original);
     if (before.turn !== turn || worst?.lost !== receipt.lost || worst?.shot.zone !== receipt.zone
       || before.intent.patternId !== receipt.pattern || before.hand.join() !== receipt.hand) return null;

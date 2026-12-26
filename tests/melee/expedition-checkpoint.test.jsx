@@ -35,6 +35,8 @@ vi.mock('../../src/melee/stage/stage.js', () => ({
     setPlan() {}
     setMarksHidden() {}
     setSpeed() {}
+    until() { return 1; }
+    retarget() {}
     setMuted() {}
     destroy() {}
     play() { return new Promise((resolve) => { this.finish = resolve; }); }
@@ -448,6 +450,7 @@ it('opens the big gate only after accepting the boss win, and replay cannot spen
   fireEvent.click((await screen.findAllByRole('button', { name: /정밀 받기/ }))[0]);
   fireEvent.keyDown(window, { key: '5' });
   await click('결정');
+  fireEvent(window, new Event('pagehide')); // 손으로 패링하는 턴은 판정이 끝나거나 창을 닫는 순간 결과가 남는다
   const reward = readDeckRun('hero');
   expect(reward).toMatchObject({ index: 3, pending: true, relicPending: true });
   expect(container.querySelector('.gate-passage')).toBeNull();
@@ -475,6 +478,7 @@ it('restores a won fight as the pending relic reward even when the win animation
   fireEvent.click((await screen.findAllByRole('button', { name: /정밀 받기/ }))[0]);
   fireEvent.keyDown(window, { key: '5' });
   fireEvent.click(screen.getByRole('button', { name: '결정', exact: true }));
+  fireEvent(window, new Event('pagehide')); // 손으로 패링하는 턴은 판정이 끝나거나 창을 닫는 순간 결과가 남는다
   expect(screen.queryByRole('dialog', { name: '승리' })).toBeNull();
   expect(readDeckRun('sera')).toMatchObject({ index: 2, pending: true, relicPending: true });
 
@@ -746,6 +750,7 @@ it('reports only the failed unlock, keeps the first boss checkpoint and retries 
     fireEvent.click((await screen.findAllByRole('button', { name: /정밀 받기/ }))[0]);
     fireEvent.keyDown(window, { key: '5' });
     fireEvent.click(screen.getByRole('button', { name: '결정', exact: true }));
+    fireEvent(window, new Event('pagehide')); // 손으로 패링하는 턴은 판정이 끝나거나 창을 닫는 순간 결과가 남는다
     expect(readDeckRun('sera')).toMatchObject({ index: 3, pending: true });
     expect(screen.getByRole('alert').textContent).toContain('해금 기록 저장 실패');
     expect(readDeckMeta('sera').acts).toBe(0);
@@ -1065,4 +1070,21 @@ it('does not let the defeated tab start a second fight when another tab owns a n
   expect(document.activeElement).toBe(refresh);
   expect(readDeckRun('hero')).toMatchObject({index:2,hp:43});
   expect(readHearth('hero').returns).toBe(0);
+});
+
+it('records a turn left halfway by the odds, once, and keeps the old rule when automatic parry is on', async () => {
+  const roll = vi.fn();
+  const start = async () => {
+    const ui = render(<App fighter="hero" seedInput={5} startDistance="close" onVictory={roll} onDefeat={roll} playerHp={100} />);
+    fireEvent.click(await screen.findByRole('button', { name: /커트 가드/ }));
+    fireEvent.click(await screen.findByRole('button', { name: '결정' }));
+    return ui;
+  };
+  const first = await start();
+  expect(document.querySelector('.timing-hint')).toBeTruthy(); // 처음에는 누르는 법을 알려 준다
+  first.unmount();
+  localStorage.setItem('melee:combat-settings:v1', JSON.stringify({ autoParry: true }));
+  const second = await start();
+  expect(document.querySelector('.timing-ring')).toBeNull();
+  second.unmount();
 });

@@ -3,9 +3,9 @@
 export const RESERVES = {
   hero: { name: '검기', needs: '정밀 받기가 아닌 방어 카드', effect: '처음 놓은 방어 카드의 중심을 반드시 패링한다. 전용기의 정밀 패링 조건도 채워 준다.', refill: '일반 패링 후 무피격 돌파·추격' },
   karna: { name: '열기', needs: '방어 카드', effect: '모든 패링이 강반격으로 바뀌고 반격 피해 +6. 잿불 내리치기 연계 가능.', refill: '일반 패링' },
-  sera: { name: '철벽', needs: '가로 가드', effect: '첫 가로 가드 기력 −1. 가로 가드 패링 +35%p.', refill: '가로 가드로 방어' },
-  ines: { name: '잔영', needs: 'CONNECT', effect: '연결된 중심 패링 +50%p. 서로 다른 두 중심을 막으면 다음 기력 +1.', refill: '연결 중심 방어 또는 장판 회피' },
-  liv: { name: '장력', needs: '십자 가드', effect: '첫 십자 중심 패링 확정. 십자 외곽 패링 +25%p.', refill: '십자 외곽 방어' },
+  sera: { name: '철벽', needs: '가로 가드', effect: '첫 가로 가드 기력 −1. 가로 가드를 맞추면 반격 +6.', refill: '가로 가드로 방어' },
+  ines: { name: '잔영', needs: 'CONNECT', effect: '연결된 중심을 맞추면 반격 +6. 서로 다른 두 중심을 막으면 다음 기력 +1.', refill: '연결 중심 방어 또는 장판 회피' },
+  liv: { name: '장력', needs: '십자 가드', effect: '첫 십자 중심 패링 확정. 십자 외곽을 맞추면 반격 +5.', refill: '십자 외곽 방어' },
 };
 
 const topic = word => word + ((word.charCodeAt(word.length - 1) - 0xac00) % 28 ? '은' : '는');

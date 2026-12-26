@@ -1,3 +1,4 @@
+import { touchBonus } from '../engine/timing.js';
 import { ZONES } from '../engine/zones.js';
 
 /**
@@ -44,10 +45,12 @@ export function planUses(prev, next, describe, analysis) {
 }
 
 /** The one line a use says: what it blocks (or does) right now. */
-export function useLine(use) {
+export function useLine(use, touch = false) {
   if (use.zones.length) {
     const where = use.zones.length > 1 ? use.zones.length + '부위' : use.zones[0];
     if (use.pierce) return where + ' · 관통 피해 감소';
+    const gain = touch && use.chance != null ? touchBonus(use.chance) : 0;
+    if (touch) return where + ' 방어' + (use.chance >= 1 ? ' · 패링 확정' : gain ? ` · 맞추면 반격 +${gain}` : '');
     const odds = use.chance == null ? '' : use.chance >= 1 ? ' · 패링 확정' : ` · 패링 ${Math.round(use.chance * 100)}%`;
     return where + ' 방어' + (use.zones.length > 1 ? odds.replace('패링', '중심 패링') : odds);
   }

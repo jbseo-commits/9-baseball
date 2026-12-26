@@ -15,6 +15,7 @@
 //   flourish                  the turn's 화려한 막기 is drawn in full (presentation only).
 //   spend {…}                 spent all at once by payoffs: strike / counter / shield per point, draw / energy capped.
 
+import { touchText } from './touch-text.js';
 import { DECK_CONCEPTS } from './deck-concepts.js';
 
 export const AXIS_MAX = 6;
@@ -136,7 +137,7 @@ const plusStrike = (strike, n) => Object.freeze(Object.fromEntries(Object.entrie
 
 /** 단련 of a depth card (가안): a strike hits +3, a paid card costs one less, a free card grows its own effect. */
 export function upgradeDepth(def, plus) {
-  if (def.role === 'cover') return { ...plus, plusParry: 0.15, text: `${def.text} · 단련: 이 카드 칸 패링 +15%p` };
+  if (def.role === 'cover') return { ...plus, plusParry: 0.15, text: `${def.text} · 단련: ${touchText('이 카드 칸을', .15)}` };
   if (def.tally) return { ...plus, tally: { ...def.tally, stack: def.tally.stack + 1 }, text: `${def.text} · 단련: 축 +1` };
   if (def.strike) return { ...plus, strike: plusStrike(def.strike, 3), text: `${def.text} · 단련: 베기 +3` };
   if (def.cost) return { ...plus, cost: def.cost - 1, text: `${def.text} · 단련: 기력 −1` };
